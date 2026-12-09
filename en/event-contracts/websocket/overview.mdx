@@ -1,6 +1,7 @@
 ---
 title: "WebSocket Overview"
-description: "Event Contracts API real-time data overview."
+description: "Connect to Event Contracts WebSocket for real-time public market data and authenticated account events."
+sidebarTitle: "Overview"
 ---
 
 The Event Contracts WebSocket API provides public market data and authenticated account updates.
@@ -11,11 +12,11 @@ The Event Contracts WebSocket API provides public market data and authenticated 
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-Use one connection for the channels of the selected product. Prediction Markets uses `ec.*`; Event Contracts uses `ec.*`.
+Reuse one connection for channels within the same product. Event Contracts uses the `ec.*` prefix.
 
 ## Channel groups
 
-- Public channels: `ec.trades`, `ec.depth`, `ec.bbo`, `ec.status`, `ec.cpi`, `ec.candlestick`, and `ec.oc_price`
+- Public channels: `ec.trades`, `ec.depth`, `ec.bbo`, `ec.status`, `ec.cpi`, `ec.candlestick`, `ec.oc_price`, `ec.sports_live`
 - Private channels: `ec.orders`, `ec.usertrades`, `ec.positions`, and `ec.settlements`
 
-Public channels do not require authentication. Private channels require an API Key signature. See [WebSocket Protocol](./protocol), [Public Channels](./public-channels), and [Private Channels](./private-channels).
+Public channels do not require authentication. Private channels require an API Key signature. See [WebSocket Protocol](/en/event-contracts/websocket/protocol), [Public Channels](/en/event-contracts/websocket/public-channels), and [Private Channels](/en/event-contracts/websocket/private-channels).

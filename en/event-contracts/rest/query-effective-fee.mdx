@@ -1,0 +1,68 @@
+---
+title: "Get Effective Fee Rates"
+description: "Query the effective platform Maker and Taker fee rates for Event Contracts orders by event or market."
+api: "GET https://api.dexbuilder.com/api/v4/broker/event_contracts/fee/effective"
+---
+
+Query effective fee rates to display the order fees for a specific event or market. The response is a single fee-rate object. For category fee-rate lists, continue using [Get Fees](/en/event-contracts/rest/query-fee).
+
+## Authentication
+
+This endpoint is for Brokers only. Use a Broker API Key and sign the actual external path, query, and body. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication) for the complete rules.
+
+<ParamField header="KEY" type="string" required>
+  Broker API Key.
+</ParamField>
+
+<ParamField header="Timestamp" type="string" required>
+  Current Unix timestamp in seconds.
+</ParamField>
+
+<ParamField header="SIGN" type="string" required>
+  HMAC-SHA512 hexadecimal signature for the current request.
+</ParamField>
+
+<ParamField header="X-User-Wallet-Address" type="string" required>
+  Target user's wallet address under the current Broker.
+</ParamField>
+
+## Query Parameters
+
+<ParamField query="event_id" type="string">
+  Event ID.
+</ParamField>
+
+<ParamField query="market_id" type="string">
+  Market ID.
+</ParamField>
+
+## Response
+
+<ResponseField name="category" type="string">
+  Category associated with the fee rate.
+</ResponseField>
+
+<ResponseField name="fee_mode" type="string">
+  Fee-rate mode.
+</ResponseField>
+
+<ResponseField name="maker_fee_rate" type="string">
+  Effective Maker fee rate as a decimal string.
+</ResponseField>
+
+<ResponseField name="taker_fee_rate" type="string">
+  Effective Taker fee rate as a decimal string.
+</ResponseField>
+
+```http
+GET /api/v4/broker/event_contracts/fee/effective?event_id=<event_id> HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET>
+```
+
+Before sending a request, replace the example placeholders and generate the signature using the final path and query parameters that will be sent.
+
+Successful requests return HTTP 200 with the fee-rate object directly, without a `data` wrapper. Errors contain `label` and `message`; see [Error Codes](/en/event-contracts/error-codes).
