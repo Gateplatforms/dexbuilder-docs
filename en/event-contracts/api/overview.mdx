@@ -1,9 +1,10 @@
 ---
 title: "API Overview"
-description: "Event Contracts API REST API and WebSocket overview."
+description: "Base URLs, access model, pagination, time conventions, and errors for the Event Contracts API."
+sidebarTitle: "API Overview"
 ---
 
-Event Contracts API provides REST API for market discovery, market data, orders, positions, account data, and claims, plus WebSocket for real-time updates.
+Use the Event Contracts API to query public market data and a Broker API Key to trade and manage accounts on behalf of your users. This page covers base URLs, authentication, pagination, and data formats.
 
 ## Base URL
 
@@ -11,4 +12,42 @@ Event Contracts API provides REST API for market discovery, market data, orders,
 https://api.dexbuilder.com
 ```
 
-Public market-data REST endpoints use `/api/v4/event_contracts` and do not require authentication. Private order, position, account, and claim endpoints use `/api/v4/broker/event_contracts`. Call private endpoints with a Broker API Key and pass the target user's wallet address in `X-User-Wallet-Address`. See [Broker API Key and signing](/en/api-reference/common/broker-authentication) and [Access on behalf of a user](/en/api-reference/common/sub-user-wallet). Private WebSocket subscriptions use the separate [Broker WebSocket authentication](/en/event-contracts/websocket/authentication) flow.
+## REST Routes and Identity
+
+| Type | Path Prefix |
+| --- | --- |
+| Public market data | `/api/v4/event_contracts` |
+| Broker requests on behalf of a user | `/api/v4/broker/event_contracts` |
+
+Public market-data endpoints do not require authentication. For orders, positions, accounts, and settlement on behalf of a user, use the dedicated Broker path and include `KEY`, `Timestamp`, `SIGN`, and `X-User-Wallet-Address`. The target wallet must belong to the current Broker. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication).
+
+## Endpoint Access Model
+
+| Endpoint Type | Authentication Required | Typical Capabilities |
+| --- | --- | --- |
+| Market discovery | No | Events, Markets, Tags |
+| Market data | No | Prices, Ticker, order books, historical data, candlesticks |
+| Trading | Yes | Place, query, and cancel orders |
+| Account | Yes | Positions, assets, balance, fee rates, user trades |
+| Settlement | Yes | Close positions, claims, fund processing |
+
+## Pagination
+
+List endpoints use cursor pagination and return `items` and `next_cursor`. Pass the previous page's `next_cursor` directly in the next request. Do not parse or modify it.
+
+## Resource Identifiers
+
+Store and use returned `event_id`, `market_id`, `condition_id`, and `token_id` unchanged. Do not infer their format from examples or construct identifiers yourself. Treat identifiers documented as strings as strings.
+
+## Time and Numeric Conventions
+
+- Event and Market date fields generally use Unix seconds.
+- Range parameters such as `from` and `to` generally use Unix milliseconds.
+- Crypto candlesticks use Unix seconds for `start_ts`, `end_ts`, and `history[].t`.
+- Prices, quantities, trading amounts, balances, fees, and other monetary fields generally return strings. Use Decimal precision.
+
+## Standard Errors
+
+Error responses contain `label` and `message`. Public market-data endpoints use `INVALID_PARAM_VALUE` for invalid parameters and `QUOTE_UNAVAILABLE` when the quote source is unavailable. Broker private business endpoints may use `INVALID_ARGUMENT` for invalid parameters. Follow the specific endpoint's error definitions.
+
+Common HTTP statuses include `400`, `401`, `404`, and `503`.
