@@ -656,10 +656,7 @@
                           "api-reference/perpdex/models/dexfuturesbboorder",
                           "api-reference/perpdex/models/batchamendorderreq"
                         ]
-                      },
-                      "zh/event-markets/api/broker-authentication",
-                      "zh/event-contracts/api/broker-authentication",
-                      "zh/event-markets/rest/query-event-reference-price"
+                      }
                     ]
                   }
                 ]
@@ -707,7 +704,8 @@
                           "zh/event-markets/rest/create-claim",
                           "zh/event-markets/rest/query-claim",
                           "zh/event-markets/rest/query-tags",
-                          "zh/event-markets/rest/query-server-time"
+                          "zh/event-markets/rest/query-server-time",
+                          "zh/event-markets/rest/query-event-reference-price"
                         ]
                       },
                       {
@@ -719,7 +717,8 @@
                           "zh/event-markets/websocket/private-channels",
                           "zh/event-markets/websocket/authentication"
                         ]
-                      }
+                      },
+                      "zh/event-markets/api/broker-authentication"
                     ]
                   }
                 ]
@@ -780,7 +779,8 @@
                           "zh/event-contracts/websocket/private-channels",
                           "zh/event-contracts/websocket/authentication"
                         ]
-                      }
+                      },
+                      "zh/event-contracts/api/broker-authentication"
                     ]
                   }
                 ]
