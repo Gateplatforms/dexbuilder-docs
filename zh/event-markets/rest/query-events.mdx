@@ -9,3 +9,45 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/events"
 <Note>
 该接口为公开接口，不需要认证。
 </Note>
+
+## 父子事件查询
+
+默认列表只返回根事件。已启用的体育 / 电竞分类可能需要显式传入 `tag_slug` 或 `tag_id`；这类分类不出现在默认发现列表和 `/tags` 中。可用分类取决于当前接入范围。
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `parent_event_id` | string | 不传 | 单个父事件 ID；不能与 `event_id` 或 `slug` 同传 |
+| `include_children` | boolean | `false` | 为 `true` 时必须提供 `parent_event_id`，返回父事件及其直接子事件 |
+
+只传 `parent_event_id` 时查询父事件本身。传入 `include_children=true` 时，每个事件可内嵌自己的全部 Market 详情，不使用详情预览的 20 条限制，也不返回 `markets_has_more`。事件本身仍按 `limit` / `cursor` 分页，需继续读取 `next_cursor`。
+
+```bash
+curl -G "https://api.dexbuilder.com/api/v4/prediction/events" \
+  --data-urlencode "tag_slug=sports" \
+  --data-urlencode "parent_event_id=<parent_event_id>" \
+  --data-urlencode "include_children=true" \
+  --data-urlencode "limit=20"
+```
+
+示例适用于已启用 `sports` 分类的接入。后续翻页保留全部筛选参数并传入上一页的 `next_cursor`；修改筛选条件后从第一页重新查询。
+
+## 体育与电竞字段
+
+事件列表和详情会按可用数据返回以下字段。体育 / 电竞事件始终返回 `live`、`ended`、`match_status`；无赛况时分别为 `false`、`false`、`not_started`。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `parent_event_id` | string | 子事件所属的父事件 ID；根事件省略 |
+| `teams` | array | 队伍信息；`teams[0]` 为页面左侧队伍，REST 比分按该顺序展示 |
+| `teams[].id` | integer | 队伍业务 ID |
+| `teams[].name`、`alias`、`abbreviation` | object 或 null | 多语言名称、别名和缩写 |
+| `teams[].logo`、`color`、`league`、`record` | string | 可选的队标、颜色、联赛和战绩 |
+| `teams[].provider_id` | integer | 可选的数据源队伍 ID |
+| `teams[].match_keys` | string[] | 可选的队伍身份匹配键；详情可能比列表更完整 |
+| `game_id` | string | 上游比赛 ID，原样用于体育直播订阅；不要替换为 Event ID |
+| `score`、`period`、`elapsed` | string | 可展示的比分、阶段和计时信息；无数据时可能省略 |
+| `live`、`ended` | boolean | 是否进行中、是否已结束 |
+| `match_status` | string | `not_started`、`in_progress` 或 `finished`；结束状态优先 |
+| `game_status` | string | 可选的上游原始状态，值域开放；业务判断使用 `match_status` |
+
+不要依赖加密货币事件包含赛况字段。队伍或比分数据缺失时，仍需允许展示事件。列表与详情的队伍匹配信息可能不同，需要展示准确队伍对应关系时重新查询事件详情。

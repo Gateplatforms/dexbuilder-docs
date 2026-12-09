@@ -9,3 +9,7 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/tags"
 <Note>
 该接口为公开接口，不需要认证。
 </Note>
+
+## 分类范围
+
+此接口返回默认可发现的分类。需要显式选择的体育 / 电竞分类可能不出现在 `items` 中，不能用 `/tags` 的返回值推断全部可查询分类。查询这类事件时使用接入范围内已启用的 `tag_slug` 或 `tag_id`。

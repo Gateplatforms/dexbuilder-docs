@@ -25,7 +25,7 @@ description: "了解事件市场 WebSocket 的请求、ACK、推送和订阅格�
 }
 ```
 
-取消订阅时使用相同的频道和 payload，并将 `op` 设置为 `unsubscribe`。私有频道还需要 `auth`；私有频道支持 `{"all": true}`，公共频道必须使用 `items`。
+取消订阅时使用相同的频道和 payload，并将 `op` 设置为 `unsubscribe`。私有频道还需要认证。私有频道和 `pred.sports_live` 支持 `{"all": true}`；其他公共频道使用 `items`。`all` 与 `items` 不能同传。
 
 ## ACK
 
