@@ -1,26 +1,20 @@
 ---
 title: "实时数据"
 sidebarTitle: "实时数据"
-description: "订阅 DexBuilder Prediction Markets 实时数据流。"
+description: "订阅 DexBuilder 事件合约实时数据流。"
 ---
 
-DexBuilder 通过 WebSocket Broker 提供 Prediction Markets 实时数据。公开行情频道不需要认证。
+DexBuilder 通过 WebSocket Broker 提供事件合约实时数据。公开行情频道不需要认证。
 
 ## 连接地址
 
-Prediction Markets：
+Event Contracts：
 
 ```text
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-Event Contracts 使用独立产品连接：
-
-```text
-wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
-```
-
-以下示例使用 Prediction Markets 的 `pred` 前缀；Event Contracts 使用对应的 `ec` 前缀。
+以下示例使用事件合约的 `ec` 频道前缀。
 
 ## 订阅公开频道
 
