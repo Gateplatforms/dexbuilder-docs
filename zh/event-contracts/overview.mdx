@@ -1,12 +1,12 @@
 ---
 title: "事件合约开发文档"
 sidebarTitle: "概览"
-description: "面向事件合约开发者的 API 与工具文档，用于获取数据、下单和赎回持仓。"
+description: "面向 Broker 的事件合约开发文档，涵盖公开行情、订单、持仓、结算记录与资金查询。"
 ---
 
 ## 开发者快速开始
 
-几分钟内完成第一次 API 请求。了解事件合约平台基础能力，获取市场数据、提交订单，并在市场结算后赎回获胜持仓。
+通过公开接口获取事件合约行情，再使用 Broker API Key 代表用户提交订单、查询持仓并核对结算与资金记录。
 
 <CodeGroup>
 
@@ -36,11 +36,3 @@ curl -G "https://api.dexbuilder.com/api/v4/event_contracts/markets" \
     快速了解 API，并开始构建自己的产品。
   </Card>
 </CardGroup>
-
-## DexBuilder Grants
-
-DexBuilder 为生态项目提供开发支持与激励资源。项目方可根据实际业务场景提交申请。
-
-<Card title="申请支持" icon="rocket" href="mailto:grants@example.com">
-  提交项目资料，申请事件合约相关开发支持。
-</Card>

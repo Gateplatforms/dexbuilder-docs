@@ -8,4 +8,6 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/broker/prediction/account_book
   使用 Broker API Key 代表用户调用此接口。请求须携带 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，钱包须属于当前 Broker。请使用本页所列的完整请求路径生成签名，详见[Broker API 认证与签名](/zh/event-markets/api/broker-authentication)。
 </Note>
 
-查询资金流水。
+查询当前用户的账户账单。`bill_types` 支持逗号分隔的 `Buy`、`Sell`、`Fee`、`Claim`、`Refund`、`Transfer`；未传时不按类型筛选。`from`、`to` 使用 Unix 毫秒。
+
+展示流水时使用 `ui_type` 判断记录类型，使用 `direction` 区分流入与流出。交易相关记录还可能包含 `outcome`、`order_mode`、`order_type` 和 `avg_open_price`，请处理这些字段省略的情况。

@@ -1,60 +1,26 @@
 ---
 title: "事件合约"
 sidebarTitle: "事件合约"
-description: "了解事件合约如何运作：围绕现实世界事件结果进行点对点交易，价格反映市场对结果发生概率的判断。"
+description: "了解事件合约 API 的市场数据、订单、持仓与资金查询能力，以及 Broker 代表用户接入的基本流程。"
 ---
 
-事件合约允许用户围绕现实世界事件的结果进行交易。用户不是与平台对赌，而是在开放的点对点市场中与其他用户买卖结果份额。价格反映了市场参与者对某个结果发生概率的集体判断。
+事件合约 API 面向 Broker 提供事件与市场行情、订单、持仓和资金查询能力。接入方使用公开行情接口发现可交易市场，并使用 Broker API Key 代表旗下用户交易。
 
-## 价格即概率
+## 事件、市场与结果
 
-事件合约中的每份结果份额价格介于 `0.00` 到 `1.00` 之间。价格可以理解为市场对该结果发生概率的估计。
+一个事件可以包含一个或多个市场。每个市场通过 `outcomes` 列出可交易结果及其 `token_id`。请从接口返回值中选择交易标的，不要自行生成 Token ID。
 
-例如，如果某个事件的「Yes」份额交易价格为 `$0.65`，可以理解为市场当前认为该事件发生的概率约为 65%。
+市场状态与下单限制见 `status`、`accepting_orders`、`min_order_size`、`tick_size` 和 `limit_buy_min_shares`。提交订单前请读取最新市场详情。
 
-## 抵押资产与结果代币
+## 交易与账户
 
-事件合约使用 USDT 作为抵押资产。每一组 Yes / No 结果都具有完整抵押：
+1. 通过[发现市场](/zh/event-contracts/discover-markets)选择市场和结果。
+2. 使用目标用户的钱包地址与 Broker API Key [提交订单](/zh/event-contracts/place-orders)。
+3. 通过[订单查询](/zh/event-contracts/manage-orders)和私有 WebSocket 频道跟踪订单与成交。
+4. 通过[账户活动](/zh/event-contracts/wallet-activity)查询持仓、成交及已结算记录。
 
-- `1 USDT` 可对应生成 1 份 Yes 和 1 份 No；
-- 获胜结果份额可按 `$1.00` 赎回；
-- 失败结果份额价值归零。
+请求受理与订单成交是不同状态，请分别处理。价格、数量和金额按接口声明的字符串格式解析。
 
-结果份额基于 [Gnosis Conditional Token Framework](https://docs.gnosis.io/conditionaltokens/)（ERC-1155）表示，从而支持链上交易与结算。
+## 结算与资金
 
-## 交易
-
-事件合约采用点对点中央限价订单簿（CLOB）。用户直接与其他用户成交，而不是与平台作为对手方交易。
-
-- 当你认为市场低估某一结果概率时，可以买入对应份额；
-- 当你认为市场高估某一结果概率时，可以卖出对应份额；
-- 在市场最终结算之前，可以随时卖出持仓锁定收益或控制损失。
-
-| 操作 | 适用场景 | 盈利场景 |
-| --- | --- | --- |
-| 买入 Yes | 认为当前概率偏低 | 事件发生 |
-| 买入 No | 认为当前概率偏高 | 事件未发生 |
-| 卖出 | 锁定收益或限制损失 | 价格朝有利方向变化 |
-
-## 结算
-
-事件结束后，市场通过 UMA Optimistic Oracle 完成结果确认：
-
-1. 提议者提交结果并缴纳保证金；
-2. 进入挑战期，其他参与者可以对结果提出异议；
-3. 若发生争议，可进一步进入 UMA 投票流程；
-4. 最终获胜结果代币可兑换为 `1 USDT`。
-
-该机制用于在无需单一中心化裁定方的情况下完成市场结果确认。
-
-## 下一步
-
-<CardGroup cols={2}>
-  <Card title="交易快速开始" icon="circle-play" href="/zh/event-contracts/place-first-order">
-    完成账户准备并提交第一笔订单。
-  </Card>
-
-  <Card title="发现市场" icon="compass" href="/zh/event-contracts/discover-markets">
-    查询 DexBuilder 上当前可用的事件合约。
-  </Card>
-</CardGroup>
+市场结果和账户结算状态通过不同接口返回：市场详情提供市场结果，已结算持仓提供账户结算信息，余额与流水接口用于核对资金。具体字段和流程见[市场结算](/zh/event-contracts/resolution)。

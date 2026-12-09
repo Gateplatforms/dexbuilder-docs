@@ -1,62 +1,23 @@
 ---
 title: "持仓机制"
 sidebarTitle: "持仓机制"
-description: "了解事件市场持仓、结果代币、Position ID 以及市场结算后的赎回机制。"
+description: "通过账户持仓、订单、成交和可领取资产接口跟踪份额及结算结果，正确使用 token_id 与 position_id。"
 ---
 
-事件市场的持仓本质上是结果代币。每个市场结果对应一个可识别的 Token，用户买入后形成持仓，并在市场结算后根据最终结果进行赎回。
+事件市场持仓记录用户在市场结果上的份额。请使用市场返回的 `token_id` 选择交易标的，使用账户返回的 `position_id` 标识持仓。
 
-## 结果代币
+## 查询持仓
 
-事件市场基于 Conditional Token Framework（CTF）表示不同结果。二元市场通常包含两个结果，例如 `Yes` 与 `No`。
+通过[持仓列表](/zh/event-markets/rest/query-positions)查询当前用户的持仓。`size` 为总份额，`locked_size` 为冻结份额，`available_size` 为可用份额。`avg_open_price`、`mark_price` 和 `position_value` 分别用于展示开仓均价、参考单价与持仓估值。
 
-每个结果代币都有唯一的 Position ID，并作为链上的 Token ID 使用。多数接入场景无需自行计算 Position ID，直接使用市场接口返回的 `token_id` 即可。
+订单、持仓和成交各自使用独立标识与状态。挂单受理后，客户端应继续跟踪订单与成交，再刷新持仓，不能将受理响应视为成交。
 
-## Position ID 生成逻辑
+## 查询结算结果
 
-Position ID 的底层计算过程包括：
+使用[可领取资产](/zh/event-markets/rest/query-available-claims)查询可领取金额，调用[发起领取](/zh/event-markets/rest/create-claim)取得 `record_id`，再通过[领取结果](/zh/event-markets/rest/query-claim)查询该批次进度。
 
-1. 根据 Oracle、Question ID 和结果数量计算 `conditionId`；
-2. 根据 `conditionId` 和 `indexSet` 计算对应结果的 `collectionId`；
-3. 根据抵押资产与 `collectionId` 计算最终 `positionId`。
+持仓中的 `claimable_amount` 是兼容字段，当前固定返回 `"0"`，不能用于判断是否存在可领取金额。请以可领取资产查询结果为准。
 
-```solidity
-getConditionId(oracle, questionId, outcomeSlotCount)
-getCollectionId(parentCollectionId, conditionId, indexSet)
-getPositionId(collateralToken, collectionId)
-```
+## 使用 API 返回的标识
 
-对于普通 API 接入方，这些链上计算通常由底层系统处理。
-
-## 持仓数量
-
-账户持仓接口会返回当前结果代币数量，并区分：
-
-- 总持仓数量；
-- 被订单或结算流程锁定的数量；
-- 当前可用于卖出或其他操作的数量；
-- 平均开仓价格；
-- 当前持仓价值；
-- 结算后可领取金额。
-
-## 市场结算
-
-市场结果确认后：
-
-- 获胜结果代币可按结算规则兑换对应抵押资产；
-- 失败结果代币价值归零；
-- 账户会更新 `settlement_status`、`won` 和 `claimable_amount` 等字段。
-
-## 赎回已结算持仓
-
-完成赎回前需要确认：
-
-1. 市场已经完成最终结算；
-2. 当前账户持有对应结果代币；
-3. 该持仓存在可领取金额。
-
-建议优先通过事件市场账户和 Claim 相关接口完成领取流程，而不是由普通 API 接入方自行拼装底层合约交易。
-
-<Note>
-如果只是使用 DexBuilder API 构建前端或交易应用，直接依赖市场返回的 `token_id`、账户持仓和 Claim 接口即可，不需要自行实现 CTF Position ID 计算。
-</Note>
+请按字符串保存 API 返回的 `token_id` 与 `position_id`，并原样传入接收它们的接口。Broker 接入流程使用公开 API 的请求签名和账户查询，不需要自行计算链上代币标识。
