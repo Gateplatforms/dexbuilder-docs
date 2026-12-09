@@ -1208,7 +1208,8 @@
                           "en/event-markets/rest/create-claim",
                           "en/event-markets/rest/query-claim",
                           "en/event-markets/rest/query-tags",
-                          "en/event-markets/rest/query-server-time"
+                          "en/event-markets/rest/query-server-time",
+                          "en/event-markets/rest/query-event-reference-price"
                         ]
                       },
                       {

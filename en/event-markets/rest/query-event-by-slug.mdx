@@ -6,24 +6,33 @@ openapi: "/openapi/event-markets-en.yaml GET /api/v4/prediction/events/slug/{slu
 
 Returns one event selected by its slug.
 
-**Base URL:** `https://api.dexbuilder.com`
+<Note>
+  This is a public endpoint and does not require authentication.
+</Note>
 
-**Authentication:** This is a public market-data endpoint and does not require authentication.
+## Market Previews and Child Events
 
-## Request
+Event detail `markets` previews at most 20 Markets. If `markets_has_more=true`, paginate using `GET /api/v4/prediction/markets?event_id=<event_id>`. To retrieve all markets for both a parent event and its direct children, use `parent_event_id` and `include_children=true` on [List Events](/en/event-markets/rest/query-events).
 
-```bash
-curl -G "https://api.dexbuilder.com/api/v4/prediction/events/slug/{slug}"
-```
+Child and parent events follow the same data access scope. Events that do not exist or are outside the current Broker's accessible scope return HTTP 404. Finished matches remain queryable; before placing orders, check trading state such as the Market's `accepting_orders`.
 
-`slug` is the URL-safe event identifier.
+## Sports and Esports Fields
 
-The OpenAPI panel below is the source of truth for required parameters, types, enum values, and request-body fields. Timestamps are Unix timestamps unless the field description states otherwise.
+Event lists and details return the following fields when data is available. Sports / esports events always return `live`, `ended`, and `match_status`; without match data, these are `false`, `false`, and `not_started`, respectively.
 
-## Response
+| Field | Type | Description |
+| --- | --- | --- |
+| `parent_event_id` | string | Parent event ID for a child event; omitted for root events |
+| `teams` | array | Teams in display order; `score` follows the same team order |
+| `teams[].id` | integer | Team ID |
+| `teams[].name`, `teams[].alias`, `teams[].abbreviation` | object or null | Multilingual name, alias, and abbreviation |
+| `teams[].logo`, `teams[].color`, `teams[].league`, `teams[].record` | string | Optional logo, color, league, and record |
+| `teams[].provider_id` | integer | Optional external team ID |
+| `teams[].match_keys` | string[] | Optional team identity matching keys; details may be more complete than lists |
+| `game_id` | string | Match ID; use unchanged for sports live subscriptions, not an Event ID |
+| `score`, `period`, `elapsed` | string | Displayable score, phase, and clock information; may be omitted when unavailable |
+| `live`, `ended` | boolean | Whether the match is live or has ended |
+| `match_status` | string | `not_started`, `in_progress`, or `finished`; ended state takes precedence |
+| `game_status` | string | Optional match state description with unrestricted values; use `match_status` to determine the match phase |
 
-Returns one event object with identifiers, localized title/description, lifecycle state, dates, tags, volume, and related markets.
-
-A successful response uses HTTP 200. Invalid parameters or request bodies return HTTP 400. Private endpoints can return HTTP 401 when authentication fails, and temporary upstream failures can return HTTP 503. The error response contains a machine-readable label and message.
-
-For order, position, claim, transfer, and account operations, treat the response as the current server result and query the resource again when the operation is asynchronous.
+Parse sports and esports fields as returned. If team, score, or clock information is missing, omit that display element. For match details, use the teams and scores returned by the event detail endpoint.

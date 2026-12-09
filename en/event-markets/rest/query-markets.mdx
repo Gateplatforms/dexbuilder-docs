@@ -6,24 +6,28 @@ openapi: "/openapi/event-markets-en.yaml GET /api/v4/prediction/markets"
 
 Returns a cursor-paginated list of markets.
 
-**Base URL:** `https://api.dexbuilder.com`
+<Note>
+  This is a public endpoint and does not require authentication.
+</Note>
 
-**Authentication:** This is a public market-data endpoint and does not require authentication.
+## Query Full Market Details
 
-## Request
+`detail` is an optional boolean that defaults to `false`. With `detail=true`, `items` returns full Market details while retaining `next_cursor` pagination.
 
 ```bash
-curl -G "https://api.dexbuilder.com/api/v4/prediction/markets"
+curl "https://api.dexbuilder.com/api/v4/prediction/markets?event_id=<event_id>&detail=true&limit=20"
 ```
 
-Use `limit` and `cursor` for pagination. Filter with event, condition, slug, tag, status, and lifecycle parameters supported by the OpenAPI definition.
+Preserve filters and `detail` when paginating. After changing `detail`, restart from the first page.
 
-The OpenAPI panel below is the source of truth for required parameters, types, enum values, and request-body fields. Timestamps are Unix timestamps unless the field description states otherwise.
+## Sports Markets and Trading Constraints
 
-## Response
+| Field | Type | Description |
+| --- | --- | --- |
+| `sports_market_type` | string | Sports market type; returned only when available |
+| `game_id` | string | Match ID; returned only when available |
+| `group_item_title` | object | Multilingual market group title; draw markets return the draw title |
+| `line` | string | Spread or totals line as a decimal string; returned only when available |
+| `limit_buy_min_shares` | string | Current minimum share requirement for limit buys, as a decimal string |
 
-The response contains `items` and `next_cursor`. Each item includes market and condition identifiers, question, outcomes, token IDs, prices, status, resolution fields, dates, and volume.
-
-A successful response uses HTTP 200. Invalid parameters or request bodies return HTTP 400. Private endpoints can return HTTP 401 when authentication fails, and temporary upstream failures can return HTTP 503. The error response contains a machine-readable label and message.
-
-For order, position, claim, transfer, and account operations, treat the response as the current server result and query the resource again when the operation is asynchronous.
+The list's `accepting_orders` is a state snapshot. Before placing an order, query the individual Market's latest trading state and validate against `tick_size`, `min_order_size`, and any applicable buy minimums.

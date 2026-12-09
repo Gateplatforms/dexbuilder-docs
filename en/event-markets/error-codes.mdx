@@ -1,17 +1,60 @@
 ---
 title: "Error Codes"
-description: "Prediction Markets API error handling."
+description: "Common Prediction Markets HTTP errors, causes, and handling guidance."
+sidebarTitle: "Error Codes"
 ---
 
-Applications should handle both HTTP status codes and returned API error details.
+The Prediction Markets API uses standard HTTP status codes to indicate request results. The following errors may occur on authenticated endpoints.
 
-| Status | Meaning |
-| --- | --- |
-| `2xx` | Request succeeded |
-| `400` | Invalid request or parameter |
-| `401` | Authentication failed |
-| `403` | Permission denied |
-| `429` | Rate limit exceeded |
-| `5xx` | Server-side error |
+## `401 Unauthorized`
 
-Preserve the returned request or trace identifier when troubleshooting.
+### Invalid API Key
+
+Possible causes:
+
+- Missing API Key.
+- Expired API Key.
+- Incorrect API Key.
+
+Check the authentication parameters and confirm that the credentials are currently valid.
+
+### Invalid Signature
+
+Malformed authentication headers, invalid timestamps, or signed content that differs from the actual request can also return `401`.
+
+Check the following:
+
+- Request timestamp.
+- Signature string.
+- Whether the query and body exactly match the signed content.
+- Whether the API Secret is correct.
+
+## `429 Too Many Requests`
+
+The request rate exceeds the current rate limit.
+
+Retry with exponential backoff and avoid repeatedly requesting the same resource within a short period.
+
+## `503 Service Unavailable`
+
+The trading service or an upstream dependency is temporarily unavailable. New trading requests may fail during this time.
+
+Retry read-only queries after a short wait. For trading requests, confirm the previous request's final state before submitting again to avoid duplicates.
+
+## General Error Handling
+
+Handle errors using HTTP status codes and structured error fields in the response. Do not depend on complete error text.
+
+Record the following for troubleshooting:
+
+- Request Method;
+- Request Path;
+- Query;
+- Request timestamp.
+- `trace_id`;
+- HTTP status code.
+- Server error code and message.
+
+<Warning>
+  Do not log or expose API Secrets, complete signing keys, or other sensitive authentication information.
+</Warning>
