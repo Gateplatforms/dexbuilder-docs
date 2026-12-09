@@ -3,7 +3,7 @@ title: "Broker WebSocket authentication"
 description: "Use a Broker API Key and a user wallet address to subscribe to private WebSocket channels."
 ---
 
-Public market-data channels do not require authentication. To subscribe to a private channel, use the `broker_api_key` method and include the user's wallet address in `auth.wallet_address`. The wallet must belong to your Broker.
+Public market-data channels do not require authentication. For private subscriptions, the Broker uses the dedicated `broker_api_key` authentication method and provides the target end user's wallet address in `auth.wallet_address`. The authentication service verifies that the wallet belongs to the current Broker before subscribing to private messages as that user.
 
 ## Sign a private subscription
 
@@ -13,7 +13,7 @@ The request field `t` is a Unix timestamp in milliseconds. Use `floor(t / 1000)`
 channel=ec.orders&event=subscribe&time=<Unix seconds>&wallet_address=<URL-encoded wallet address>
 ```
 
-Compute `HexEncode(HMAC_SHA512(Broker API Secret, UTF8(signature string)))`. The WebSocket signature includes the wallet address and differs from the REST signature. Never send your API Secret.
+Use the Broker API Secret to compute `HexEncode(HMAC_SHA512(Secret, UTF8(signature string)))`. The WebSocket signature **includes** the wallet address, unlike REST request signing. Do not send the API Secret.
 
 ## Subscribe
 
@@ -33,11 +33,11 @@ Compute `HexEncode(HMAC_SHA512(Broker API Secret, UTF8(signature string)))`. The
 }
 ```
 
-For this example, `time` in the signature string is `1720000000`. Sign each private channel with its own channel name. The wallet address in the signature must match `auth.wallet_address` exactly.
+In this example, `time` is `1720000000`. For actual requests, replace `t` with the current Unix millisecond timestamp and recalculate the signature using that timestamp, the target wallet, and the channel. The wallet address must exactly match the address used for signing. Regenerate the signature for each private channel using its actual `channel` name. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication) for Broker REST keys, headers, and signing rules.
 
 ## Authenticate a connection first (optional)
 
-You can authenticate with `server.sign` before subscribing. Sign this separate string:
+You can authenticate the connection using `server.sign` before subscribing to private channels. In that signature string, the channel is `server.sign` and the operation is `auth`; a subscription signature cannot be reused.
 
 ```text
 channel=server.sign&event=auth&time=1720000000&wallet_address=<URL-encoded wallet address>
@@ -58,4 +58,4 @@ channel=server.sign&event=auth&time=1720000000&wallet_address=<URL-encoded walle
 }
 ```
 
-After successful connection authentication, subsequent private subscriptions and unsubscriptions can omit `auth`. A connection is bound to one user wallet. Open a new connection to switch users, and authenticate again after reconnecting. Pass the wallet in the WebSocket message; the REST `X-User-Wallet-Address` header is not required on the WebSocket handshake. For REST signing, see [Broker API Key and signing](/en/api-reference/common/broker-authentication).
+After authentication succeeds, the connection is bound to the user associated with that wallet. Later private subscriptions and unsubscriptions can omit `auth`. A connection cannot switch to another user; open a new connection to switch users. Authenticate again after reconnecting. Provide the wallet in `auth.wallet_address` or the pre-authentication `payload.wallet_address`; the REST `X-User-Wallet-Address` header is not required in the WebSocket handshake.
