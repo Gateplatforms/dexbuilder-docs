@@ -1,33 +1,25 @@
 ---
-title: "Cancel Orders by Market Condition"
-description: "Cancel Orders by Market Condition."
+title: "Batch cancel orders"
+description: "Batch cancel the current user's open orders by IDs in a JSON request body and query the subsequent cancellation results."
 openapi: "/openapi/event-markets-en.yaml DELETE /api/v4/broker/prediction/orders"
 ---
 
-Cancels eligible open orders for the selected market condition.
+<Note>
+  Use a Broker API Key to call this endpoint on behalf of a user. Include `KEY`, `Timestamp`, `SIGN`, and `X-User-Wallet-Address`; the wallet must belong to the current Broker. Sign using the full request path listed on this page. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication).
+</Note>
 
-**Base URL:** `https://api.dexbuilder.com`
+Request cancellation of specified order IDs in a batch. Pass comma-separated `order_ids` in the JSON body, with 1 to 100 IDs after deduplication.
 
-**Authentication:** Use a Broker API Key and sign this request with `Timestamp` and `SIGN`. Pass a wallet address that belongs to your Broker in `X-User-Wallet-Address`. Calculate the signature using the external Broker path. See [Broker API Key and signing](/en/api-reference/common/broker-authentication) and [Access on behalf of a user](/en/api-reference/common/sub-user-wallet).
+```http
+DELETE /api/v4/broker/prediction/orders HTTP/1.1
+Host: api.dexbuilder.com
+Content-Type: application/json
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET>
 
-## Request
-
-```bash
-curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/prediction/orders" \
-  -H "KEY: ${BROKER_API_KEY}" \
-  -H "SIGN: ${SIGN}" \
-  -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}"
+{"order_ids":"<order_id_1>,<order_id_2>"}
 ```
 
-Provide the condition or market selector required by the OpenAPI schema.
-
-The OpenAPI panel below is the source of truth for required parameters, types, enum values, and request-body fields. Timestamps are Unix timestamps unless the field description states otherwise.
-
-## Response
-
-Returns the cancellation result and affected order status. Cancellation is asynchronous; verify the final order state.
-
-A successful response uses HTTP 200. Invalid parameters or request bodies return HTTP 400. Private endpoints can return HTTP 401 when authentication fails, and temporary upstream failures can return HTTP 503. The error response contains a machine-readable label and message.
-
-For order, position, claim, transfer, and account operations, treat the response as the current server result and query the resource again when the operation is asynchronous.
+The signature must include the actual JSON body sent. The response's `batch_id` identifies the accepted batch, and `total_orders` is its order count. Acceptance does not mean all orders are canceled. Confirm final state through order queries or the private order channel.
