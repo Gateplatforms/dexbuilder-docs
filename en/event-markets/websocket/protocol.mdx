@@ -1,9 +1,12 @@
 ---
 title: "WebSocket Protocol"
-description: "Prediction Markets API WebSocket message format and subscription flow."
+description: "Understand Prediction Markets WebSocket requests, acknowledgements, pushes, and subscription formats."
+sidebarTitle: "Message Protocol"
 ---
 
 Messages are JSON objects. The request timestamp `t` must be within 60 seconds of server time, and `id` must be a string or integer.
+
+Timestamps and resource identifiers in examples illustrate format only. Actual requests must use the current Unix millisecond timestamp and identifiers returned by the API.
 
 ## Subscribe
 
@@ -24,9 +27,9 @@ Messages are JSON objects. The request timestamp `t` must be within 60 seconds o
 }
 ```
 
-Use `op: "unsubscribe"` with the same channel and payload to remove a subscription. Private channels also include an `auth` object. Private channels support `{"all": true}`; public channels require `items`.
+To unsubscribe, use the same channel and payload with `op` set to `unsubscribe`. Private channels also require authentication. Private channels and `pred.sports_live` support `{"all": true}`; other public channels use `items`. Do not combine `all` and `items`.
 
-## Acknowledgements
+## ACK
 
 Success:
 
