@@ -1,0 +1,46 @@
+---
+title: "查询委托历史"
+description: "查询事件合约的终态委托，包含未成交的撤销单和过期单，支持结果、方向、时间范围及 cursor 分页。"
+api: "GET https://api.dexbuilder.com/api/v4/broker/event_contracts/orders/history"
+---
+
+委托历史返回全部终态订单，包括未成交的撤销单和过期单。使用此接口构建订单历史；成交明细仍使用用户成交接口。
+
+## 认证
+
+此接口仅供 Broker 使用。使用 Broker API Key，并按实际外部路径、Query 和 Body 计算签名。完整规则见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication)。
+
+<ParamField header="KEY" type="string" required>Broker API Key。</ParamField>
+<ParamField header="Timestamp" type="string" required>当前 Unix 秒级时间戳。</ParamField>
+<ParamField header="SIGN" type="string" required>当前请求的 HMAC-SHA512 十六进制签名。</ParamField>
+<ParamField header="X-User-Wallet-Address" type="string" required>当前 Broker 下目标用户的钱包地址。</ParamField>
+
+## 查询参数
+
+<ParamField query="event_id" type="string">按事件 ID 筛选。</ParamField>
+<ParamField query="outcome" type="string">按合约结果筛选。</ParamField>
+<ParamField query="side" type="string">按订单方向筛选，例如 BUY 或 SELL。</ParamField>
+<ParamField query="from" type="number">起始时间，Unix 毫秒。</ParamField>
+<ParamField query="to" type="number">结束时间，Unix 毫秒。</ParamField>
+<ParamField query="limit" type="number">每页数量。</ParamField>
+<ParamField query="cursor" type="string">上一页返回的 next_cursor。</ParamField>
+<ParamField query="with_total" type="boolean" default="false">请求总数。</ParamField>
+
+## 响应
+
+<ResponseField name="items" type="object[]" required>历史委托，包含订单列表字段及 avg_fill_price。</ResponseField>
+<ResponseField name="next_cursor" type="string | null" required>后续页游标；为空时结束翻页。</ResponseField>
+<ResponseField name="total" type="integer">可选总数。</ResponseField>
+
+`items[].avg_fill_price` 为含费成交均价，使用十进制字符串；未成交为 `"0"`。其他订单字段见[查询订单列表](/zh/event-contracts/rest/query-orders)。翻页时保留筛选条件。
+
+```http
+GET /api/v4/broker/event_contracts/orders/history?side=SELL&limit=20&with_total=true HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET>
+```
+
+请求成功返回 HTTP 200。错误包含 `label` 与 `message`，见[错误码](/zh/event-contracts/error-codes)。

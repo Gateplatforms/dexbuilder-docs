@@ -1,0 +1,39 @@
+---
+title: "查询生效费率"
+description: "按事件或市场查询事件合约下单时生效的平台 Maker 与 Taker 费率。"
+api: "GET https://api.dexbuilder.com/api/v4/broker/event_contracts/fee/effective"
+---
+
+需要展示指定事件或市场的下单费率时，查询生效费率。返回单个费率对象；分类费率列表仍使用[查询手续费](/zh/event-contracts/rest/query-fee)。
+
+## 认证
+
+此接口仅供 Broker 使用。使用 Broker API Key，并按实际外部路径、Query 和 Body 计算签名。完整规则见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication)。
+
+<ParamField header="KEY" type="string" required>Broker API Key。</ParamField>
+<ParamField header="Timestamp" type="string" required>当前 Unix 秒级时间戳。</ParamField>
+<ParamField header="SIGN" type="string" required>当前请求的 HMAC-SHA512 十六进制签名。</ParamField>
+<ParamField header="X-User-Wallet-Address" type="string" required>当前 Broker 下目标用户的钱包地址。</ParamField>
+
+## 查询参数
+
+<ParamField query="event_id" type="string">事件 ID。</ParamField>
+<ParamField query="market_id" type="string">市场 ID。</ParamField>
+
+## 响应
+
+<ResponseField name="category" type="string">费率所属分类。</ResponseField>
+<ResponseField name="fee_mode" type="string">费率模式。</ResponseField>
+<ResponseField name="maker_fee_rate" type="string">Maker 生效费率，十进制字符串。</ResponseField>
+<ResponseField name="taker_fee_rate" type="string">Taker 生效费率，十进制字符串。</ResponseField>
+
+```http
+GET /api/v4/broker/event_contracts/fee/effective?event_id=<event_id> HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET>
+```
+
+请求成功返回 HTTP 200，响应直接为费率对象，不额外包裹 `data`。错误包含 `label` 与 `message`，见[错误码](/zh/event-contracts/error-codes)。

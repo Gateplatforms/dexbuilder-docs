@@ -766,7 +766,9 @@
                           "zh/event-contracts/rest/query-account-book",
                           "zh/event-contracts/rest/query-fee",
                           "zh/event-contracts/rest/query-tags",
-                          "zh/event-contracts/rest/query-server-time"
+                          "zh/event-contracts/rest/query-server-time",
+                          "zh/event-contracts/rest/query-order-history",
+                          "zh/event-contracts/rest/query-effective-fee"
                         ]
                       },
                       {
