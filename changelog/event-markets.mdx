@@ -5,6 +5,33 @@ description: "记录事件市场 API 的能力上线与接口更新。"
 
 这里记录事件市场 API 的能力上线与接口更新。具体接入方式和参数以链接的 API 文档为准。
 
+<Update label="1.5.0 / 1.4.0 · 发布日期待定" description="REST API 1.5.0 / WebSocket 1.4.0：体育、电竞与行情更新">
+  ## REST API 1.5.0 / WebSocket 1.4.0
+
+  发布日期：待定。本条目为拟发布内容。
+
+  ### 新增能力
+
+  - **体育与电竞赛事数据**：事件列表与详情新增队伍、比赛 ID、比分、阶段、计时及比赛状态字段，便于构建赛事列表和详情页。赛事阶段使用 `match_status` 判断。详见[事件列表](/zh/event-markets/rest/query-events)。
+  - **父子事件查询**：通过 `parent_event_id` 与 `include_children=true` 查询父事件及其直接子事件，并获取每个事件的完整盘口，便于集中展示同一赛事的不同玩法。事件仍使用 `limit` 和 `cursor` 分页。详见[事件列表](/zh/event-markets/rest/query-events)。
+  - **完整市场列表**：`GET /api/v4/prediction/markets` 新增可选参数 `detail=true`，可在列表中直接读取交易限制等完整市场字段。体育盘口新增 `sports_market_type`、`game_id`、`group_item_title` 和 `line`。详见[市场列表](/zh/event-markets/rest/query-markets)。
+  - **批量报价**：`GET /api/v4/prediction/tokens/prices` 新增 `best_bid`、`best_ask`。批量轮询时可设置 `supplement=false`，不额外查询缺少的成交价。详见[批量查询 Token 价格](/zh/event-markets/rest/query-token-prices)。
+  - **体育直播订阅**：新增公共频道 `pred.sports_live`，按 `game_id` 订阅实时比分与比赛状态，也可通过 `payload.all=true` 接收所有比赛的后续更新。详见[公共频道](/zh/event-markets/websocket/public-channels)。
+
+  ### 问题修复
+
+  - 修正部分赛事中队伍身份与比分对应关系，改善队伍排列顺序变化时的展示。
+  - 修复部分子事件及其市场无法查询详情的问题。
+  - 改善父子事件查询中盘口报价的更新，使重复查询能够获取最新可用报价。
+
+  ### 接入注意事项
+
+  - 默认事件列表仍返回根事件。查询需显式选择的体育或电竞分类时，请传入 `tag_slug` 或 `tag_id`；`/tags` 不用于枚举全部可查询分类。可查询范围见[发现市场](/zh/event-markets/discover-markets)。
+  - `detail` 默认为 `false`，`supplement` 默认为 `true`。继续分页时保留筛选条件和 `detail` 值；更改参数后请从第一页重新查询。
+  - 体育字段按可用数据返回，请处理字段省略的情况。批量报价的 `best_bid`、`best_ask` 可为 `null`；无成交价时，`price` 可为空字符串。
+  - `sports_live` 全量订阅不提供所有比赛的初始快照，且 `all` 不能与 `items` 同传。需要初始状态时，先查询 REST 事件详情。按队伍展示比分时，使用同一 REST 响应中的 `teams` 和 `score`。
+</Update>
+
 <Update label="2026-11-10" description="Broker API 与 K 线接口更新">
   ## 事件市场 API 更新
 
