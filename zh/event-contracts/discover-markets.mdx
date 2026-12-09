@@ -60,7 +60,7 @@ Event 详情常用字段：
 ### Event 列表
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&active=true&closed=false&sort=start_date&ascending=true"
+curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports"
 ```
 
 支持的主要 Query 参数：
@@ -102,7 +102,7 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&active=t
 当 `next_cursor` 非空时，将它原样作为下一次请求的 `cursor`：
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&cursor=<next_cursor>"
+curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports&cursor=<next_cursor>"
 ```
 
 ## Markets
@@ -178,7 +178,7 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/markets?limit=20&active=
 
 ## Tags
 
-Tag 可用于构建分类筛选：
+Tag 可用于构建默认分类筛选。以下为空列表示例；需显式选择的体育 / 电竞分类可能不出现在此接口中：
 
 ```bash cURL
 curl "https://api.dexbuilder.com/api/v4/event_contracts/tags?limit=20&cursor=<cursor>"
@@ -186,10 +186,8 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/tags?limit=20&cursor=<cu
 
 ```json
 {
-  "items": [
-    { "tag_id": "sports", "slug": "sports", "label": { "en": "Sports" } }
-  ],
-  "next_cursor": "eyJvZmZzZXQiOjIwfQ"
+  "items": [],
+  "next_cursor": null
 }
 ```
 
