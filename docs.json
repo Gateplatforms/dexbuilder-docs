@@ -1707,7 +1707,8 @@
                           "zh-TW/event-markets/rest/create-claim",
                           "zh-TW/event-markets/rest/query-claim",
                           "zh-TW/event-markets/rest/query-tags",
-                          "zh-TW/event-markets/rest/query-server-time"
+                          "zh-TW/event-markets/rest/query-server-time",
+                          "zh-TW/event-markets/rest/query-event-reference-price"
                         ]
                       },
                       {

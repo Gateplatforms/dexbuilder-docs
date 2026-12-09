@@ -9,3 +9,25 @@ openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/prediction/markets"
 <Note>
 該介面為公開介面，不需要認證。
 </Note>
+
+## 查詢完整市場詳情
+
+`detail` 為選用 boolean，預設 `false`。設定 `detail=true` 後，`items` 回傳完整 Market 詳情，並保留 `next_cursor` 分頁結構。
+
+```bash
+curl "https://api.dexbuilder.com/api/v4/prediction/markets?event_id=<event_id>&detail=true&limit=20"
+```
+
+翻頁時保留篩選條件和 `detail` 參數；更改 `detail` 後，請從第一頁重新查詢。
+
+## 體育盤口與交易限制
+
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `sports_market_type` | string | 體育盤口類型；僅有值時回傳 |
+| `game_id` | string | 比賽 ID；僅有值時回傳 |
+| `group_item_title` | object | 多語言盤口分組標題；體育平局盤回傳平局標題 |
+| `line` | string | 讓分或大小分盤口線，使用十進位字串；僅有值時回傳 |
+| `limit_buy_min_shares` | string | 目前限價買入最小份額門檻，使用十進位字串 |
+
+清單中的 `accepting_orders` 為狀態快照。提交訂單前應查詢單一 Market 的最新交易狀態，並按 `tick_size`、`min_order_size` 和適用的買入門檻驗證。

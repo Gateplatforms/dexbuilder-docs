@@ -4,7 +4,7 @@ sidebarTitle: "市場詳情"
 description: "瞭解事件市場 Market 的結構、狀態、結果代幣與交易限制。"
 ---
 
-根據 Market ID 或 slug 查詢公開市場詳情時，兩種介面回傳相同的 MarketDetail 模型，包含多語言 `question` 和 Outcome、Unix 秒級市場時間及交易參數。兩種介面均無需認證。
+根據 Market ID 或 slug 查詢公開市場詳情時，兩種介面回傳相同的市場詳情欄位，包含多語言 `question` 和 Outcome、Unix 秒級市場時間及交易參數。兩種介面均無需認證。
 
 生產環境 Base URL：
 
@@ -28,7 +28,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/markets/slug/<market_slug>"
 
 ## Market 詳情回應
 
-按 ID 和按 slug 查詢均回傳 MarketDetail。以下範例展示常用欄位；`outcomes[].token_id` 可直接用於對應 Token 的價格和訂單簿介面。
+按 ID 和按 slug 查詢均回傳市場詳情。以下範例展示常用欄位；`outcomes[].token_id` 可直接用於對應 Token 的價格和訂單簿介面。
 
 ```json Example
 {
@@ -60,7 +60,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/markets/slug/<market_slug>"
 | `accepting_orders`、`enable_order_book` | 交易與訂單簿狀態；無值時可為 `null` |
 | `min_order_size`、`tick_size`、`neg_risk` | 交易限制；無值時可為 `null` |
 | `best_bid`、`best_ask`、`last_trade_price` | 盤口與最近成交摘要 |
-| `start_date`、`end_date` | Unix 秒級時間戳；無值時為 `null` |
+| `start_date`、`end_date` | Unix 秒級時間戳記；無值時為 `null` |
 
 按 ID 查詢詳見[查詢市場](/zh-TW/event-markets/rest/query-market)，按 slug 查詢詳見[按 Slug 查詢市場](/zh-TW/event-markets/rest/query-market-by-slug)。
 
@@ -76,14 +76,28 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tokens/$TOKEN_ID/price"
 curl "https://api.dexbuilder.com/api/v4/prediction/tokens/$TOKEN_ID/ticker"
 ```
 
-API 已直接在 `outcomes` 數組中回傳 Token ID，無需額外解析 JSON 字串形式的 Token 清單。
+請原樣使用 `outcomes[].token_id`，並保留字串類型。
 
 ## 查詢所屬 Event
 
-使用響應中的 `event_id` 查詢父級 Event：
+使用回應中的 `event_id` 查詢父級 Event：
 
 ```bash cURL
 curl "https://api.dexbuilder.com/api/v4/prediction/events/<event_id>"
 ```
 
 Market 公開資料無需認證；下單、持倉、帳戶等私有介面需要認證。
+
+## 體育盤口與交易限制
+
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `sports_market_type` | string | 體育盤口類型；僅有值時回傳 |
+| `game_id` | string | 比賽 ID；僅有值時回傳 |
+| `group_item_title` | object | 多語言盤口分組標題；體育平局盤回傳平局標題 |
+| `line` | string | 讓分或大小分盤口線，使用十進位字串；僅有值時回傳 |
+| `limit_buy_min_shares` | string | 目前限價買入最小份額門檻，使用十進位字串 |
+
+使用 `GET /markets?detail=true` 可在清單中獲得完整 Market 欄位，回傳結構仍為 `items` 與 `next_cursor`。預設清單回傳摘要。翻頁時保持 `detail` 和篩選條件一致。
+
+清單中的 `accepting_orders` 為狀態快照。提交訂單前應查詢單一 Market 的最新交易狀態，並按 `tick_size`、`min_order_size` 和適用的買入門檻驗證。

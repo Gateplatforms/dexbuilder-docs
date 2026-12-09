@@ -1,7 +1,7 @@
 ---
 title: "價格與訂單簿資料"
 sidebarTitle: "價格與訂單簿"
-description: "透過 Prediction API 查詢公開訂單簿、Token 價格、Ticker、批量價格與價格歷史。"
+description: "透過 Prediction API 查詢公開訂單簿、Token 價格、Ticker、批次價格與價格歷史。"
 ---
 
 每個 Market Outcome 都由一個 Token 表示。先透過「發現市場」或「市場詳情」取得 `outcomes[].token_id`，再使用 Token ID 查詢價格和流動性資料。
@@ -18,7 +18,7 @@ https://api.dexbuilder.com
 curl "https://api.dexbuilder.com/api/v4/prediction/tokens/<token_id>/order_book?depth=20"
 ```
 
-`depth` 為可選查詢參數，預設回傳每側最多 20 檔，可指定 1–100 檔；實際檔位數以 `bids`、`asks` 為準。
+`depth` 為選用查詢參數，預設回傳每側最多 20 檔，可指定 1–100 檔；實際檔位數以 `bids`、`asks` 為準。
 
 ```json Example
 {
@@ -45,9 +45,9 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tokens/<token_id>/order_book?
 | `min_order_size`、`tick_size`、`neg_risk` | 市場交易參數；無值時為 `null` |
 | `last_trade_price` | 最新成交價；無可用成交價時為 `null` |
 
-`timestamp` 和 `hash` 不會以伺服器回應時間或推測值填充。訂單簿被 `depth` 截斷時，`hash` 如有值仍對應來源的完整快照。
+`timestamp` 和 `hash` 不會用伺服器回應時間或推測值填充。訂單簿被 `depth` 截斷時，`hash` 如有值仍對應來源的完整快照。
 
-目前 API 沒有批量 Order Book 介面，如需多個 Token 的訂單簿，應分別請求。
+目前 API 沒有批次 Order Book 介面，如需多個 Token 的訂單簿，應分別請求。
 
 ## 最新 Token 價格
 
@@ -84,7 +84,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tokens/<token_id>/ticker"
 
 `last_price`、`best_bid`、`best_ask` 分別表示最新成交價、最佳買價和最佳賣價；任一資料不可用時，對應欄位為 `null`。`timestamp` 是回傳的有效價格資料中最新的來源時間；沒有可靠時間時為 `null`，不是伺服器回應時間。
 
-## 批量 Token 價格
+## 批次 Token 價格
 
 透過逗號分隔的 Token ID 查詢，單次最多支援 100 個不同 Token：
 
@@ -103,7 +103,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tokens/prices?token_ids=token
 
 不存在或目前不可見的 Token 會被忽略，回傳順序保持與請求中的有效 Token 順序一致。
 
-批量介面同樣回傳最新成交價。可見 Token 尚無可用成交記錄時，該項的 `price` 為 `""`、`timestamp` 為 `null`。
+批次介面同樣回傳最新成交價。可見 Token 尚無可用成交記錄時，該項的 `price` 為 `""`、`timestamp` 為 `null`。
 
 ## 價格歷史
 

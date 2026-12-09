@@ -9,3 +9,30 @@ openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/prediction/events/slug/{
 <Note>
 該介面為公開介面，不需要認證。
 </Note>
+
+## 市場預覽與子事件
+
+事件詳情的 `markets` 最多預覽 20 個 Market。若 `markets_has_more=true`，使用 `GET /api/v4/prediction/markets?event_id=<event_id>` 分頁查詢。需要同時讀取父事件與直接子事件的全部盤口時，使用[事件清單](/zh-TW/event-markets/rest/query-events)的 `parent_event_id` 與 `include_children=true`。
+
+子事件與父事件適用相同的資料存取範圍。事件不存在或不在目前 Broker 可存取範圍內時，回傳 HTTP 404。已結束賽事仍可查詢詳情；下單前請檢查市場的 `accepting_orders` 等交易狀態。
+
+## 體育與電競欄位
+
+事件清單和詳情會按可用資料回傳以下欄位。體育 / 電競事件始終回傳 `live`、`ended`、`match_status`；無賽況時分別為 `false`、`false`、`not_started`。
+
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `parent_event_id` | string | 子事件所屬的父事件 ID；根事件省略 |
+| `teams` | array | 按展示順序回傳的隊伍資訊，`score` 與該陣列的隊伍順序對應 |
+| `teams[].id` | integer | 隊伍 ID |
+| `teams[].name`、`teams[].alias`、`teams[].abbreviation` | object 或 null | 多語言名稱、別名和縮寫 |
+| `teams[].logo`、`teams[].color`、`teams[].league`、`teams[].record` | string | 選用的隊標、顏色、聯賽和戰績 |
+| `teams[].provider_id` | integer | 選用的外部隊伍 ID |
+| `teams[].match_keys` | string[] | 選用的隊伍身分比對鍵；詳情可能比清單更完整 |
+| `game_id` | string | 比賽 ID，原樣用於體育直播訂閱；不要替換為 Event ID |
+| `score`、`period`、`elapsed` | string | 可展示的比分、階段和計時資訊；無資料時可能省略 |
+| `live`、`ended` | boolean | 是否進行中、是否已結束 |
+| `match_status` | string | `not_started`、`in_progress` 或 `finished`；結束狀態優先 |
+| `game_status` | string | 選用的比賽狀態描述，不限定取值；判斷比賽階段時使用 `match_status` |
+
+體育與電競欄位均應按實際回傳情況解析。缺少隊伍、比分或計時資訊時，可省略對應展示內容。展示賽事詳情時，以事件詳情介面回傳的隊伍和比分為準。

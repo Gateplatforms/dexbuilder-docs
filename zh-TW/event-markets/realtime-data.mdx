@@ -6,7 +6,7 @@ description: "訂閱 DexBuilder Prediction Markets 即時資料流。"
 
 DexBuilder 透過 WebSocket Broker 提供 Prediction Markets 即時資料。公開行情頻道不需要認證。
 
-## 連接地址
+## 連線地址
 
 Prediction Markets：
 
@@ -14,17 +14,17 @@ Prediction Markets：
 wss://broker.dexbuilder.com/ws/dex-builder/prediction
 ```
 
-Event Contracts 使用獨立產品連接：
+Event Contracts 使用獨立產品連線：
 
 ```text
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-以下示例使用 Prediction Markets 的 `pred` 前綴；Event Contracts 使用對應的 `ec` 前綴。
+以下範例使用 Prediction Markets 的 `pred` 前綴；Event Contracts 使用對應的 `ec` 前綴。
 
 ## 訂閱公開頻道
 
-訂閱請求包含請求時間戳 `t`、客戶端 `id`、操作、頻道和頻道對應的訂閱項。
+訂閱請求包含請求時間戳記 `t`、用戶端 `id`、操作、頻道和頻道對應的訂閱項。
 
 ```json
 {
@@ -42,7 +42,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 }
 ```
 
-服務端會先返回確認消息，然後推送頻道資料。公開頻道必須使用 `items`；`all: true` 僅用於私有頻道。
+伺服器端會先回傳確認訊息，然後推送頻道資料。公共頻道通常使用 `items`。`pred.sports_live` 和私有頻道還支援 `{"all": true}`，且不能與 `items` 同傳。
 
 ## 公開頻道
 
@@ -55,8 +55,9 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 | `pred.cpi` | `symbol`、`interval` | 參考價格更新 |
 | `pred.candlestick` | `symbol`、`interval` | K 線更新 |
 | `pred.oc_price` | `slug` 或 `market_id` | 目標價與最終價格更新 |
+| `pred.sports_live` | `game_id` 或 `all: true` | 體育 / 電競比分與比賽狀態 |
 
-## 返回消息結構
+## 回傳訊息結構
 
 ```json
 {
@@ -76,9 +77,9 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 }
 ```
 
-帶快取狀態的頻道可能先發送 `type: "snapshot"`，之後發送 `update`。訂單簿快照包含完整的 `bids` 和 `asks` 陣列，不是增量更新。
+帶快取狀態的頻道可能先傳送 `type: "snapshot"`，之後傳送 `update`。訂單簿快照包含完整的 `bids` 和 `asks` 陣列，不是增量更新。
 
-## CPI 示例
+## CPI 範例
 
 訂閱加密資產參考價格：
 
@@ -99,7 +100,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 }
 ```
 
-更新消息示例：
+更新訊息範例：
 
 ```json
 {
@@ -118,13 +119,15 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 }
 ```
 
-## 連接恢復
+## 連線恢復
 
-連接中斷後：
+連線中斷後：
 
-1. 使用退避策略重新連接；
+1. 使用退避策略重新連線；
 2. 恢復公開頻道訂閱；
 3. 使用 `/api/v4/prediction/markets` 和 `/api/v4/prediction/tokens/{token_id}/ticker` 等 REST 介面刷新權威狀態；
-4. 使用頻道鍵和時間戳對重復消息去重。
+4. 使用頻道鍵和時間戳記對重複訊息去重。
 
 完整協議請參閱「WebSocket 協議」「公共頻道」和「WebSocket 認證」。
+
+體育直播的欄位、快照與全量訂閱規則見[公共頻道](/zh-TW/event-markets/websocket/public-channels)。
