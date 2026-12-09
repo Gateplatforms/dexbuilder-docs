@@ -9,3 +9,9 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/broker/event_contracts/posit
 </Note>
 
 查询持仓列表。
+
+## 筛选与估值
+
+使用 `market_id` 按行情 Market ID 筛选当前持仓。`settlement_status` 原样传递给持仓查询，支持服务端接受的多个状态。`claimable=true` 筛选已结算持仓中的未领取记录；`with_total=true` 请求响应总数 `total`。
+
+当前持仓的 `position_value` 优先使用引擎提供的当前价值，并据此计算 `mark_price`。估值按可用份额计算，卖单冻结份额不计入持仓价值；无法读取引擎估值时保留原估值。不要将 `position_value` 直接视为全部持仓份额的价值。

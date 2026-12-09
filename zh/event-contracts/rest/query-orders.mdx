@@ -9,3 +9,9 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/broker/event_contracts/order
 </Note>
 
 查询订单列表。
+
+## 多状态与总数
+
+`status` 支持逗号分隔多个 REST 状态，例如 `processing,open`。可用状态为 `processing`、`open`、`matched`、`canceled`、`failed`，任一非法状态会导致请求失败。
+
+传入 `with_total=true` 可请求总数，响应可增加 `total`；默认不请求总数。继续使用 `next_cursor` 翻页。

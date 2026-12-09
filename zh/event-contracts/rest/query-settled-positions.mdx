@@ -9,3 +9,7 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/broker/event_contracts/posit
 </Note>
 
 查询当前账户已结算的事件合约持仓。
+
+## 可领取筛选与总数
+
+`claimable=true` 只返回尚未领取的已结算持仓；`with_total=true` 请求总数。该接口固定查询已结算状态，无需传入 `settlement_status`。

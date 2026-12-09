@@ -93,3 +93,7 @@ curl -X POST "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
 - `price` 必须符合 `tick_size`；
 - 价格、数量、金额建议始终使用字符串，避免浮点精度误差；
 - 私有请求必须使用正式认证方案。
+
+## 限价买入门槛
+
+`side=BUY` 且 `order_mode=LIMIT` 时，买入价值 `price × size` 至少为 1.5 USDT，数量同时不得低于行情返回的 `limit_buy_min_shares`。该份额门槛默认 6，可能调整，请读取 Market 的当前值，并同时满足 `min_order_size` 和 `tick_size`。不满足买入门槛时返回 `INVALID_SIZE`。
