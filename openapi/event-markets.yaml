@@ -430,7 +430,7 @@
             "name": "detail",
             "in": "query",
             "required": false,
-            "description": "true 返回完整 MarketDetail；默认返回摘要。翻页时保持此值一致",
+            "description": "设置为 true 时返回完整市场详情，默认为摘要；翻页时保留此参数值",
             "schema": {
               "type": "boolean",
               "default": false
@@ -941,7 +941,7 @@
             "name": "supplement",
             "in": "query",
             "required": false,
-            "description": "false 跳过缺失成交价的逐 Token 补查；best_bid/best_ask 仍可返回",
+            "description": "设置为 false 时，不额外查询缺少的成交价；price 可能为空字符串，best_bid/best_ask 仍按可用数据返回",
             "schema": {
               "type": "boolean",
               "default": true
@@ -3043,7 +3043,7 @@
           },
           "game_id": {
             "type": "string",
-            "description": "上游比赛 ID，原样用于 sports_live 订阅"
+            "description": "比赛 ID，用于 sports_live 频道订阅；请原样使用返回值"
           },
           "score": {
             "type": "string",
@@ -3076,7 +3076,7 @@
           },
           "game_status": {
             "type": "string",
-            "description": "上游原始状态，值域开放；业务判断使用 match_status"
+            "description": "比赛状态描述，不限定取值；判断比赛阶段时使用 match_status"
           }
         },
         "description": "响应对象。"
@@ -3151,7 +3151,7 @@
           },
           "game_id": {
             "type": "string",
-            "description": "上游比赛 ID，原样用于 sports_live 订阅"
+            "description": "比赛 ID，用于 sports_live 频道订阅；请原样使用返回值"
           },
           "score": {
             "type": "string",
@@ -3184,7 +3184,7 @@
           },
           "game_status": {
             "type": "string",
-            "description": "上游原始状态，值域开放；业务判断使用 match_status"
+            "description": "比赛状态描述，不限定取值；判断比赛阶段时使用 match_status"
           },
           "markets": {
             "type": "array",
@@ -3351,7 +3351,7 @@
           },
           "game_id": {
             "type": "string",
-            "description": "可选上游比赛 ID"
+            "description": "可选的比赛 ID"
           },
           "group_item_title": {
             "type": "object",
@@ -3454,7 +3454,7 @@
           },
           "game_id": {
             "type": "string",
-            "description": "可选上游比赛 ID"
+            "description": "可选的比赛 ID"
           },
           "group_item_title": {
             "type": "object",
@@ -4416,7 +4416,7 @@
           },
           "source": {
             "type": "string",
-            "description": "数据源名称；上游未提供时省略。"
+            "description": "行情数据源名称；无可用数据时省略。"
           },
           "history": {
             "type": "array",
@@ -4433,7 +4433,7 @@
           "id": {
             "type": "integer",
             "format": "int64",
-            "description": "队伍业务 ID"
+            "description": "队伍 ID"
           },
           "name": {
             "type": "object",
