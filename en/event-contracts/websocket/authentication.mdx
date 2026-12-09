@@ -1,6 +1,7 @@
 ---
 title: "Broker WebSocket authentication"
 description: "Use a Broker API Key and a user wallet address to subscribe to private WebSocket channels."
+sidebarTitle: "Authentication"
 ---
 
 Public market-data channels do not require authentication. For private subscriptions, the Broker uses the dedicated `broker_api_key` authentication method and provides the target end user's wallet address in `auth.wallet_address`. The authentication service verifies that the wallet belongs to the current Broker before subscribing to private messages as that user.
