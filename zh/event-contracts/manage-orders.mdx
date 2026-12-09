@@ -111,4 +111,4 @@ curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders?
 
 ## 同时查询多个状态
 
-订单列表支持 `status=processing,open` 这类逗号分隔的多状态查询。传入 `with_total=true` 可请求响应中的 `total`，默认不请求总数。详情见[查询订单列表](/zh/event-contracts/rest/query-orders)。
+订单列表支持 `status=processing,open` 这类逗号分隔的多状态查询。传入 `with_total=true` 可请求响应中的 `total`，默认不请求总数。详情见[查询订单列表](/zh/event-contracts/rest/query-orders)。查询终态订单（含未成交撤销单和过期单）使用[委托历史](/zh/event-contracts/rest/query-order-history)。

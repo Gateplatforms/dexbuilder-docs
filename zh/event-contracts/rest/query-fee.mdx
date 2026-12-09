@@ -8,4 +8,4 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/broker/event_contracts/fee/c
   此接口仅供 Broker 使用。请求须携带 Broker API Key、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`。网关确认钱包属于当前 Broker 后转发。请按外部 `/api/v4/broker/...` 路径计算签名。详见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication).
 </Note>
 
-查询手续费。
+查询当前分类费率列表。需要查询指定事件或市场下单时的费率，请使用[查询生效费率](/zh/event-contracts/rest/query-effective-fee)。
