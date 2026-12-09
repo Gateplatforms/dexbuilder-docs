@@ -1,17 +1,34 @@
 ---
 title: "Error Codes"
-description: "Event Contracts API error handling."
+description: "Common Event Contracts HTTP errors, causes, and handling guidance."
+sidebarTitle: "Error Codes"
 ---
 
-Applications should handle both HTTP status codes and returned API error details.
+The Event Contracts API uses standard HTTP status codes to indicate request results. The following errors may occur on authenticated endpoints.
 
-| Status | Meaning |
-| --- | --- |
-| `2xx` | Request succeeded |
-| `400` | Invalid request or parameter |
-| `401` | Authentication failed |
-| `403` | Permission denied |
-| `429` | Rate limit exceeded |
-| `5xx` | Server-side error |
+## `401 Unauthorized`
 
-Preserve the returned request or trace identifier when troubleshooting.
+Possible causes include a missing or invalid API Key, an incorrect signature, an invalid timestamp, or signed content that differs from the actual request.
+
+Check the following:
+
+- Request timestamp.
+- Signature string.
+- Whether the query and body exactly match the signed content.
+- Whether the API Secret is correct.
+
+## `429 Too Many Requests`
+
+The request rate exceeds the current rate limit. Retry with exponential backoff and avoid repeatedly requesting the same resource within a short period.
+
+## `503 Service Unavailable`
+
+The trading service or an upstream dependency is temporarily unavailable. Retry read-only queries after a short wait. For trading requests, confirm the previous request's final state before submitting again to avoid duplicates.
+
+## General Error Handling
+
+Record the request method, request path, query, request timestamp, `trace_id`, HTTP status code, and structured server error code and message.
+
+<Warning>
+  Do not log or expose API Secrets, complete signing keys, or other sensitive authentication information.
+</Warning>
