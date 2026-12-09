@@ -14,7 +14,7 @@
     "/api/v4/event_contracts/events": {
       "get": {
         "summary": "查询事件列表",
-        "description": "查询事件列表",
+        "description": "查询事件列表\n默认只返回根事件。显式选择分类需传 tag_id/tag_slug，不在默认列表与 /tags 中。翻页须保留筛选条件。",
         "operationId": "query_events",
         "responses": {
           "200": {
@@ -188,6 +188,25 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "parent_event_id",
+            "in": "query",
+            "required": false,
+            "description": "父事件 ID，不能与 event_id 或 slug 同传",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_children",
+            "in": "query",
+            "required": false,
+            "description": "需与 parent_event_id 同传，返回父事件与直接子事件，并内嵌每个事件自己的完整盘口",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ]
       }
@@ -301,7 +320,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketsPage"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MarketsPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MarketDetailsPage"
+                    }
+                  ]
                 }
               }
             }
@@ -398,6 +424,16 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "required": false,
+            "description": "true 返回完整 MarketDetail；默认返回摘要。翻页时保持此值一致",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ]
@@ -900,6 +936,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "supplement",
+            "in": "query",
+            "required": false,
+            "description": "false 跳过缺失成交价的逐 Token 补查；best_bid/best_ask 仍可返回",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
           }
         ]
       }
@@ -907,7 +953,7 @@
     "/api/v4/broker/event_contracts/orders": {
       "post": {
         "summary": "提交订单",
-        "description": "提交订单",
+        "description": "提交订单\n限价买入同时满足 price × size ≥ 1.5 USDT 与 size ≥ 行情 limit_buy_min_shares；份额门槛默认 6，可调整。不满足返回 INVALID_SIZE。",
         "operationId": "place_order",
         "responses": {
           "200": {
@@ -940,6 +986,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -949,9 +998,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "requestBody": {
@@ -1089,6 +1135,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1098,9 +1147,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1137,15 +1183,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "processing",
-                "open",
-                "matched",
-                "canceled",
-                "failed"
-              ],
-              "description": "REST 订单状态，使用小写值"
-            }
+              "description": "逗号分隔的 REST 状态：processing、open、matched、canceled、failed"
+            },
+            "description": "逗号分隔的 REST 状态：processing、open、matched、canceled、failed"
           },
           {
             "name": "condition_id",
@@ -1218,6 +1258,16 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "请求列表总数；响应在可用时增加 total",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "security": [
@@ -1261,6 +1311,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1270,9 +1323,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1541,6 +1591,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1550,9 +1603,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1592,14 +1642,6 @@
             }
           },
           {
-            "name": "condition_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "settlement_status",
             "in": "query",
             "required": false,
@@ -1621,6 +1663,35 @@
             "required": false,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "请求列表总数；响应在可用时增加 total",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "market_id",
+            "in": "query",
+            "required": false,
+            "description": "行情返回的 Market ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "claimable",
+            "in": "query",
+            "required": false,
+            "description": "仅查询已结算且未领取的持仓",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -2160,6 +2231,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -2169,9 +2243,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -2232,6 +2303,26 @@
             "required": false,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "请求列表总数；响应在可用时增加 total",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "claimable",
+            "in": "query",
+            "required": false,
+            "description": "仅返回尚未领取的已结算持仓",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -2790,6 +2881,262 @@
           }
         }
       }
+    },
+    "/api/v4/broker/event_contracts/orders/history": {
+      "get": {
+        "summary": "查询委托历史",
+        "description": "查询全部终态委托，包含未成交的撤销或过期订单。avg_fill_price 为含费成交均价，未成交为 0。",
+        "operationId": "getEventContractOrderHistory",
+        "responses": {
+          "200": {
+            "description": "委托历史列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventContractOrderHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
+          "503": {
+            "description": "服务暂时不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SIGN",
+            "in": "header",
+            "required": true,
+            "description": "按实际外部请求路径、Query 和 Body 生成的 HMAC-SHA512 十六进制签名",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Wallet-Address",
+            "in": "header",
+            "required": true,
+            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "请求列表总数；响应在可用时增加 total",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "合约结果"
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单方向"
+          }
+        ],
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ]
+      }
+    },
+    "/api/v4/broker/event_contracts/fee/effective": {
+      "get": {
+        "summary": "查询生效费率",
+        "description": "按事件或市场查询下单时生效的平台费率。",
+        "operationId": "getEventContractEffectiveFee",
+        "responses": {
+          "200": {
+            "description": "生效平台费率",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EffectiveFeeResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
+          "503": {
+            "description": "服务暂时不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SIGN",
+            "in": "header",
+            "required": true,
+            "description": "按实际外部请求路径、Query 和 Body 生成的 HMAC-SHA512 十六进制签名",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Wallet-Address",
+            "in": "header",
+            "required": true,
+            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "market_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2881,6 +3228,54 @@
           "volume": {
             "type": "string",
             "nullable": true
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "页面左侧队伍在前；REST 比分按此顺序展示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "上游比赛 ID，原样用于 sports_live 订阅"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失时省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比赛阶段；缺失时省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比赛计时；缺失时省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "体育/电竞标准化状态；结束状态优先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "上游原始状态，值域开放；业务判断使用 match_status"
           }
         },
         "description": "响应对象。"
@@ -2941,6 +3336,61 @@
           "volume": {
             "type": "string",
             "nullable": true
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "页面左侧队伍在前；REST 比分按此顺序展示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "上游比赛 ID，原样用于 sports_live 订阅"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失时省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比赛阶段；缺失时省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比赛计时；缺失时省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "体育/电竞标准化状态；结束状态优先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "上游原始状态，值域开放；业务判断使用 match_status"
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            },
+            "description": "仅 parent_event_id 与 include_children=true 同传时内嵌本事件全部盘口；事件仍分页"
           }
         },
         "description": "响应对象。"
@@ -3093,6 +3543,22 @@
           "winning_token_id": {
             "type": "string",
             "nullable": true
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "可选体育盘口类型"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "可选上游比赛 ID"
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "可选多语言盘口分组标题"
+          },
+          "line": {
+            "type": "string",
+            "description": "可选盘口线，十进制字符串"
           }
         },
         "description": "响应对象。"
@@ -3180,6 +3646,22 @@
           },
           "volume_24hr": {
             "type": "string"
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "可选体育盘口类型"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "可选上游比赛 ID"
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "可选多语言盘口分组标题"
+          },
+          "line": {
+            "type": "string",
+            "description": "可选盘口线，十进制字符串"
           }
         },
         "description": "响应对象。"
@@ -3316,6 +3798,16 @@
           },
           "token_id": {
             "type": "string"
+          },
+          "best_bid": {
+            "type": "string",
+            "description": "最佳买价；缺失为 null",
+            "nullable": true
+          },
+          "best_ask": {
+            "type": "string",
+            "description": "最佳卖价；缺失为 null",
+            "nullable": true
           }
         },
         "description": "响应对象。"
@@ -3952,6 +4444,11 @@
           },
           "next_cursor": {
             "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "可选总数"
           }
         },
         "description": "响应对象。"
@@ -3967,6 +4464,11 @@
           },
           "next_cursor": {
             "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "可选总数"
           }
         },
         "description": "响应对象。"
@@ -4083,6 +4585,125 @@
             "items": {
               "$ref": "#/components/schemas/CryptoCandlestick"
             }
+          }
+        }
+      },
+      "TeamSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "队伍业务 ID"
+          },
+          "name": {
+            "type": "object",
+            "nullable": true
+          },
+          "alias": {
+            "type": "object",
+            "nullable": true
+          },
+          "abbreviation": {
+            "type": "object",
+            "nullable": true
+          },
+          "logo": {
+            "type": "string",
+            "description": "队标"
+          },
+          "color": {
+            "type": "string",
+            "description": "颜色"
+          },
+          "league": {
+            "type": "string",
+            "description": "联赛"
+          },
+          "record": {
+            "type": "string",
+            "description": "战绩"
+          },
+          "provider_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "match_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "队伍身份匹配键；详情可能更完整"
+          }
+        }
+      },
+      "MarketDetailsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "OrderHistoryItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OrderListItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "avg_fill_price": {
+                "type": "string",
+                "description": "含费成交均价；未成交为 0"
+              }
+            }
+          }
+        ]
+      },
+      "EventContractOrderHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderHistoryItem"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "可选总数"
+          }
+        }
+      },
+      "EffectiveFeeResp": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "fee_mode": {
+            "type": "string"
+          },
+          "maker_fee_rate": {
+            "type": "string",
+            "description": "Maker 生效费率，十进制字符串"
+          },
+          "taker_fee_rate": {
+            "type": "string",
+            "description": "Taker 生效费率，十进制字符串"
           }
         }
       }

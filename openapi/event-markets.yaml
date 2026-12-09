@@ -14,7 +14,7 @@
     "/api/v4/prediction/events": {
       "get": {
         "summary": "查询事件列表",
-        "description": "查询事件列表",
+        "description": "查询事件列表\n默认只返回根事件。显式选择分类需传 tag_id/tag_slug，不在默认列表与 /tags 中。翻页须保留筛选条件。",
         "operationId": "query_events",
         "responses": {
           "200": {
@@ -188,6 +188,25 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "parent_event_id",
+            "in": "query",
+            "required": false,
+            "description": "父事件 ID，不能与 event_id 或 slug 同传",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_children",
+            "in": "query",
+            "required": false,
+            "description": "需与 parent_event_id 同传，返回父事件与直接子事件，并内嵌每个事件自己的完整盘口",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ]
       }
@@ -301,7 +320,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketsPage"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MarketsPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MarketDetailsPage"
+                    }
+                  ]
                 }
               }
             }
@@ -398,6 +424,16 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "required": false,
+            "description": "true 返回完整 MarketDetail；默认返回摘要。翻页时保持此值一致",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ]
@@ -899,6 +935,16 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "supplement",
+            "in": "query",
+            "required": false,
+            "description": "false 跳过缺失成交价的逐 Token 补查；best_bid/best_ask 仍可返回",
+            "schema": {
+              "type": "boolean",
+              "default": true
             }
           }
         ]
@@ -2983,6 +3029,54 @@
           "volume": {
             "type": "string",
             "nullable": true
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "页面左侧队伍在前；REST 比分按此顺序展示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "上游比赛 ID，原样用于 sports_live 订阅"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失时省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比赛阶段；缺失时省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比赛计时；缺失时省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "体育/电竞标准化状态；结束状态优先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "上游原始状态，值域开放；业务判断使用 match_status"
           }
         },
         "description": "响应对象。"
@@ -3043,6 +3137,61 @@
           "volume": {
             "type": "string",
             "nullable": true
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "页面左侧队伍在前；REST 比分按此顺序展示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "上游比赛 ID，原样用于 sports_live 订阅"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失时省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比赛阶段；缺失时省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比赛计时；缺失时省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "体育/电竞标准化状态；结束状态优先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "上游原始状态，值域开放；业务判断使用 match_status"
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            },
+            "description": "仅 parent_event_id 与 include_children=true 同传时内嵌本事件全部盘口；事件仍分页"
           }
         },
         "description": "响应对象。"
@@ -3195,6 +3344,22 @@
           "winning_token_id": {
             "type": "string",
             "nullable": true
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "可选体育盘口类型"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "可选上游比赛 ID"
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "可选多语言盘口分组标题"
+          },
+          "line": {
+            "type": "string",
+            "description": "可选盘口线，十进制字符串"
           }
         },
         "description": "响应对象。"
@@ -3282,6 +3447,22 @@
           },
           "volume_24hr": {
             "type": "string"
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "可选体育盘口类型"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "可选上游比赛 ID"
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "可选多语言盘口分组标题"
+          },
+          "line": {
+            "type": "string",
+            "description": "可选盘口线，十进制字符串"
           }
         },
         "description": "响应对象。"
@@ -3353,6 +3534,16 @@
           },
           "token_id": {
             "type": "string"
+          },
+          "best_bid": {
+            "type": "string",
+            "description": "最佳买价；缺失为 null",
+            "nullable": true
+          },
+          "best_ask": {
+            "type": "string",
+            "description": "最佳卖价；缺失为 null",
+            "nullable": true
           }
         },
         "description": "响应对象。"
@@ -4233,6 +4424,70 @@
             "items": {
               "$ref": "#/components/schemas/CryptoCandlestick"
             }
+          }
+        }
+      },
+      "TeamSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "队伍业务 ID"
+          },
+          "name": {
+            "type": "object",
+            "nullable": true
+          },
+          "alias": {
+            "type": "object",
+            "nullable": true
+          },
+          "abbreviation": {
+            "type": "object",
+            "nullable": true
+          },
+          "logo": {
+            "type": "string",
+            "description": "队标"
+          },
+          "color": {
+            "type": "string",
+            "description": "颜色"
+          },
+          "league": {
+            "type": "string",
+            "description": "联赛"
+          },
+          "record": {
+            "type": "string",
+            "description": "战绩"
+          },
+          "provider_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "match_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "队伍身份匹配键；详情可能更完整"
+          }
+        }
+      },
+      "MarketDetailsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
           }
         }
       }
