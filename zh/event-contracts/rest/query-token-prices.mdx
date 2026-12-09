@@ -14,7 +14,7 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/event_contracts/tokens/price
 
 `token_ids` 为逗号分隔的 Token ID，最多 100 个不同 ID；重复 ID 按首次出现去重，返回顺序与请求一致。不存在或不可见的 Token 不出现在 `items` 中。
 
-`supplement` 默认启用。传入 `supplement=false` 可跳过缺失成交价的逐 Token 补查，适合批量轮询。
+`supplement` 默认为 `true`。设置为 `false` 时，不再额外查询缺少的成交价，适合批量轮询。此时部分 Token 的 `price` 可能为空字符串；`best_bid`、`best_ask` 仍按可用数据返回。
 
 ```bash
 curl -G "https://api.dexbuilder.com/api/v4/event_contracts/tokens/prices" \

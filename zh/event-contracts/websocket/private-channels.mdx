@@ -4,7 +4,7 @@ sidebarTitle: "私有频道"
 description: "订阅当前认证用户的订单、成交、持仓和结算更新。"
 ---
 
-私有频道需要 Broker API Key 签名认证及已绑定的钱包地址。API Secret 只在本地用于签名，不能通过网络发送。详见[WebSocket 认证](./authentication)。
+私有频道需要 Broker API Key 签名认证及已绑定的钱包地址。API Secret 只在本地用于签名，不能通过网络发送。详见[WebSocket 认证](/zh/event-contracts/websocket/authentication)。
 
 ## 订阅
 
@@ -58,7 +58,7 @@ description: "订阅当前认证用户的订单、成交、持仓和结算更新
 }
 ```
 
-WebSocket 的 `status` 是上游大写 UI 状态，与 REST 接口的小写五态不同。常见值包括 `PROCESSING`、`OPEN`、`CANCELLING`、`MATCHED`、`CANCELED` 和 `FAILED`。
+WebSocket 订单的 `status` 使用大写状态值，与 REST 订单接口的小写状态枚举不同。常见值包括 `PROCESSING`、`OPEN`、`CANCELLING`、`MATCHED`、`CANCELED` 和 `FAILED`。
 
 ## `ec.usertrades`
 

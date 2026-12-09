@@ -10,7 +10,7 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/event_contracts/markets"
 该接口为公开接口，不需要认证。
 </Note>
 
-## 完整详情投影
+## 查询完整市场详情
 
 `detail` 为可选 boolean，默认 `false`。设置 `detail=true` 后，`items` 返回完整 Market 详情，并保留 `next_cursor` 分页结构。
 
@@ -18,18 +18,16 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/event_contracts/markets"
 curl "https://api.dexbuilder.com/api/v4/event_contracts/markets?event_id=<event_id>&detail=true&limit=20"
 ```
 
-翻页时保持筛选条件和 `detail` 不变；切换投影时从第一页重新查询。
+翻页时保留筛选条件和 `detail` 参数；更改 `detail` 后，请从第一页重新查询。
 
 ## 体育盘口与交易限制
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `sports_market_type` | string | 体育盘口类型；仅有值时返回 |
-| `game_id` | string | 上游比赛 ID；仅有值时返回 |
+| `game_id` | string | 比赛 ID；仅有值时返回 |
 | `group_item_title` | object | 多语言盘口分组标题；体育平局盘返回平局标题 |
 | `line` | string | 让分或大小分盘口线，使用十进制字符串；仅有值时返回 |
 | `limit_buy_min_shares` | string | 当前限价买入最小份额门槛，使用十进制字符串 |
-
-使用 `GET /markets?detail=true` 可在列表中获得完整 Market 字段，返回结构仍为 `items` 与 `next_cursor`。默认列表返回摘要。翻页时保持 `detail` 和筛选条件一致。
 
 列表中的 `accepting_orders` 为状态快照。提交订单前应查询单个 Market 的最新交易状态，并按 `tick_size`、`min_order_size` 和适用的买入门槛校验。

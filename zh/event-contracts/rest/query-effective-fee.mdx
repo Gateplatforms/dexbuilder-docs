@@ -36,4 +36,6 @@ SIGN: <SIGN>
 X-User-Wallet-Address: <USER_WALLET>
 ```
 
+发送请求前，请替换示例中的占位符，并按最终发送的路径和 Query 参数生成本次请求的签名。
+
 请求成功返回 HTTP 200，响应直接为费率对象，不额外包裹 `data`。错误包含 `label` 与 `message`，见[错误码](/zh/event-contracts/error-codes)。

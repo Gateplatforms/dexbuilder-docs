@@ -5,11 +5,11 @@ openapi: "/openapi/event-contracts.yaml POST /api/v4/broker/event_contracts/orde
 ---
 
 <Note>
-  此接口仅供 Broker 使用。请求须携带 Broker API Key、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`。网关确认钱包属于当前 Broker 后转发。请按外部 `/api/v4/broker/...` 路径计算签名。详见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication).
+  使用 Broker API Key 代表用户调用此接口。请求须携带 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，钱包须属于当前 Broker。请使用本页所列的完整请求路径生成签名，详见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication)。
 </Note>
 
 提交订单。
 
 ## 限价买入门槛
 
-`side=BUY` 且 `order_mode=LIMIT` 时，买入价值 `price × size` 至少为 1.5 USDT，数量同时不得低于行情返回的 `limit_buy_min_shares`。该份额门槛默认 6，可能调整，请读取 Market 的当前值，并同时满足 `min_order_size` 和 `tick_size`。不满足买入门槛时返回 `INVALID_SIZE`。
+`side=BUY` 且 `order_mode=LIMIT` 时，买入价值 `price × size` 至少为 1.5 USDT，数量同时不得低于行情返回的 `limit_buy_min_shares`。最小买入份额以 Market 当前返回的 `limit_buy_min_shares` 为准，请勿在客户端固定该值。数量还需满足 `min_order_size`，价格需符合 `tick_size`。不满足买入门槛时返回 `INVALID_SIZE`。

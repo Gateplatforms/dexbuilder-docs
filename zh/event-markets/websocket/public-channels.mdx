@@ -263,6 +263,6 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 }
 ```
 
-`result.game_id` 为比赛 ID。`score`、`period`、`elapsed` 和 `status` 仅在有值时返回；`live` 和 `ended` 也可能省略。直播字段按上游值透传，`status` 不等同于 REST 的标准化 `match_status`，比分也不要直接假定为 REST 队伍顺序。需要统一赛况与队伍展示时重新查询事件详情。
+`result.game_id` 为比赛 ID。`score`、`period`、`elapsed` 和 `status` 仅在有值时返回；`live` 和 `ended` 也可能省略。`status` 是比赛状态描述，不使用 REST `match_status` 的枚举。WebSocket 比分与 REST 队伍数组的顺序可能不同；需要按队伍展示比分时，请查询 REST 事件详情，并使用同一响应中的 `teams` 与 `score`。
 
 取消订阅时使用相同频道与 payload，并将 `op` 改为 `unsubscribe`。请求中的 `t` 应替换为当前 Unix 毫秒时间戳。
