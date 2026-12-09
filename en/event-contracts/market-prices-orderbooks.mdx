@@ -43,11 +43,11 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/tokens/<token_id>/order_
 | --- | --- |
 | `token_id` | Outcome Token ID |
 | `condition_id` | Market Condition ID |
-| `bids`, `asks` | Bid and ask depth; each level contains decimal-string `price` and `size` values |
+| `bids`, `asks` | Bid and ask depth; each level contains decimal-string `price` and `size` |
 | `timestamp` | Snapshot time, Unix milliseconds |
 | `hash` | Order-book snapshot hash |
 | `last_trade_price` | Latest trade price |
-| `min_order_size`, `tick_size`, `neg_risk` | Trading limits and market mode |
+| `min_order_size`, `tick_size`, `neg_risk` | Trading constraints and risk mode |
 
 `timestamp`, `hash`, `last_trade_price`, and trading parameters are `null` when reliable source data is unavailable. Do not treat response time as snapshot time.
 

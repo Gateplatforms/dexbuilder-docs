@@ -4,7 +4,11 @@ sidebarTitle: "Place Orders"
 description: "Create private Event Contracts orders through the Event Contracts API."
 ---
 
-After confirming that the Market currently accepts orders, you can submit a trade for a specific Outcome Token. Public market data does not require authentication; placing an order is a private operation and requires authentication.
+<Note>
+  The following private endpoint examples use a Broker API Key. Each request must include `KEY`, `Timestamp`, `SIGN`, and `X-User-Wallet-Address`. Sign the actual external request path, query string, and body. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication).
+</Note>
+
+After confirming that the Market currently accepts orders, you can trade a specific Outcome Token. Public market data does not require authentication; placing an order is a private operation and requires authentication.
 
 Production Base URL:
 
@@ -36,7 +40,7 @@ curl -X POST "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}" \
+  -H "X-User-Wallet-Address: ${WALLET}" \
   --data '{
     "token_id": "<token_id>",
     "side": "BUY",
@@ -52,25 +56,21 @@ curl -X POST "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
   }'
 ```
 
-<Note>
-Use a Broker API Key and pass a wallet address that belongs to your Broker in `X-User-Wallet-Address`. Calculate `SIGN` from the actual request method, path, query string, and body. See [Broker API key and signing](/en/api-reference/common/broker-authentication) and [Access on behalf of a user](/en/api-reference/common/sub-user-wallet).
-</Note>
-
 ## Request Fields
 
 | Field | Description |
 | --- | --- |
 | `token_id` | Outcome Token to trade |
-| `side` | Order side, for example `BUY` / `SELL` |
-| `price` | Limit price, as a decimal string |
-| `size` | Order size, as a decimal string |
-| `total_cost` | Total order cost used by some order modes |
-| `order_type` | Time-in-force: `GTC`, `GTD`, `FOK`, or `FAK` |
-| `order_mode` | Execution mode: `LIMIT` or `MARKET` |
+| `side` | Order side, such as `BUY` / `SELL` |
+| `price` | Limit price as a decimal string |
+| `size` | Order quantity as a decimal string |
+| `total_cost` | Total order cost used in certain order modes |
+| `order_type` | Time in force: `GTC`, `GTD`, `FOK`, or `FAK` |
+| `order_mode` | Order mode: `LIMIT` or `MARKET` |
 | `client_order_id` | Optional client idempotency / tracking ID |
-| `post_only` | Whether the order should only provide liquidity as Maker |
-| `sell_all` | Whether to use the full available position when selling |
-| `expire_time` | Expiration time when applicable, Unix seconds |
+| `post_only` | Whether to provide liquidity only as a Maker |
+| `sell_all` | Whether to sell the entire available position |
+| `expire_time` | Expiration time, where applicable, in Unix seconds |
 
 ## Accepted Response
 
@@ -79,7 +79,7 @@ Use a Broker API Key and pass a wallet address that belongs to your Broker in `X
   "order_id": "order-123",
   "client_order_id": "client-order-001",
   "status": "processing",
-  "created_at": 1782753357
+  "created_at": 1782753357000
 }
 ```
 
@@ -88,8 +88,12 @@ Use a Broker API Key and pass a wallet address that belongs to your Broker in `X
 ## Pre-Order Checks
 
 - The Market must have `accepting_orders: true`.
-- `token_id` should come from the Market's `outcomes` array.
-- `size` must satisfy `min_order_size`.
+- Obtain `token_id` from the Market's `outcomes` array.
+- `size` must meet `min_order_size`.
 - `price` must conform to `tick_size`.
-- Prices, quantities, and amounts should always be represented as strings to avoid floating-point precision issues.
-- Private requests must use the official authentication scheme.
+- Use strings for prices, quantities, and amounts to avoid floating-point precision errors.
+- Private requests must use the documented authentication scheme.
+
+## Limit Buy Minimums
+
+When `side=BUY` and `order_mode=LIMIT`, the buy value `price × size` must be at least 1.5 USDT, and quantity must also meet the `limit_buy_min_shares` returned by market data. Use the Market's current `limit_buy_min_shares`; do not hardcode it in the client. Quantity must also meet `min_order_size`, and price must conform to `tick_size`. Failure to meet the buy minimums returns `INVALID_SIZE`.

@@ -42,7 +42,7 @@ Common Event detail fields:
 | `markets_has_more` | Whether more embedded Market data is available |
 | `active`, `closed` | Event lifecycle state |
 | `start_date`, `start_time`, `end_date`, `closed_time` | Event time fields |
-| `volume` | Event trading volume, returned as a decimal string |
+| `volume` | Event trading volume as a decimal string |
 | `tags` | Tag summaries |
 
 ```json Example
@@ -60,7 +60,7 @@ Common Event detail fields:
 ### List Events
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&active=true&closed=false&sort=start_date&ascending=true"
+curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports"
 ```
 
 Main supported query parameters:
@@ -102,7 +102,7 @@ Response:
 When `next_cursor` is non-empty, pass it unchanged as `cursor` in the next request:
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&cursor=<next_cursor>"
+curl "https://api.dexbuilder.com/api/v4/event_contracts/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports&cursor=<next_cursor>"
 ```
 
 ## Markets
@@ -130,14 +130,14 @@ The `outcomes` array in Market details directly returns the `token_id` values re
 | `slug` | Market slug |
 | `question` | Multilingual market question |
 | `condition_id` | Condition ID |
-| `outcomes` | Outcome list containing `token_id` and multilingual `outcome` |
+| `outcomes` | Outcome list, including `token_id` and multilingual `outcome` |
 | `status`, `closed` | Market state |
 | `accepting_orders` | Whether the Market currently accepts orders |
 | `enable_order_book` | Whether the order book is enabled |
-| `best_bid`, `best_ask`, `last_trade_price` | Current market and latest-trade summary |
-| `min_order_size`, `tick_size`, `neg_risk` | Trading limits and Negative Risk flag |
+| `best_bid`, `best_ask`, `last_trade_price` | Current order-book and latest-trade summary |
+| `min_order_size`, `tick_size`, `neg_risk` | Trading constraints and Negative Risk flag |
 | `start_date`, `end_date`, `resolved_at` | Lifecycle times |
-| `winning_outcome`, `winning_token_id` | Winning result after resolution |
+| `winning_outcome`, `winning_token_id` | Winning outcome after settlement |
 
 ```json Example
 {
@@ -178,7 +178,7 @@ Main parameters:
 
 ## Tags
 
-Tags can be used to build category filters:
+Tags support default category filters. The following example shows an empty list; sports / esports categories requiring explicit selection may be absent from this endpoint:
 
 ```bash cURL
 curl "https://api.dexbuilder.com/api/v4/event_contracts/tags?limit=20&cursor=<cursor>"
@@ -186,13 +186,19 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/tags?limit=20&cursor=<cu
 
 ```json
 {
-  "items": [
-    { "tag_id": "sports", "slug": "sports", "label": { "en": "Sports" } }
-  ],
-  "next_cursor": "eyJvZmZzZXQiOjIwfQ"
+  "items": [],
+  "next_cursor": null
 }
 ```
 
 ## Current API Scope
 
-The current Event Contracts API provides Events, Markets, Tags, public market trades, and Token market-data capabilities. Third-party-specific endpoints that are not defined in the DexBuilder API contract should not be treated as formal integration dependencies.
+Public market-data endpoints cover events, markets, tags, trades, prices, and order books. Integrate using the endpoints and fields listed in this product's API Reference.
+
+## Sports and Esports Events
+
+Sports / esports categories may require an explicit `tag_slug` or `tag_id`. The default event list and `/tags` exclude categories that require explicit selection.
+
+To retrieve the parent event, child events, and all markets for a match, call `GET /api/v4/event_contracts/events?tag_slug=sports&parent_event_id=<parent_event_id>&include_children=true`. This example applies to integrations with the `sports` category enabled. The response includes the parent and its direct children, each embedding its own Market details. Continue with `next_cursor` to retrieve remaining events.
+
+Event detail previews still contain at most 20 Markets. Market lists support `detail=true` to return full trading parameters directly. See [List Events](/en/event-contracts/rest/query-events) and [List Markets](/en/event-contracts/rest/query-markets) for more parameters and fields.

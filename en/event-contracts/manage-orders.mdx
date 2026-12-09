@@ -4,7 +4,11 @@ sidebarTitle: "Manage Orders"
 description: "Query and cancel private Event Contracts orders through the Event Contracts API."
 ---
 
-Order queries and cancellations are private operations and require authentication. Production Base URL:
+<Note>
+  The following private endpoint examples use a Broker API Key. Each request must include `KEY`, `Timestamp`, `SIGN`, and `X-User-Wallet-Address`. Sign the actual external request path, query string, and body. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication).
+</Note>
+
+Order queries and cancellations are private operations that require authentication. Production Base URL:
 
 ```text
 https://api.dexbuilder.com
@@ -17,7 +21,7 @@ curl -G "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}" \
+  -H "X-User-Wallet-Address: ${WALLET}" \
   --data-urlencode "status=open" \
   --data-urlencode "condition_id=<condition_id>" \
   --data-urlencode "limit=20"
@@ -47,8 +51,8 @@ Response:
       "order_type": "GTC",
       "order_mode": "LIMIT",
       "status": "open",
-      "created_at": 1782753357,
-      "updated_at": 1782753357
+      "created_at": 1782753357000,
+      "updated_at": 1782753357000
     }
   ],
   "next_cursor": "eyJvZmZzZXQiOjIwfQ"
@@ -64,7 +68,7 @@ curl "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders/<order_id>
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}"
+  -H "X-User-Wallet-Address: ${WALLET}"
 ```
 
 The detail response includes the order identifiers, price, quantity, fill progress, and status from the list response and may also include an `error_code` returned by the order service.
@@ -76,7 +80,7 @@ curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders/
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}"
+  -H "X-User-Wallet-Address: ${WALLET}"
 ```
 
 ```json
@@ -87,24 +91,26 @@ curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders/
 }
 ```
 
-## Cancel Orders by Condition
+## Batch Cancel Orders
+
+Specify the order IDs to cancel in the JSON body, with at most 100 IDs after deduplication. Recalculate the signature for each request using the final body.
 
 ```bash cURL
-curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders?condition_id=<condition_id>" \
+curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
+  -H "Content-Type: application/json" \
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}"
+  -H "X-User-Wallet-Address: ${WALLET}" \
+  --data '{"order_ids":"<order_id_1>,<order_id_2>"}'
 ```
 
 ```json
-{
-  "batch_id": "batch-123",
-  "status": "accepted",
-  "total_orders": 3
-}
+{"batch_id":"<batch_id>","status":"accepted","total_orders":2}
 ```
 
-<Note>
-Use a Broker API Key and pass a wallet address that belongs to your Broker in `X-User-Wallet-Address`. Calculate `SIGN` from the actual request method, path, query string, and body. See [Broker API key and signing](/en/api-reference/common/broker-authentication) and [Access on behalf of a user](/en/api-reference/common/sub-user-wallet).
-</Note>
+`accepted` means the cancellation request has been accepted. Continue querying order state to confirm the final result. See [Batch Cancel Orders](/en/event-contracts/rest/cancel-orders-by-condition) for full parameters.
+
+## Query Multiple States
+
+The order list supports comma-separated states such as `status=processing,open`. Pass `with_total=true` to request `total` in the response; the total is not requested by default. See [List Orders](/en/event-contracts/rest/query-orders). To query terminal orders, including unfilled canceled and expired orders, use [Order History](/en/event-contracts/rest/query-order-history).
