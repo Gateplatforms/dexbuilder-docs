@@ -1767,7 +1767,9 @@
                           "zh-TW/event-contracts/rest/query-account-book",
                           "zh-TW/event-contracts/rest/query-fee",
                           "zh-TW/event-contracts/rest/query-tags",
-                          "zh-TW/event-contracts/rest/query-server-time"
+                          "zh-TW/event-contracts/rest/query-server-time",
+                          "zh-TW/event-contracts/rest/query-order-history",
+                          "zh-TW/event-contracts/rest/query-effective-fee"
                         ]
                       },
                       {

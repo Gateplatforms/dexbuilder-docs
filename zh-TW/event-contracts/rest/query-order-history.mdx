@@ -1,0 +1,90 @@
+---
+title: "查詢委託歷史"
+description: "查詢事件合約的終態委託，包含未成交的撤銷單和過期單，支援結果、方向、時間範圍及 cursor 分頁。"
+api: "GET https://api.dexbuilder.com/api/v4/broker/event_contracts/orders/history"
+---
+
+委託歷史回傳全部終態訂單，包括未成交的撤銷單和過期單。使用此介面建構訂單歷史；成交明細仍使用使用者成交介面。
+
+## 認證
+
+此介面僅供 Broker 使用。使用 Broker API Key，並按實際外部路徑、Query 和 Body 計算簽名。完整規則見[Broker API 認證與簽名](/zh-TW/api-reference/common/broker-authentication)。
+
+<ParamField header="KEY" type="string" required>
+  Broker API Key。
+</ParamField>
+
+<ParamField header="Timestamp" type="string" required>
+  目前 Unix 秒級時間戳記。
+</ParamField>
+
+<ParamField header="SIGN" type="string" required>
+  目前請求的 HMAC-SHA512 十六進位簽名。
+</ParamField>
+
+<ParamField header="X-User-Wallet-Address" type="string" required>
+  目前 Broker 下目標使用者的錢包地址。
+</ParamField>
+
+## 查詢參數
+
+<ParamField query="event_id" type="string">
+  按事件 ID 篩選。
+</ParamField>
+
+<ParamField query="outcome" type="string">
+  按合約結果篩選。
+</ParamField>
+
+<ParamField query="side" type="string">
+  按訂單方向篩選，例如 BUY 或 SELL。
+</ParamField>
+
+<ParamField query="from" type="number">
+  起始時間，Unix 毫秒。
+</ParamField>
+
+<ParamField query="to" type="number">
+  結束時間，Unix 毫秒。
+</ParamField>
+
+<ParamField query="limit" type="number">
+  每頁數量。
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  上一頁回傳的 next_cursor。
+</ParamField>
+
+<ParamField query="with_total" default="false" type="boolean">
+  請求總數。
+</ParamField>
+
+## 回應
+
+<ResponseField name="items" type="object[]" required>
+  歷史委託，包含訂單清單欄位及 avg_fill_price。
+</ResponseField>
+
+<ResponseField name="next_cursor" type="string | null" required>
+  後續頁游標；為空時結束翻頁。
+</ResponseField>
+
+<ResponseField name="total" type="integer">
+  選用總數。
+</ResponseField>
+
+`items[].avg_fill_price` 為含費成交均價，使用十進位字串；未成交為 `"0"`。其他訂單欄位見[查詢訂單清單](/zh-TW/event-contracts/rest/query-orders)。翻頁時保留篩選條件。
+
+```http
+GET /api/v4/broker/event_contracts/orders/history?side=SELL&limit=20&with_total=true HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET>
+```
+
+傳送請求前，請替換範例中的預留位置，並按最終傳送的路徑和 Query 參數產生本次請求的簽名。
+
+請求成功回傳 HTTP 200。錯誤包含 `label` 與 `message`，見[錯誤碼](/zh-TW/event-contracts/error-codes)。

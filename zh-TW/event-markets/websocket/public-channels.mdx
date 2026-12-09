@@ -4,9 +4,9 @@ sidebarTitle: "公共頻道"
 description: "訂閱事件市場公開成交、深度、BBO、價格和市場狀態。"
 ---
 
-公共頻道無需認證。
+公共頻道不需要認證。
 
-**連線位址**
+**連線地址**
 
 ```text
 wss://broker.dexbuilder.com/ws/dex-builder/prediction
@@ -30,13 +30,13 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 }
 ```
 
-伺服器會先回傳 ACK。有快取狀態的頻道可能回傳 `snapshot`；`trades` 頻道只推送 `update`。後續訊息使用 `type: "update"`。
+伺服器端會先回傳 ACK。具有快取狀態的頻道可能回傳 `snapshot`；`trades` 頻道只推送 `update`。後續訊息使用 `type: "update"`。
 
 ## `pred.trades`
 
 使用 `condition_id` 訂閱。
 
-**回應範例**
+**回傳範例**
 
 ```json
 {
@@ -59,9 +59,9 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 
 ## `pred.depth`
 
-使用 `token_id` 和 `level` 訂閱，支援 5、10、20、50。回傳的是完整訂單簿，而非增量資料。
+使用 `token_id` 和 `level` 訂閱，支援 5、10、20、50。回傳的是完整訂單簿，不是增量。
 
-**回應範例**
+**回傳範例**
 
 ```json
 {
@@ -75,10 +75,16 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
     "level": 20,
     "full": true,
     "bids": [
-      ["0.44", "100"]
+      [
+        "0.44",
+        "100"
+      ]
     ],
     "asks": [
-      ["0.46", "80"]
+      [
+        "0.46",
+        "80"
+      ]
     ],
     "hash": "book-hash",
     "ts": 1720000000123
@@ -90,7 +96,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 
 使用 `token_id` 訂閱。
 
-**回應範例**
+**回傳範例**
 
 ```json
 {
@@ -114,7 +120,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 
 使用 `market_id` 訂閱。
 
-**回應範例**
+**回傳範例**
 
 ```json
 {
@@ -151,7 +157,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 
 使用 `symbol` 和 `interval` 訂閱。
 
-**回應範例**
+**回傳範例**
 
 ```json
 {
@@ -174,7 +180,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 
 使用 `symbol` 和 `interval` 訂閱。
 
-**回應範例**
+**回傳範例**
 
 ```json
 {
@@ -201,9 +207,9 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 
 ## `pred.oc_price`
 
-使用 `slug` 或 `market_id` 訂閱。已設定的幣價時間窗也可以使用 `symbol` 和 `interval`。
+使用 `slug` 或 `market_id` 訂閱。設定好的幣價窗口也可以使用 `symbol` 和 `interval`。
 
-**回應範例**
+**回傳範例**
 
 ```json
 {
@@ -220,4 +226,43 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 }
 ```
 
-除非欄位明確標示為秒，否則時間戳均為 Unix 毫秒時間戳。
+除非欄位明確標注為秒，否則時間戳記均為 Unix 毫秒時間戳記。
+
+## `pred.sports_live`
+
+使用事件回應中的字串 `game_id` 訂閱體育 / 電競即時賽況，無需認證。不要使用 `event_id` 或 `market_id` 代替比賽 ID。
+
+```json
+{
+  "t": 1720000000123,
+  "id": "sports-1",
+  "op": "subscribe",
+  "ch": "pred.sports_live",
+  "payload": {"items": [{"game_id": "999001"}]}
+}
+```
+
+也可將整個 `payload` 替換為 `{"all": true}`，接收所有比賽的後續更新。`all` 不能與 `items` 同傳。全量訂閱不回傳所有比賽的初始快照；按 `game_id` 訂閱時，有快取才可能先收到快照。需要初始狀態時先查詢 REST 事件詳情。
+
+```json
+{
+  "t": 1720000000124,
+  "trace_id": "trace-1",
+  "type": "update",
+  "ch": "pred.sports_live",
+  "err": null,
+  "result": {
+    "game_id": "999001",
+    "score": "2-1",
+    "live": true,
+    "ended": false,
+    "period": "Q2",
+    "elapsed": "08:11",
+    "status": "live"
+  }
+}
+```
+
+`result.game_id` 為比賽 ID。`score`、`period`、`elapsed` 和 `status` 僅在有值時回傳；`live` 和 `ended` 也可能省略。`status` 是比賽狀態描述，不使用 REST `match_status` 的列舉。WebSocket 比分與 REST 隊伍陣列的順序可能不同；需要按隊伍展示比分時，請查詢 REST 事件詳情，並使用同一回應中的 `teams` 與 `score`。
+
+取消訂閱時使用相同頻道與 payload，並將 `op` 改為 `unsubscribe`。請求中的 `t` 應替換為目前 Unix 毫秒時間戳記。

@@ -4,7 +4,7 @@ sidebarTitle: "私有頻道"
 description: "訂閱目前認證使用者的訂單、成交、持倉和結算更新。"
 ---
 
-私有頻道使用 Broker API Key 認證，並以 `auth.wallet_address` 指定當前 Broker 旗下的使用者。API Secret 只在本地用於簽名。詳見 [Broker WebSocket 認證](/zh-TW/event-contracts/websocket/authentication)。
+私有頻道需要 Broker API Key 簽名認證及已綁定的錢包地址。API Secret 只在本地用於簽名，不能透過網路傳送。詳見[WebSocket 認證](/zh-TW/event-contracts/websocket/authentication)。
 
 ## 訂閱
 
@@ -26,17 +26,17 @@ description: "訂閱目前認證使用者的訂單、成交、持倉和結算更
   "auth": {
     "method": "broker_api_key",
     "key": "YOUR_BROKER_API_KEY",
-    "sign": "HEX_SIGNATURE",
+    "sign": "SIGNATURE",
     "wallet_address": "<USER_WALLET>"
   }
 }
 ```
 
-取消訂閱時使用相同的 payload，並將 `op` 設定為 `unsubscribe`。如已透過 `server.sign` 認證連線，後續訂閱和取消訂閱可省略 `auth`。
+取消訂閱時使用相同的 payload，並將 `op` 設定為 `unsubscribe`。
 
 ## `ec.orders`
 
-帳戶訂單狀態變化。返回欄位包括 `order_id`、`client_order_id`、`event_id`、`condition_id`、`token_id`、`outcome`、`side`、`order_mode`、`order_type`、`px`、`qty`、`filled_qty`、`left_qty`、`status`、`created_ts` 和 `updated_ts`。
+帳戶訂單狀態變化。回傳欄位包括 `order_id`、`client_order_id`、`event_id`、`condition_id`、`token_id`、`outcome`、`side`、`order_mode`、`order_type`、`px`、`qty`、`filled_qty`、`left_qty`、`status`、`created_ts` 和 `updated_ts`。
 
 ```json
 {
@@ -58,11 +58,11 @@ description: "訂閱目前認證使用者的訂單、成交、持倉和結算更
 }
 ```
 
-WebSocket 的 `status` 是上游大寫 UI 狀態，與 REST 介面的小寫五態不同。常見值包括 `PROCESSING`、`OPEN`、`CANCELLING`、`MATCHED`、`CANCELED` 和 `FAILED`。
+WebSocket 訂單的 `status` 使用大寫狀態值，與 REST 訂單介面的小寫狀態列舉不同。常見值包括 `PROCESSING`、`OPEN`、`CANCELLING`、`MATCHED`、`CANCELED` 和 `FAILED`。
 
 ## `ec.usertrades`
 
-帳戶成交推送。返回 `trade_id`、`order_id`、`condition_id`、`token_id`、`side`、`role`、`px`、`qty`、`fee_rate`、`status` 和 `created_ts`。
+帳戶成交推送。回傳 `trade_id`、`order_id`、`condition_id`、`token_id`、`side`、`role`、`px`、`qty`、`fee_rate`、`status` 和 `created_ts`。
 
 ```json
 {
@@ -85,11 +85,11 @@ WebSocket 的 `status` 是上游大寫 UI 狀態，與 REST 介面的小寫五�
 }
 ```
 
-僅推送已確認的帳戶成交；是否推送 MATCHED 事件取決於服務設定。
+僅推送已確認的帳戶成交；具體是否推送 MATCHED 事件取決於服務設定。
 
 ## `ec.positions`
 
-帳戶倉位變化。返回 `position_id`、`event_id`、`token_id`、`outcome`、`qty`、`avg_px`、`settle_status`、`locked_qty`、`available_qty`、`claimable_amount` 和 `updated_ts`。
+帳戶倉位變化。回傳 `position_id`、`event_id`、`token_id`、`outcome`、`qty`、`avg_px`、`settle_status`、`locked_qty`、`available_qty`、`claimable_amount` 和 `updated_ts`。
 
 ```json
 {
@@ -112,8 +112,6 @@ WebSocket 的 `status` 是上游大寫 UI 狀態，與 REST 介面的小寫五�
 }
 ```
 
-倉位文件不描述標記價格欄位。
-
 ## `ec.settlements`
 
 結算和可領取金額變化。
@@ -135,4 +133,4 @@ WebSocket 的 `status` 是上游大寫 UI 狀態，與 REST 介面的小寫五�
 }
 ```
 
-私有頻道是事件驅動的。重連後應透過對應 REST 介面恢復目前狀態；訂閱私有頻道不會自動返回完整帳戶快照。
+私有頻道是事件驅動的。重連後應透過對應 REST 介面恢復目前狀態；訂閱私有頻道不會自動回傳完整帳戶快照。

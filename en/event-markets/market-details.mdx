@@ -4,7 +4,7 @@ sidebarTitle: "Market Details"
 description: "Understand the structure, status, outcome tokens, and trading limits of a Prediction Market."
 ---
 
-Public Market lookups by ID and slug return the same MarketDetail model, including a multilingual `question` and Outcomes, Unix-second Market times, and trading parameters. Neither endpoint requires authentication.
+Public Market lookups by ID and slug return the same detail fields, including multilingual `question` and Outcome values, Unix-second Market times, and trading parameters. Neither endpoint requires authentication.
 
 Production Base URL:
 
@@ -28,7 +28,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/markets/slug/<market_slug>"
 
 ## Market detail response
 
-ID and slug lookups both return MarketDetail. This example shows common fields; use `outcomes[].token_id` for Token price and order-book requests.
+ID and slug lookups both return Market details. The example below shows common fields; use `outcomes[].token_id` directly with the corresponding Token price and order-book endpoints.
 
 ```json Example
 {
@@ -55,12 +55,12 @@ ID and slug lookups both return MarketDetail. This example shows common fields; 
 | `market_id`, `event_id` | Market and parent Event IDs; pass them unchanged |
 | `question` | Multilingual Market question object |
 | `condition_id` | Condition ID |
-| `outcomes` | Each item has a multilingual `outcome` and a `token_id` |
+| `outcomes` | Each item contains a multilingual `outcome` and a `token_id` |
 | `status`, `closed` | Market state |
-| `accepting_orders`, `enable_order_book` | Trading and order-book status; may be `null` |
-| `min_order_size`, `tick_size`, `neg_risk` | Trading parameters; may be `null` |
+| `accepting_orders`, `enable_order_book` | Trading and order-book state; may be `null` when unavailable |
+| `min_order_size`, `tick_size`, `neg_risk` | Trading constraints; may be `null` when unavailable |
 | `best_bid`, `best_ask`, `last_trade_price` | Order-book and latest-trade summary |
-| `start_date`, `end_date` | Unix-second timestamps; `null` when unavailable |
+| `start_date`, `end_date` | Unix timestamps in seconds; `null` when unavailable |
 
 See [Get Market](/en/event-markets/rest/query-market) for ID lookups and [Get Market by Slug](/en/event-markets/rest/query-market-by-slug) for slug lookups.
 
@@ -76,7 +76,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tokens/$TOKEN_ID/price"
 curl "https://api.dexbuilder.com/api/v4/prediction/tokens/$TOKEN_ID/ticker"
 ```
 
-The API returns Token IDs directly in the `outcomes` array, so no additional parsing of JSON-string Token lists is required.
+Use `outcomes[].token_id` unchanged and retain its string type.
 
 ## Query the Parent Event
 
@@ -86,4 +86,18 @@ Use the returned `event_id` to query the parent Event:
 curl "https://api.dexbuilder.com/api/v4/prediction/events/<event_id>"
 ```
 
-Public Market data does not require authentication. Private order, position, and account endpoints do require authentication.
+Public Market data does not require authentication. Private endpoints for orders, positions, and accounts require authentication.
+
+## Sports Markets and Trading Constraints
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `sports_market_type` | string | Sports market type; returned only when available |
+| `game_id` | string | Match ID; returned only when available |
+| `group_item_title` | object | Multilingual market group title; draw markets return the draw title |
+| `line` | string | Spread or totals line as a decimal string; returned only when available |
+| `limit_buy_min_shares` | string | Current minimum share requirement for limit buys, as a decimal string |
+
+Use `GET /markets?detail=true` to retrieve full Market fields in a list. The response still uses `items` and `next_cursor`. The default list returns summaries. Keep `detail` and all filters consistent when paginating.
+
+The list's `accepting_orders` is a state snapshot. Before placing an order, query the individual Market's latest trading state and validate against `tick_size`, `min_order_size`, and any applicable buy minimums.
