@@ -50,4 +50,4 @@ WebSocket 是事件推送，不能替代 REST 查询。连接或重连后：
 2. 通过对应 REST 接口查询订单、成交、仓位和账户当前状态。
 3. 使用标识和时间戳应用后续 WebSocket 更新。
 
-客户端请求中不要暴露内部用户 Header 或 broker 账户标识。
+私有订阅使用 Broker API Key 和目标用户的钱包地址完成认证，具体格式见对应产品的 WebSocket 认证说明。

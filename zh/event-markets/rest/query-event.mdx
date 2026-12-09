@@ -10,11 +10,11 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/events/{event_id}"
 该接口为公开接口，不需要认证。
 </Note>
 
-## 内嵌 Market 与子事件
+## 市场预览与子事件
 
 事件详情的 `markets` 最多预览 20 个 Market。若 `markets_has_more=true`，使用 `GET /api/v4/prediction/markets?event_id=<event_id>` 分页查询。需要同时读取父事件与直接子事件的全部盘口时，使用[事件列表](/zh/event-markets/rest/query-events)的 `parent_event_id` 与 `include_children=true`。
 
-子事件详情继承父事件的可见范围。事件不可见或不存在时返回 404；完场事件仍可查询详情，是否可交易应查看 Market 状态。
+子事件与父事件适用相同的数据访问范围。事件不存在或不在当前 Broker 可访问范围内时，返回 HTTP 404。已结束赛事仍可查询详情；下单前请检查市场的 `accepting_orders` 等交易状态。
 
 ## 体育与电竞字段
 
@@ -23,16 +23,16 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/events/{event_id}"
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `parent_event_id` | string | 子事件所属的父事件 ID；根事件省略 |
-| `teams` | array | 队伍信息；`teams[0]` 为页面左侧队伍，REST 比分按该顺序展示 |
-| `teams[].id` | integer | 队伍业务 ID |
-| `teams[].name`、`alias`、`abbreviation` | object 或 null | 多语言名称、别名和缩写 |
-| `teams[].logo`、`color`、`league`、`record` | string | 可选的队标、颜色、联赛和战绩 |
-| `teams[].provider_id` | integer | 可选的数据源队伍 ID |
+| `teams` | array | 按展示顺序返回的队伍信息，`score` 与该数组的队伍顺序对应 |
+| `teams[].id` | integer | 队伍 ID |
+| `teams[].name`、`teams[].alias`、`teams[].abbreviation` | object 或 null | 多语言名称、别名和缩写 |
+| `teams[].logo`、`teams[].color`、`teams[].league`、`teams[].record` | string | 可选的队标、颜色、联赛和战绩 |
+| `teams[].provider_id` | integer | 可选的外部队伍 ID |
 | `teams[].match_keys` | string[] | 可选的队伍身份匹配键；详情可能比列表更完整 |
-| `game_id` | string | 上游比赛 ID，原样用于体育直播订阅；不要替换为 Event ID |
+| `game_id` | string | 比赛 ID，原样用于体育直播订阅；不要替换为 Event ID |
 | `score`、`period`、`elapsed` | string | 可展示的比分、阶段和计时信息；无数据时可能省略 |
 | `live`、`ended` | boolean | 是否进行中、是否已结束 |
 | `match_status` | string | `not_started`、`in_progress` 或 `finished`；结束状态优先 |
-| `game_status` | string | 可选的上游原始状态，值域开放；业务判断使用 `match_status` |
+| `game_status` | string | 可选的比赛状态描述，不限定取值；判断比赛阶段时使用 `match_status` |
 
-不要依赖加密货币事件包含赛况字段。队伍或比分数据缺失时，仍需允许展示事件。列表与详情的队伍匹配信息可能不同，需要展示准确队伍对应关系时重新查询事件详情。
+体育与电竞字段均应按实际返回情况解析。缺少队伍、比分或计时信息时，可省略对应展示内容。展示赛事详情时，以事件详情接口返回的队伍和比分为准。
