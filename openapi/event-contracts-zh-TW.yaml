@@ -3430,6 +3430,18 @@
           "game_status": {
             "type": "string",
             "description": "比賽狀態描述，不限定取值；判斷比賽階段時使用 match_status"
+          },
+          "game_start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比賽計畫開賽時間，Unix 秒。優先取事件首個盤口的比賽時間（獨贏盤口優先），缺失時回退事件的 start_time；僅體育 / 電競事件且有可用時間時回傳。",
+            "example": 1796846400
+          },
+          "game_end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比賽實際完賽時間，Unix 秒。資料來源未提供時省略，即使 ended=true 也可能缺失；不等同於 end_date 或 closed_time。",
+            "example": 1796853127
           }
         },
         "description": "事件詳情。"
@@ -3559,6 +3571,18 @@
               "$ref": "#/components/schemas/MarketDetail"
             },
             "description": "僅 parent_event_id 與 include_children=true 同傳時內嵌本事件全部盤口；事件仍分頁"
+          },
+          "game_start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比賽計畫開賽時間，Unix 秒。優先取事件首個盤口的比賽時間（獨贏盤口優先），缺失時回退事件的 start_time；僅體育 / 電競事件且有可用時間時回傳。",
+            "example": 1796846400
+          },
+          "game_end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比賽實際完賽時間，Unix 秒。資料來源未提供時省略，即使 ended=true 也可能缺失；不等同於 end_date 或 closed_time。",
+            "example": 1796853127
           }
         },
         "description": "事件列表項。"

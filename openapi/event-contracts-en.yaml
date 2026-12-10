@@ -3430,6 +3430,18 @@
           "game_status": {
             "type": "string",
             "description": "Match status description with unrestricted values. Use match_status to determine the match phase."
+          },
+          "game_start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Scheduled match start time in Unix seconds. Uses the first market's match time, preferring moneyline markets, then falls back to the event's start_time when unavailable. Returned only for sports / esports events with an available time.",
+            "example": 1796846400
+          },
+          "game_end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Recorded actual match finish time in Unix seconds. Omitted when the source has no finish time, even if ended=true. Distinct from end_date and closed_time.",
+            "example": 1796853127
           }
         },
         "description": "Event details."
@@ -3559,6 +3571,18 @@
               "$ref": "#/components/schemas/MarketDetail"
             },
             "description": "Embeds all markets belonging to this event only when parent_event_id and include_children=true are both provided. Events remain paginated."
+          },
+          "game_start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Scheduled match start time in Unix seconds. Uses the first market's match time, preferring moneyline markets, then falls back to the event's start_time when unavailable. Returned only for sports / esports events with an available time.",
+            "example": 1796846400
+          },
+          "game_end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Recorded actual match finish time in Unix seconds. Omitted when the source has no finish time, even if ended=true. Distinct from end_date and closed_time.",
+            "example": 1796853127
           }
         },
         "description": "Event list item."
