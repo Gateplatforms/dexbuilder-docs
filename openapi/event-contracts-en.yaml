@@ -3,7 +3,7 @@
   "info": {
     "title": "DexBuilder Event Contracts API",
     "version": "1.0.0",
-    "description": "DexBuilder Event Contracts REST API."
+    "description": "DexBuilder Event Contracts REST API"
   },
   "servers": [
     {
@@ -14,7 +14,7 @@
     "/api/v4/event_contracts/events": {
       "get": {
         "summary": "List Events",
-        "description": "List Events.",
+        "description": "List events.\nOnly root events are returned by default. To explicitly select categories excluded from the default list and /tags, pass tag_id/tag_slug. Retain the filters when paginating.",
         "operationId": "query_events",
         "responses": {
           "200": {
@@ -28,7 +28,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -55,7 +55,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Maximum records per page, from 1 to 100. Defaults to 20."
           },
           {
             "name": "cursor",
@@ -63,7 +64,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           },
           {
             "name": "sort",
@@ -71,7 +73,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Sort field: start_date, start_time, end_date, or closed_time. Defaults to start_date."
           },
           {
             "name": "ascending",
@@ -79,7 +82,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "Whether to sort in ascending order. Defaults to false."
           },
           {
             "name": "event_id",
@@ -87,7 +91,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by event ID. Use the ID returned by the events API unchanged."
           },
           {
             "name": "slug",
@@ -95,7 +100,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by resource slug."
           },
           {
             "name": "tag_slug",
@@ -103,7 +109,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by tag slug."
           },
           {
             "name": "active",
@@ -111,7 +118,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "Filter by whether the resource is active."
           },
           {
             "name": "closed",
@@ -119,7 +127,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "Filter by whether the resource is closed."
           },
           {
             "name": "start_date_min",
@@ -165,7 +174,7 @@
             "name": "tag_id",
             "in": "query",
             "required": false,
-            "description": "Repeatable Tag ID filter.",
+            "description": "Tag ID. This parameter can be repeated.",
             "style": "form",
             "explode": true,
             "schema": {
@@ -179,7 +188,7 @@
             "name": "exclude_tag_id",
             "in": "query",
             "required": false,
-            "description": "Repeatable excluded Tag ID filter.",
+            "description": "Tag ID to exclude. This parameter can be repeated.",
             "style": "form",
             "explode": true,
             "schema": {
@@ -188,14 +197,33 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "parent_event_id",
+            "in": "query",
+            "required": false,
+            "description": "Parent event ID. Cannot be combined with event_id or slug.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_children",
+            "in": "query",
+            "required": false,
+            "description": "Requires parent_event_id. Returns the parent event and its direct children, with each event's own complete markets embedded.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ]
       }
     },
     "/api/v4/event_contracts/events/{event_id}": {
       "get": {
-        "summary": "Get Event",
-        "description": "Get Event.",
+        "summary": "Get Event Details",
+        "description": "Get Event Details",
         "operationId": "query_event",
         "responses": {
           "200": {
@@ -209,7 +237,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -236,7 +264,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by event ID. Use the ID returned by the events API unchanged."
           }
         ]
       }
@@ -244,7 +273,7 @@
     "/api/v4/event_contracts/events/slug/{slug}": {
       "get": {
         "summary": "Get Event by Slug",
-        "description": "Get Event by Slug.",
+        "description": "Get Event by Slug",
         "operationId": "query_event_by_slug",
         "responses": {
           "200": {
@@ -258,7 +287,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -285,7 +314,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by resource slug."
           }
         ]
       }
@@ -293,7 +323,7 @@
     "/api/v4/event_contracts/markets": {
       "get": {
         "summary": "List Markets",
-        "description": "List Markets.",
+        "description": "List Markets",
         "operationId": "query_markets",
         "responses": {
           "200": {
@@ -301,13 +331,20 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketsPage"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MarketsPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MarketDetailsPage"
+                    }
+                  ]
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -334,7 +371,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Maximum records per page, from 1 to 100. Defaults to 20."
           },
           {
             "name": "cursor",
@@ -342,7 +380,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           },
           {
             "name": "market_id",
@@ -350,7 +389,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by market ID. Use the ID returned by the markets API unchanged."
           },
           {
             "name": "event_id",
@@ -358,7 +398,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by event ID. Use the ID returned by the events API unchanged."
           },
           {
             "name": "slug",
@@ -366,7 +407,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by resource slug."
           },
           {
             "name": "condition_id",
@@ -374,7 +416,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by market condition ID."
           },
           {
             "name": "tag_slug",
@@ -382,7 +425,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by tag slug."
           },
           {
             "name": "active",
@@ -390,7 +434,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "Filter by whether the resource is active."
           },
           {
             "name": "closed",
@@ -398,6 +443,17 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            },
+            "description": "Filter by whether the resource is closed."
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "required": false,
+            "description": "Set to true to return complete market details instead of the default summaries. Retain this parameter when paginating.",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ]
@@ -405,8 +461,8 @@
     },
     "/api/v4/event_contracts/markets/{market_id}": {
       "get": {
-        "summary": "Get Market",
-        "description": "Get Market.",
+        "summary": "Get Market Details",
+        "description": "Get Market Details",
         "operationId": "query_market",
         "responses": {
           "200": {
@@ -420,7 +476,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -447,7 +503,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by market ID. Use the ID returned by the markets API unchanged."
           }
         ]
       }
@@ -455,7 +512,7 @@
     "/api/v4/event_contracts/markets/slug/{slug}": {
       "get": {
         "summary": "Get Market by Slug",
-        "description": "Get Market by Slug.",
+        "description": "Get Market by Slug",
         "operationId": "query_market_by_slug",
         "responses": {
           "200": {
@@ -469,7 +526,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -496,15 +553,16 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by resource slug."
           }
         ]
       }
     },
     "/api/v4/event_contracts/markets/{market_id}/trades": {
       "get": {
-        "summary": "Get Market Trades",
-        "description": "Get Market Trades.",
+        "summary": "List Market Trades",
+        "description": "List Market Trades",
         "operationId": "query_market_trades",
         "responses": {
           "200": {
@@ -518,7 +576,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -545,7 +603,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by market ID. Use the ID returned by the markets API unchanged."
           },
           {
             "name": "limit",
@@ -553,7 +612,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Maximum records per page, from 1 to 100. Defaults to 20."
           },
           {
             "name": "cursor",
@@ -561,15 +621,16 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           }
         ]
       }
     },
     "/api/v4/event_contracts/tokens/{token_id}/market": {
       "get": {
-        "summary": "Get Market for Token",
-        "description": "Get Market for Token.",
+        "summary": "Get Market by Token",
+        "description": "Get Market by Token",
         "operationId": "query_token_market",
         "responses": {
           "200": {
@@ -583,7 +644,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -610,7 +671,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by outcome token ID."
           }
         ]
       }
@@ -618,7 +680,7 @@
     "/api/v4/event_contracts/tokens/{token_id}/price": {
       "get": {
         "summary": "Get Latest Token Price",
-        "description": "Get Latest Token Price.",
+        "description": "Get Latest Token Price",
         "operationId": "query_token_price",
         "responses": {
           "200": {
@@ -632,7 +694,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -659,7 +721,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by outcome token ID."
           }
         ]
       }
@@ -667,7 +730,7 @@
     "/api/v4/event_contracts/tokens/{token_id}/ticker": {
       "get": {
         "summary": "Get Token Ticker",
-        "description": "Get Token Ticker.",
+        "description": "Get Token Ticker",
         "operationId": "query_token_ticker",
         "responses": {
           "200": {
@@ -681,7 +744,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -708,7 +771,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by outcome token ID."
           }
         ]
       }
@@ -716,7 +780,7 @@
     "/api/v4/event_contracts/tokens/{token_id}/order_book": {
       "get": {
         "summary": "Get Order Book",
-        "description": "Get Order Book.",
+        "description": "Get Order Book",
         "operationId": "query_order_book",
         "responses": {
           "200": {
@@ -730,7 +794,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -757,7 +821,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by outcome token ID."
           },
           {
             "name": "depth",
@@ -768,7 +833,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "Maximum price levels returned on each side, from 1 to 100. Defaults to 20."
           }
         ]
       }
@@ -776,7 +842,7 @@
     "/api/v4/event_contracts/tokens/{token_id}/price_history": {
       "get": {
         "summary": "Get Price History",
-        "description": "Get Price History.",
+        "description": "Get price history for a token. Both from and to are Unix timestamps in milliseconds; each request can cover at most 14 days. history is an empty array when no data is available.",
         "operationId": "query_price_history",
         "responses": {
           "200": {
@@ -790,7 +856,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -817,7 +883,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by outcome token ID."
           },
           {
             "name": "interval",
@@ -832,7 +899,8 @@
                 "4h",
                 "1d"
               ]
-            }
+            },
+            "description": "Price point interval: 5m, 15m, 1h, 4h, or 1d."
           },
           {
             "name": "from",
@@ -841,7 +909,8 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "Start time as a Unix timestamp in milliseconds."
           },
           {
             "name": "to",
@@ -850,15 +919,16 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "End time as a Unix timestamp in milliseconds. Must be greater than from; each request can cover at most 14 days."
           }
         ]
       }
     },
     "/api/v4/event_contracts/tokens/prices": {
       "get": {
-        "summary": "Get Token Prices",
-        "description": "Get Token Prices.",
+        "summary": "Get Token Prices in Batch",
+        "description": "Get Token Prices in Batch",
         "operationId": "query_token_prices",
         "responses": {
           "200": {
@@ -872,7 +942,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -899,6 +969,17 @@
             "required": true,
             "schema": {
               "type": "string"
+            },
+            "description": "Comma-separated token IDs, up to 100 distinct IDs. Duplicates are removed, retaining the first occurrence."
+          },
+          {
+            "name": "supplement",
+            "in": "query",
+            "required": false,
+            "description": "Set to false to skip additional lookups for missing trade prices. price may be an empty string; best_bid/best_ask still reflect the available data.",
+            "schema": {
+              "type": "boolean",
+              "default": true
             }
           }
         ]
@@ -907,7 +988,7 @@
     "/api/v4/broker/event_contracts/orders": {
       "post": {
         "summary": "Place Order",
-        "description": "Place Order.",
+        "description": "Place an event contract order. A limit buy must satisfy both price × size ≥ 1.5 USDT and size ≥ the market's returned limit_buy_min_shares, as well as min_order_size and tick_size. An acceptance status of processing does not mean the order has been filled.",
         "operationId": "place_order",
         "responses": {
           "200": {
@@ -921,7 +1002,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -939,6 +1020,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
           },
           "503": {
             "description": "Service temporarily unavailable",
@@ -963,23 +1047,28 @@
                 ],
                 "properties": {
                   "token_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
                   },
                   "side": {
                     "type": "string",
                     "enum": [
                       "BUY",
                       "SELL"
-                    ]
+                    ],
+                    "description": "Trade side: BUY to buy or SELL to sell."
                   },
                   "price": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Limit price as a decimal string. Must conform to the market's tick_size."
                   },
                   "size": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Order quantity in shares as a decimal string. Must meet the quantity requirements of the selected trading mode."
                   },
                   "total_cost": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Order budget as a decimal string. Set according to the order mode."
                   },
                   "order_type": {
                     "type": "string",
@@ -989,7 +1078,7 @@
                       "FOK",
                       "FAK"
                     ],
-                    "description": "Time-in-force: GTC, GTD, FOK, or FAK"
+                    "description": "Time in force: GTC, GTD, FOK, or FAK."
                   },
                   "order_mode": {
                     "type": "string",
@@ -997,31 +1086,40 @@
                       "LIMIT",
                       "MARKET"
                     ],
-                    "description": "Execution mode: LIMIT or MARKET"
+                    "description": "Order mode: LIMIT or MARKET."
                   },
                   "client_order_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Client-assigned order identifier for querying and tracking the order."
                   },
                   "post_only": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Whether the order may only provide liquidity as a Maker."
                   },
                   "sell_all": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Whether to sell the entire available position."
                   },
                   "expire_time": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Expiration time for a GTD order as a Unix timestamp in seconds."
                   }
                 }
               }
             }
           }
         },
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1030,7 +1128,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1039,21 +1137,16 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "security": [
-          {
-            "BrokerAPIKey": []
           }
         ]
       },
       "get": {
         "summary": "List Orders",
-        "description": "List Orders.",
+        "description": "List Orders",
         "operationId": "query_orders",
         "responses": {
           "200": {
@@ -1067,7 +1160,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1086,6 +1179,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -1102,7 +1198,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1111,7 +1207,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1120,7 +1216,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -1131,15 +1227,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "processing",
-                "open",
-                "matched",
-                "canceled",
-                "failed"
-              ],
-              "description": "Lowercase REST order status"
-            }
+              "description": "Comma-separated REST statuses: processing, open, matched, canceled, failed."
+            },
+            "description": "Comma-separated REST statuses: processing, open, matched, canceled, failed."
           },
           {
             "name": "condition_id",
@@ -1147,7 +1237,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by market condition ID."
           },
           {
             "name": "event_id",
@@ -1155,7 +1246,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by event ID. Use the ID returned by the events API unchanged."
           },
           {
             "name": "order_id",
@@ -1163,7 +1255,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by platform order ID."
           },
           {
             "name": "client_order_id",
@@ -1171,7 +1264,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by client-assigned order identifier."
           },
           {
             "name": "sort_type",
@@ -1179,7 +1273,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Sort by created_at or updated_at. Defaults to created_at."
           },
           {
             "name": "cursor",
@@ -1187,7 +1282,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           },
           {
             "name": "from",
@@ -1195,7 +1291,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Start time as a Unix timestamp in milliseconds."
           },
           {
             "name": "to",
@@ -1203,7 +1300,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "End time as a Unix timestamp in milliseconds."
           },
           {
             "name": "limit",
@@ -1211,6 +1309,17 @@
             "required": false,
             "schema": {
               "type": "integer"
+            },
+            "description": "Maximum records returned on this page."
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "Request the total record count. The response includes total when available.",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -1221,8 +1330,8 @@
         ]
       },
       "delete": {
-        "summary": "Cancel Orders by Market Condition",
-        "description": "Cancel Orders by Market Condition.",
+        "summary": "Cancel Orders in Batch",
+        "description": "Request cancellation of the specified orders in batch. order_ids in the JSON body must not be empty and may contain at most 100 IDs after deduplication. The response acknowledges acceptance of the request, not cancellation of every order. Query order statuses afterward.",
         "operationId": "cancel_orders_by_condition",
         "responses": {
           "200": {
@@ -1236,7 +1345,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1255,6 +1364,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -1271,7 +1383,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1280,7 +1392,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1289,15 +1401,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "condition_id",
-            "in": "query",
-            "required": false,
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -1307,13 +1411,33 @@
           {
             "BrokerAPIKey": []
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "order_ids"
+                ],
+                "properties": {
+                  "order_ids": {
+                    "type": "string",
+                    "description": "Comma-separated order IDs; 1 to 100 IDs after deduplication.",
+                    "example": "order-1,order-2"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v4/broker/event_contracts/orders/{order_id}": {
       "get": {
         "summary": "Get Order",
-        "description": "Get Order.",
+        "description": "Get Order",
         "operationId": "query_order",
         "responses": {
           "200": {
@@ -1327,7 +1451,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1346,6 +1470,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -1362,7 +1489,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1371,7 +1498,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1380,7 +1507,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -1391,7 +1518,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by platform order ID."
           }
         ],
         "security": [
@@ -1402,7 +1530,7 @@
       },
       "delete": {
         "summary": "Cancel Order",
-        "description": "Cancel Order.",
+        "description": "Cancel Order",
         "operationId": "cancel_order",
         "responses": {
           "200": {
@@ -1416,7 +1544,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1435,6 +1563,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -1451,7 +1582,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1460,7 +1591,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1469,7 +1600,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -1480,7 +1611,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by platform order ID."
           }
         ],
         "security": [
@@ -1493,7 +1625,7 @@
     "/api/v4/broker/event_contracts/positions": {
       "get": {
         "summary": "List Positions",
-        "description": "List Positions.",
+        "description": "List Positions",
         "operationId": "query_positions",
         "responses": {
           "200": {
@@ -1507,7 +1639,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1526,6 +1658,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -1542,7 +1677,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1551,7 +1686,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1560,7 +1695,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -1571,15 +1706,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "condition_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
+            },
+            "description": "Filter by event ID. Use the ID returned by the events API unchanged."
           },
           {
             "name": "settlement_status",
@@ -1587,7 +1715,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by position settlement status, such as UNSETTLED or SETTLED."
           },
           {
             "name": "cursor",
@@ -1595,7 +1724,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           },
           {
             "name": "limit",
@@ -1603,6 +1733,36 @@
             "required": false,
             "schema": {
               "type": "integer"
+            },
+            "description": "Maximum records returned on this page."
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "Request the total record count. The response includes total when available.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "market_id",
+            "in": "query",
+            "required": false,
+            "description": "Market ID returned by the market data API.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "claimable",
+            "in": "query",
+            "required": false,
+            "description": "Return only settled, unclaimed positions.",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -1616,7 +1776,7 @@
     "/api/v4/broker/event_contracts/usertrades": {
       "get": {
         "summary": "List User Trades",
-        "description": "List User Trades.",
+        "description": "List User Trades",
         "operationId": "query_user_trades",
         "responses": {
           "200": {
@@ -1630,7 +1790,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1649,6 +1809,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -1665,7 +1828,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1674,7 +1837,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1683,7 +1846,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -1694,7 +1857,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by market condition ID."
           },
           {
             "name": "token_id",
@@ -1702,7 +1866,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by outcome token ID."
           },
           {
             "name": "order_id",
@@ -1710,7 +1875,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by platform order ID."
           },
           {
             "name": "sort_type",
@@ -1718,7 +1884,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Sort by created_at, matched_at, or updated_at. Defaults to created_at."
           },
           {
             "name": "cursor",
@@ -1726,7 +1893,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           },
           {
             "name": "from",
@@ -1734,7 +1902,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Start time as a Unix timestamp in milliseconds."
           },
           {
             "name": "to",
@@ -1742,7 +1911,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "End time as a Unix timestamp in milliseconds."
           },
           {
             "name": "limit",
@@ -1750,7 +1920,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Maximum records returned on this page."
           }
         ],
         "security": [
@@ -1763,7 +1934,7 @@
     "/api/v4/broker/event_contracts/assets": {
       "get": {
         "summary": "Get Account Assets",
-        "description": "Get Account Assets.",
+        "description": "Get Account Assets",
         "operationId": "query_assets",
         "responses": {
           "200": {
@@ -1777,7 +1948,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1796,6 +1967,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -1807,12 +1981,17 @@
             }
           }
         },
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1821,7 +2000,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1830,23 +2009,18 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "security": [
-          {
-            "BrokerAPIKey": []
           }
         ]
       }
     },
     "/api/v4/broker/event_contracts/account_book": {
       "get": {
-        "summary": "Get Account Book",
-        "description": "Get Account Book.",
+        "summary": "List Account Transactions",
+        "description": "List Account Transactions",
         "operationId": "query_account_book",
         "responses": {
           "200": {
@@ -1860,7 +2034,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1879,6 +2053,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -1895,7 +2072,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -1904,7 +2081,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -1913,7 +2090,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -1924,7 +2101,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Maximum records returned on this page."
           },
           {
             "name": "cursor",
@@ -1932,6 +2110,34 @@
             "required": false,
             "schema": {
               "type": "string"
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
+          },
+          {
+            "name": "bill_types",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated billing display types: Buy, Sell, Fee, Claim, Refund, Transfer. Omit to disable type filtering.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Start time as a Unix timestamp in milliseconds.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "End time as a Unix timestamp in milliseconds.",
+            "schema": {
+              "type": "integer"
             }
           }
         ],
@@ -1945,7 +2151,7 @@
     "/api/v4/event_contracts/tags": {
       "get": {
         "summary": "List Tags",
-        "description": "List Tags.",
+        "description": "List Tags",
         "operationId": "query_tags",
         "responses": {
           "200": {
@@ -1959,7 +2165,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -1986,7 +2192,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Maximum records per page, from 1 to 100. Defaults to 20."
           },
           {
             "name": "cursor",
@@ -1994,7 +2201,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           }
         ]
       }
@@ -2002,7 +2210,7 @@
     "/api/v4/event_contracts/time": {
       "get": {
         "summary": "Get Server Time",
-        "description": "Get Server Time.",
+        "description": "Get Server Time",
         "operationId": "query_server_time",
         "responses": {
           "200": {
@@ -2016,7 +2224,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -2040,7 +2248,7 @@
     },
     "/api/v4/event_contracts/events/price_to_beat_final_price/{slug}": {
       "get": {
-        "summary": "Get Event Reference Price",
+        "summary": "Get Event Window Target and Final Prices",
         "description": "Get the target and final prices for an event window.",
         "operationId": "query_event_reference_price",
         "responses": {
@@ -2055,7 +2263,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -2092,7 +2300,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by resource slug."
           }
         ]
       }
@@ -2100,7 +2309,7 @@
     "/api/v4/broker/event_contracts/positions/settled": {
       "get": {
         "summary": "List Settled Positions",
-        "description": "List settled Event Contract positions.",
+        "description": "List settled event contract positions.",
         "operationId": "query_settled_positions",
         "responses": {
           "200": {
@@ -2114,7 +2323,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -2133,6 +2342,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -2149,7 +2361,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -2158,7 +2370,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -2167,7 +2379,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -2178,7 +2390,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by event ID. Use the ID returned by the events API unchanged."
           },
           {
             "name": "condition_id",
@@ -2186,7 +2399,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Filter by market condition ID."
           },
           {
             "name": "cursor",
@@ -2194,7 +2408,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           },
           {
             "name": "limit",
@@ -2202,6 +2417,27 @@
             "required": false,
             "schema": {
               "type": "integer"
+            },
+            "description": "Maximum records returned on this page."
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "Request the total record count. The response includes total when available.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "claimable",
+            "in": "query",
+            "required": false,
+            "description": "Return only settled positions that have not been claimed.",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -2215,7 +2451,7 @@
     "/api/v4/broker/event_contracts/balance": {
       "get": {
         "summary": "Get Account Balance",
-        "description": "Get the Event Contract account balance for the current user.",
+        "description": "Get the current user's event contract account balance.",
         "operationId": "query_balance",
         "responses": {
           "200": {
@@ -2238,6 +2474,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -2249,12 +2488,17 @@
             }
           }
         },
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -2263,7 +2507,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -2272,23 +2516,18 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "security": [
-          {
-            "BrokerAPIKey": []
           }
         ]
       }
     },
     "/api/v4/broker/event_contracts/fund_flows": {
       "get": {
-        "summary": "List Fund Flows",
-        "description": "List fund flows with type, time-range, and cursor filters.",
+        "summary": "List Account Transactions",
+        "description": "List the current user's account transactions, with type and time range filters and cursor pagination.",
         "operationId": "query_fund_flows",
         "responses": {
           "200": {
@@ -2302,7 +2541,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -2321,6 +2560,9 @@
               }
             }
           },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
           "503": {
             "description": "Service temporarily unavailable",
             "content": {
@@ -2337,7 +2579,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -2346,7 +2588,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -2355,7 +2597,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -2366,7 +2608,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Account transaction type filter."
           },
           {
             "name": "time_period",
@@ -2374,7 +2617,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Time range: 1d, 7d, 30d, 90d, or custom. Defaults to 7d."
           },
           {
             "name": "from_time",
@@ -2382,7 +2626,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Start Unix timestamp in seconds. Required when time_period=custom. The maximum time span is 90 days."
           },
           {
             "name": "to_time",
@@ -2390,7 +2635,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "End Unix timestamp in seconds. Defaults to the current time when omitted."
           },
           {
             "name": "limit",
@@ -2398,7 +2644,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Maximum records returned on this page."
           },
           {
             "name": "cursor",
@@ -2406,7 +2653,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
           }
         ],
         "security": [
@@ -2418,7 +2666,7 @@
     },
     "/api/v4/broker/event_contracts/fee/current": {
       "get": {
-        "summary": "Get Current Fee",
+        "summary": "Get Current Fees",
         "description": "Get the current fee configuration.",
         "operationId": "query_current_fee",
         "responses": {
@@ -2433,7 +2681,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -2451,6 +2699,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
           },
           "503": {
             "description": "Service temporarily unavailable",
@@ -2468,7 +2719,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -2477,7 +2728,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -2486,7 +2737,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
@@ -2497,7 +2748,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Fee rate category filter."
           }
         ],
         "security": [
@@ -2510,7 +2762,7 @@
     "/api/v4/broker/event_contracts/transfer": {
       "post": {
         "summary": "Transfer Event Contract Funds",
-        "description": "Transfer USDT between the spot account and the Event Contract sub-account.",
+        "description": "Transfer USDT between the spot account and event contract subaccount. Only spot→sub_spot or sub_spot→spot is supported, with a minimum amount of 0.01 USDT. client_oid controls idempotency.",
         "operationId": "transfer",
         "responses": {
           "200": {
@@ -2524,7 +2776,7 @@
             }
           },
           "400": {
-            "description": "Invalid request or parameters",
+            "description": "Invalid request parameters",
             "content": {
               "application/json": {
                 "schema": {
@@ -2542,6 +2794,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
           },
           "503": {
             "description": "Service temporarily unavailable",
@@ -2574,7 +2829,8 @@
                       "spot",
                       "sub_spot",
                       "event_contract"
-                    ]
+                    ],
+                    "description": "Source account: spot for the spot account, sub_spot for the event contract subaccount. event_contract is a compatibility alias for sub_spot."
                   },
                   "to_account": {
                     "type": "string",
@@ -2582,31 +2838,40 @@
                       "spot",
                       "sub_spot",
                       "event_contract"
-                    ]
+                    ],
+                    "description": "Destination account: spot for the spot account, sub_spot for the event contract subaccount. Transfers are supported only between the spot account and event contract subaccount."
                   },
                   "currency": {
                     "type": "string",
                     "enum": [
                       "USDT"
-                    ]
+                    ],
+                    "description": "Transfer currency. Only USDT is supported."
                   },
                   "amount": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Transfer amount as a decimal string. Minimum 0.01 USDT."
                   },
                   "client_oid": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Client-generated transfer idempotency identifier. Required."
                   }
                 }
               }
             }
           }
         },
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix timestamp in seconds; the gateway allows at most 60 seconds of clock skew.",
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
             "schema": {
               "type": "string"
             }
@@ -2615,7 +2880,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "Hexadecimal HMAC-SHA512 signature over the external request path, query string, and body.",
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
             "schema": {
               "type": "string"
             }
@@ -2624,30 +2889,25 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "End-user wallet address. The gateway checks that this wallet belongs to the current Broker.",
+            "description": "Target user's wallet address. Must belong to the current Broker.",
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "security": [
-          {
-            "BrokerAPIKey": []
           }
         ]
       }
     },
     "/api/v4/event_contracts/crypto/candlesticks": {
       "get": {
-        "summary": "Get Crypto Candlesticks",
-        "description": "Query OHLCV candlesticks using the `symbol` currency code. The `tag_id` parameter remains temporarily supported. Provide exactly one of `symbol` or `tag_id`. `interval=all` does not guarantee the full price history; specify `start_ts` and `end_ts` to query a particular range.",
+        "summary": "Get Cryptocurrency Candlesticks",
+        "description": "Query OHLCV candlesticks using the currency code `symbol`; `tag_id` remains supported for compatibility. Provide exactly one of these parameters. `interval=all` does not guarantee the complete history. Provide `start_ts` and `end_ts` to query a specific range.",
         "operationId": "query_crypto_candlesticks",
         "parameters": [
           {
             "name": "symbol",
             "in": "query",
             "required": false,
-            "description": "Case-insensitive currency code. Currently supported: BTC, ETH, HYPE, XRP, SOL, DOGE, and BNB. Provide either `symbol` or `tag_id`.",
+            "description": "Case-insensitive currency code. Currently supports BTC, ETH, HYPE, XRP, SOL, DOGE, BNB. Provide either this parameter or `tag_id`, not both.",
             "schema": {
               "type": "string",
               "example": "BTC"
@@ -2657,7 +2917,7 @@
             "name": "tag_id",
             "in": "query",
             "required": false,
-            "description": "Compatibility parameter: positive cryptocurrency tag ID. Provide either `symbol` or `tag_id`. Use `symbol` for new integrations.",
+            "description": "Compatibility parameter: a positive integer cryptocurrency tag ID. Provide either this parameter or `symbol`, not both. New integrations should use `symbol`.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -2690,7 +2950,7 @@
             "name": "start_ts",
             "in": "query",
             "required": false,
-            "description": "Start time in Unix seconds; omitted or 0 follows the server's default rule.",
+            "description": "Start Unix timestamp in seconds. Server defaults apply when omitted or set to 0.",
             "schema": {
               "type": "integer",
               "minimum": 0
@@ -2700,7 +2960,7 @@
             "name": "end_ts",
             "in": "query",
             "required": false,
-            "description": "End time in Unix seconds; omitted or 0 follows the server's default rule.",
+            "description": "End Unix timestamp in seconds. Server defaults apply when omitted or set to 0.",
             "schema": {
               "type": "integer",
               "minimum": 0
@@ -2748,6 +3008,269 @@
           }
         }
       }
+    },
+    "/api/v4/broker/event_contracts/orders/history": {
+      "get": {
+        "summary": "List Order History",
+        "description": "List all orders in a terminal state, including unfilled canceled or expired orders. avg_fill_price is the average fill price including fees, or 0 for unfilled orders.",
+        "operationId": "getEventContractOrderHistory",
+        "responses": {
+          "200": {
+            "description": "Order history list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventContractOrderHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
+          "503": {
+            "description": "Service temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SIGN",
+            "in": "header",
+            "required": true,
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Wallet-Address",
+            "in": "header",
+            "required": true,
+            "description": "Target user's wallet address. Must belong to the current Broker.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by event ID. Use the ID returned by the events API unchanged."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The next_cursor returned by the previous page. Pass it unchanged and retain the filters."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Start time as a Unix timestamp in milliseconds."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "End time as a Unix timestamp in milliseconds."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Maximum records returned on this page."
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "Request the total record count. The response includes total when available.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Contract outcome"
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Order side"
+          }
+        ],
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ]
+      }
+    },
+    "/api/v4/broker/event_contracts/fee/effective": {
+      "get": {
+        "summary": "Get Effective Fee Rates",
+        "description": "Get the platform fee rates effective at order placement by event or market.",
+        "operationId": "getEventContractEffectiveFee",
+        "responses": {
+          "200": {
+            "description": "Effective platform fee rates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EffectiveFeeResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient Broker permissions or wallet ownership verification failed"
+          },
+          "503": {
+            "description": "Service temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Current Unix timestamp in seconds. Must be within 60 seconds of server time.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SIGN",
+            "in": "header",
+            "required": true,
+            "description": "Hexadecimal HMAC-SHA512 signature generated from the actual external request path, query, and body.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Wallet-Address",
+            "in": "header",
+            "required": true,
+            "description": "Target user's wallet address. Must belong to the current Broker.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by event ID. Use the ID returned by the events API unchanged."
+          },
+          {
+            "name": "market_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by market ID. Use the ID returned by the markets API unchanged."
+          }
+        ],
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2758,11 +3281,13 @@
         "properties": {
           "label": {
             "type": "string",
-            "example": "INVALID_ARGUMENT"
+            "example": "INVALID_ARGUMENT",
+            "description": "Error identifier for programmatic error handling."
           },
           "message": {
             "type": "string",
-            "example": "invalid request"
+            "example": "invalid request",
+            "description": "Human-readable error message."
           }
         }
       },
@@ -2770,138 +3295,273 @@
         "type": "object",
         "properties": {
           "active": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the resource is active."
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Category. May be null when no value is available."
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the resource is closed."
           },
           "closed_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Close time as a Unix timestamp in seconds. May be null when no value is available."
           },
           "description": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "Multilingual description object with language keys en, cn, tw. May be null when no value is available."
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "End date as a Unix timestamp in seconds. May be null when no value is available."
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Event ID. Use the string returned by the events API unchanged."
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Icon URL. May be null when no value is available."
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Image URL. May be null when no value is available."
           },
           "markets": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MarketSummary"
-            }
+            },
+            "description": "Preview of up to 20 markets in the event. Query the markets list for more markets."
           },
           "markets_has_more": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the event details have additional markets that are not displayed. If true, query the markets list for the remaining markets."
           },
           "resolution_source": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Information source used to determine the market outcome. May be null when no value is available."
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Human-readable resource identifier for querying by slug."
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Start date as a Unix timestamp in seconds. May be null when no value is available."
           },
           "start_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Start time as a Unix timestamp in seconds. May be null when no value is available."
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "List of associated tags."
           },
           "title": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "Multilingual title object with language keys en, cn, tw. Available languages depend on the data. May be null when no value is available."
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Cumulative trading volume as a decimal string. May be null when no value is available."
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "Parent event ID. Omitted for root events."
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "The team shown on the left of the page comes first. REST scores follow this order."
+          },
+          "game_id": {
+            "type": "string",
+            "description": "Match ID for sports_live channel subscriptions. Use the returned value unchanged."
+          },
+          "score": {
+            "type": "string",
+            "description": "Score. Omitted when unavailable."
+          },
+          "period": {
+            "type": "string",
+            "description": "Match phase. Omitted when unavailable."
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "Match clock. Omitted when unavailable."
+          },
+          "live": {
+            "type": "boolean",
+            "description": "Always returned for sports/esports events. Defaults to false."
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "Always returned for sports/esports events. Defaults to false."
+          },
+          "match_status": {
+            "type": "string",
+            "description": "Normalized sports/esports status. Final status takes precedence.",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "Match status description with unrestricted values. Use match_status to determine the match phase."
           }
         },
-        "description": "Response object."
+        "description": "Event details."
       },
       "EventSummary": {
         "type": "object",
         "properties": {
           "active": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the resource is active."
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Category. May be null when no value is available."
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the resource is closed."
           },
           "closed_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Close time as a Unix timestamp in seconds. May be null when no value is available."
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "End date as a Unix timestamp in seconds. May be null when no value is available."
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Event ID. Use the string returned by the events API unchanged."
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Icon URL. May be null when no value is available."
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Image URL. May be null when no value is available."
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Human-readable resource identifier for querying by slug."
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Start date as a Unix timestamp in seconds. May be null when no value is available."
           },
           "start_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Start time as a Unix timestamp in seconds. May be null when no value is available."
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "List of associated tags."
           },
           "title": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "Multilingual title object with language keys en, cn, tw. Available languages depend on the data. May be null when no value is available."
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Cumulative trading volume as a decimal string. May be null when no value is available."
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "Parent event ID. Omitted for root events."
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "The team shown on the left of the page comes first. REST scores follow this order."
+          },
+          "game_id": {
+            "type": "string",
+            "description": "Match ID for sports_live channel subscriptions. Use the returned value unchanged."
+          },
+          "score": {
+            "type": "string",
+            "description": "Score. Omitted when unavailable."
+          },
+          "period": {
+            "type": "string",
+            "description": "Match phase. Omitted when unavailable."
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "Match clock. Omitted when unavailable."
+          },
+          "live": {
+            "type": "boolean",
+            "description": "Always returned for sports/esports events. Defaults to false."
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "Always returned for sports/esports events. Defaults to false."
+          },
+          "match_status": {
+            "type": "string",
+            "description": "Normalized sports/esports status. Final status takes precedence.",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "Match status description with unrestricted values. Use match_status to determine the match phase."
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            },
+            "description": "Embeds all markets belonging to this event only when parent_event_id and include_children=true are both provided. Events remain paginated."
           }
         },
-        "description": "Response object."
+        "description": "Event list item."
       },
       "EventsPage": {
         "type": "object",
@@ -2910,237 +3570,326 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EventSummary"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
             "type": "string",
             "nullable": true,
-            "description": "Cursor for the next page; null means there are no more results."
+            "description": "Cursor for the next page. null indicates there are no more results."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "MarketDetail": {
         "type": "object",
         "properties": {
           "accepting_orders": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Whether new orders are currently accepted. Check this value before placing an order. May be null when no value is available."
           },
           "best_ask": {
-            "type": "string"
+            "type": "string",
+            "description": "Best ask price as a decimal string."
           },
           "best_bid": {
-            "type": "string"
+            "type": "string",
+            "description": "Best bid price as a decimal string."
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Category. May be null when no value is available."
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the resource is closed."
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market condition ID. It differs from market_id and token_id; do not use them interchangeably."
           },
           "description": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "Multilingual description object with language keys en, cn, tw. May be null when no value is available."
           },
           "enable_order_book": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Whether the order book is enabled. May be null when no value is available."
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "End date as a Unix timestamp in seconds. May be null when no value is available."
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Event ID. Use the string returned by the events API unchanged."
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Icon URL. May be null when no value is available."
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Image URL. May be null when no value is available."
           },
           "last_trade_price": {
-            "type": "string"
+            "type": "string",
+            "description": "Last trade price as a decimal string."
           },
           "limit_buy_min_shares": {
-            "type": "string"
+            "type": "string",
+            "description": "Current minimum limit buy quantity in shares as a decimal string. Read the returned value instead of hardcoding it in the client."
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market ID. Use the string returned by the markets API unchanged."
           },
           "min_order_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Minimum order quantity in shares for the market, as a decimal string. May be null when no value is available."
           },
           "neg_risk": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Whether this is a negative risk market. May be null when no value is available."
           },
           "outcomes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OutcomeRef"
-            }
+            },
+            "description": "Market outcomes, each containing an outcome name and its token_id."
           },
           "question": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "Multilingual market question object. May be null when no value is available."
           },
           "resolution_source": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Information source used to determine the market outcome. May be null when no value is available."
           },
           "resolved_at": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Market settlement time as a Unix timestamp in seconds. May be null when no value is available."
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Human-readable resource identifier for querying by slug."
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Start date as a Unix timestamp in seconds. May be null when no value is available."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "Market status: active or closed. Also check accepting_orders before submitting new orders."
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "List of associated tags."
           },
           "tick_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Minimum price increment as a decimal string. May be null when no value is available."
           },
           "uma_end_date": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Additional outcome confirmation time text for display only. Do not use it to infer order or position status. May be null when no value is available."
           },
           "uma_end_date_iso": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Outcome confirmation time as ISO text, for display only. May be null when no value is available."
           },
           "uma_resolution_status": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Additional outcome confirmation status text. It does not share the market or order status enum. May be null when no value is available."
           },
           "uma_resolution_statuses": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Additional outcome confirmation status text. Treat it as a string. May be null when no value is available."
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Cumulative trading volume as a decimal string. May be null when no value is available."
           },
           "volume_24hr": {
-            "type": "string"
+            "type": "string",
+            "description": "Trading volume over the last 24 hours as a decimal string. May be an empty string when market data is unavailable."
           },
           "winning_outcome": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Winning outcome after settlement is confirmed. May be null when no value is available."
           },
           "winning_token_id": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Winning outcome token ID after settlement is confirmed. May be null when no value is available."
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "Optional sports market type."
+          },
+          "game_id": {
+            "type": "string",
+            "description": "Optional match ID."
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "Optional multilingual market group title."
+          },
+          "line": {
+            "type": "string",
+            "description": "Optional market line as a decimal string."
           }
         },
-        "description": "Response object."
+        "description": "Complete market details."
       },
       "MarketSummary": {
         "type": "object",
         "properties": {
           "best_ask": {
-            "type": "string"
+            "type": "string",
+            "description": "Best ask price as a decimal string."
           },
           "best_bid": {
-            "type": "string"
+            "type": "string",
+            "description": "Best bid price as a decimal string."
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Category. May be null when no value is available."
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the resource is closed."
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market condition ID. It differs from market_id and token_id; do not use them interchangeably."
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "End date as a Unix timestamp in seconds. May be null when no value is available."
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Event ID. Use the string returned by the events API unchanged."
           },
           "last_trade_price": {
-            "type": "string"
+            "type": "string",
+            "description": "Last trade price as a decimal string."
           },
           "limit_buy_min_shares": {
-            "type": "string"
+            "type": "string",
+            "description": "Current minimum limit buy quantity in shares as a decimal string. Read the returned value instead of hardcoding it in the client."
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market ID. Use the string returned by the markets API unchanged."
           },
           "outcomes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OutcomeRef"
-            }
+            },
+            "description": "Market outcomes, each containing an outcome name and its token_id."
           },
           "question": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "Multilingual market question object. May be null when no value is available."
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Human-readable resource identifier for querying by slug."
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Start date as a Unix timestamp in seconds. May be null when no value is available."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "Market status: active or closed. Also check accepting_orders before submitting new orders."
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "List of associated tags."
           },
           "uma_end_date": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Additional outcome confirmation time text for display only. Do not use it to infer order or position status. May be null when no value is available."
           },
           "uma_end_date_iso": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Outcome confirmation time as ISO text, for display only. May be null when no value is available."
           },
           "uma_resolution_status": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Additional outcome confirmation status text. It does not share the market or order status enum. May be null when no value is available."
           },
           "uma_resolution_statuses": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Additional outcome confirmation status text. Treat it as a string. May be null when no value is available."
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Cumulative trading volume as a decimal string. May be null when no value is available."
           },
           "volume_24hr": {
-            "type": "string"
+            "type": "string",
+            "description": "Trading volume over the last 24 hours as a decimal string. May be an empty string when market data is unavailable."
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "Optional sports market type."
+          },
+          "game_id": {
+            "type": "string",
+            "description": "Optional match ID."
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "Optional multilingual market group title."
+          },
+          "line": {
+            "type": "string",
+            "description": "Optional market line as a decimal string."
           }
         },
-        "description": "Response object."
+        "description": "Market summary."
       },
       "MarketsPage": {
         "type": "object",
@@ -3149,15 +3898,16 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MarketSummary"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
             "type": "string",
             "nullable": true,
-            "description": "Cursor for the next page; null means there are no more results."
+            "description": "Cursor for the next page. null indicates there are no more results."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "OrderBookResponse": {
         "type": "object",
@@ -3166,84 +3916,100 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderBookLevel"
-            }
+            },
+            "description": "Ask price levels in ascending price order. An empty array when there are no asks."
           },
           "bids": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderBookLevel"
-            }
+            },
+            "description": "Bid price levels in descending price order. An empty array when there are no bids."
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market condition ID. It differs from market_id and token_id; do not use them interchangeably."
           },
           "hash": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Order book snapshot identifier. May be null when no value is available."
           },
           "last_trade_price": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Last trade price as a decimal string. May be null when no value is available."
           },
           "min_order_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Minimum order quantity in shares for the market, as a decimal string. May be null when no value is available."
           },
           "neg_risk": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Whether this is a negative risk market. May be null when no value is available."
           },
           "tick_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Minimum price increment as a decimal string. May be null when no value is available."
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Data timestamp as a Unix timestamp in milliseconds. May be null when no value is available."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "OutcomeRef": {
         "type": "object",
         "properties": {
           "outcome": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "Multilingual market outcome name."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "ServerTimeResponse": {
         "type": "object",
         "properties": {
           "server_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Current server time as a Unix timestamp in milliseconds."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "TagSummary": {
         "type": "object",
         "properties": {
           "label": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "Multilingual tag name."
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Human-readable resource identifier for querying by slug."
           },
           "tag_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Tag ID."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "TagsPage": {
         "type": "object",
@@ -3252,31 +4018,45 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
             "type": "string",
             "nullable": true,
-            "description": "Cursor for the next page; null means there are no more results."
+            "description": "Cursor for the next page. null indicates there are no more results."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "TokenBatchPriceItem": {
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "Last trade price as a decimal string. An empty string when no trade price is available."
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Data timestamp as a Unix timestamp in milliseconds. May be null when no value is available."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
+          },
+          "best_bid": {
+            "type": "string",
+            "description": "Best bid price; null when unavailable.",
+            "nullable": true
+          },
+          "best_ask": {
+            "type": "string",
+            "description": "Best ask price; null when unavailable.",
+            "nullable": true
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "TokenPriceHistoryResponse": {
         "type": "object",
@@ -3285,29 +4065,34 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TokenPricePoint"
-            }
+            },
+            "description": "Historical data points in chronological order."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "TokenPriceResponse": {
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "Last trade price as a decimal string. An empty string when no trade price is available."
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "Last trade side: BUY or SELL. An empty string when unknown."
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Data timestamp as a Unix timestamp in milliseconds. May be null when no value is available."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "TokenPricesResponse": {
         "type": "object",
@@ -3316,65 +4101,79 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TokenBatchPriceItem"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "TokenTickerResponse": {
         "type": "object",
         "properties": {
           "best_ask": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Best ask price as a decimal string. May be null when no value is available."
           },
           "best_bid": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Best bid price as a decimal string. May be null when no value is available."
           },
           "last_price": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Last trade price as a decimal string. May be null when no value is available."
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "Data timestamp as a Unix timestamp in milliseconds. May be null when no value is available."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "Trade": {
         "type": "object",
         "properties": {
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market condition ID. It differs from market_id and token_id; do not use them interchangeably."
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market ID. Use the string returned by the markets API unchanged."
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "Price as a decimal string."
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "Trade side: BUY to buy or SELL to sell."
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "Share quantity as a decimal string."
           },
           "timestamp": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Data timestamp as a Unix timestamp in milliseconds."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           },
           "trade_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Trade record ID."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "TradesPage": {
         "type": "object",
@@ -3383,77 +4182,87 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Trade"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
             "type": "string",
             "nullable": true,
-            "description": "Cursor for the next page; null means there are no more results."
+            "description": "Cursor for the next page. null indicates there are no more results."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "OrderBookLevel": {
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "Price as a decimal string."
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "Share quantity as a decimal string."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "TokenPricePoint": {
         "type": "object",
         "properties": {
           "p": {
             "type": "string",
-            "description": "Decimal price string."
+            "description": "Price string."
           },
           "t": {
             "type": "integer",
-            "description": "Unix timestamp in milliseconds."
+            "description": "Price point time as a Unix timestamp in milliseconds."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "BalanceResp": {
         "type": "object",
         "properties": {
           "available": {
-            "type": "string"
+            "type": "string",
+            "description": "Available balance as a decimal string."
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "Asset currency."
           },
           "locked": {
-            "type": "string"
+            "type": "string",
+            "description": "Frozen balance as a decimal string."
           },
           "total": {
-            "type": "string"
+            "type": "string",
+            "description": "Total account balance as a decimal string."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "CancelBatchAcceptResp": {
         "type": "object",
         "properties": {
           "batch_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Acceptance identifier for the batch cancellation request."
           },
           "status": {
             "type": "string",
             "enum": [
               "accepted"
-            ]
+            ],
+            "description": "Batch cancellation acceptance status. accepted means the request has been accepted."
           },
           "total_orders": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Number of orders in the batch."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "CancelOrderAcceptResp": {
         "type": "object",
@@ -3462,34 +4271,41 @@
             "type": "string",
             "enum": [
               "accepted"
-            ]
+            ],
+            "description": "Cancellation request acceptance status. accepted means the request has been accepted, not that the order has been canceled."
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Platform order ID."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "Order processing status. Query the order to confirm the final cancellation result."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "FeeQueryItem": {
         "type": "object",
         "properties": {
           "category": {
-            "type": "string"
+            "type": "string",
+            "description": "Category."
           },
           "fee_mode": {
-            "type": "string"
+            "type": "string",
+            "description": "Fee calculation mode."
           },
           "maker_fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "Maker fee rate as a decimal string."
           },
           "taker_fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "Taker fee rate as a decimal string."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "FeeResp": {
         "type": "object",
@@ -3498,58 +4314,72 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FeeQueryItem"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "FundFlowItem": {
         "type": "object",
         "properties": {
           "amount": {
-            "type": "string"
+            "type": "string",
+            "description": "Amount as a decimal string."
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Creation time as a Unix timestamp in milliseconds."
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "Asset currency."
           },
           "direction": {
-            "type": "string"
+            "type": "string",
+            "description": "Fund direction: in for inflows or out for outflows."
           },
           "record_type": {
-            "type": "string"
+            "type": "string",
+            "description": "Account transaction type."
           },
           "related_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Associated order ID. May be omitted when there is no associated order."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "OrderDetailResp": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Client-assigned order identifier for querying and tracking the order."
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market condition ID. It differs from market_id and token_id; do not use them interchangeably."
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Creation time as a Unix timestamp in milliseconds."
           },
           "error_code": {
-            "type": "string"
+            "type": "string",
+            "description": "Error identifier when an order fails. May be null when there is no error."
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Event ID. Use the string returned by the events API unchanged."
           },
           "expire_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Expiration time for a GTD order as a Unix timestamp in seconds."
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Platform order ID."
           },
           "order_mode": {
             "type": "string",
@@ -3557,7 +4387,7 @@
               "LIMIT",
               "MARKET"
             ],
-            "description": "Execution mode: LIMIT or MARKET"
+            "description": "Order mode: LIMIT or MARKET."
           },
           "order_type": {
             "type": "string",
@@ -3567,25 +4397,31 @@
               "FOK",
               "FAK"
             ],
-            "description": "Time-in-force: GTC, GTD, FOK, or FAK"
+            "description": "Time in force: GTC, GTD, FOK, or FAK."
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "Associated market outcome."
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "Price as a decimal string."
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "Trade side: BUY to buy or SELL to sell."
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "Share quantity as a decimal string."
           },
           "size_left": {
-            "type": "string"
+            "type": "string",
+            "description": "Remaining unfilled share quantity as a decimal string."
           },
           "size_matched": {
-            "type": "string"
+            "type": "string",
+            "description": "Filled share quantity as a decimal string."
           },
           "status": {
             "type": "string",
@@ -3596,40 +4432,49 @@
               "canceled",
               "failed"
             ],
-            "description": "Lowercase REST order status"
+            "description": "REST order status: processing, open, matched, canceled, or failed."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Last update time as a Unix timestamp in milliseconds."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "OrderListItem": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Client-assigned order identifier for querying and tracking the order."
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market condition ID. It differs from market_id and token_id; do not use them interchangeably."
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Creation time as a Unix timestamp in milliseconds."
           },
           "error_code": {
-            "type": "string"
+            "type": "string",
+            "description": "Error identifier when an order fails. May be null when there is no error."
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Event ID. Use the string returned by the events API unchanged."
           },
           "expire_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Expiration time for a GTD order as a Unix timestamp in seconds."
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Platform order ID."
           },
           "order_mode": {
             "type": "string",
@@ -3637,7 +4482,7 @@
               "LIMIT",
               "MARKET"
             ],
-            "description": "Execution mode: LIMIT or MARKET"
+            "description": "Order mode: LIMIT or MARKET."
           },
           "order_type": {
             "type": "string",
@@ -3647,25 +4492,31 @@
               "FOK",
               "FAK"
             ],
-            "description": "Time-in-force: GTC, GTD, FOK, or FAK"
+            "description": "Time in force: GTC, GTD, FOK, or FAK."
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "Associated market outcome."
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "Price as a decimal string."
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "Trade side: BUY to buy or SELL to sell."
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "Share quantity as a decimal string."
           },
           "size_left": {
-            "type": "string"
+            "type": "string",
+            "description": "Remaining unfilled share quantity as a decimal string."
           },
           "size_matched": {
-            "type": "string"
+            "type": "string",
+            "description": "Filled share quantity as a decimal string."
           },
           "status": {
             "type": "string",
@@ -3676,96 +4527,134 @@
               "canceled",
               "failed"
             ],
-            "description": "Lowercase REST order status"
+            "description": "REST order status: processing, open, matched, canceled, or failed."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Last update time as a Unix timestamp in milliseconds."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "PlaceOrderAcceptResp": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Client-assigned order identifier for querying and tracking the order."
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Creation time as a Unix timestamp in milliseconds."
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Platform order ID."
           },
           "status": {
             "type": "string",
             "enum": [
               "processing"
-            ]
+            ],
+            "description": "Request acceptance status, always processing. It does not mean the order has been filled."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "PositionItem": {
         "type": "object",
         "properties": {
           "available_size": {
-            "type": "string"
+            "type": "string",
+            "description": "Currently available shares, excluding frozen shares, as a decimal string."
           },
           "avg_open_price": {
-            "type": "string"
+            "type": "string",
+            "description": "Average entry price as a decimal string."
           },
           "claimable_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "Compatibility field, currently always 0. Use display_amount for the settlement display amount."
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Event ID. Use the string returned by the events API unchanged."
           },
           "locked_size": {
-            "type": "string"
+            "type": "string",
+            "description": "Currently frozen share quantity as a decimal string."
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "Associated market outcome."
           },
           "position_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Account position ID for querying an individual position. It differs from token_id."
           },
           "position_value": {
-            "type": "string"
+            "type": "string",
+            "description": "Reference value of an unsettled position calculated from available shares, excluding shares frozen by open sell orders. May be null or -- when no valuation is available."
           },
           "settlement_status": {
-            "type": "string"
+            "type": "string",
+            "description": "Position settlement status, such as UNSETTLED, SETTLED. Interpret separately from order status."
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "Share quantity as a decimal string."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Last update time as a Unix timestamp in milliseconds."
           },
           "won": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the position won. null when unsettled or when the outcome cannot be expressed as a win or loss."
+          },
+          "mark_price": {
+            "type": "string",
+            "description": "Reference valuation price per share as a decimal string. May be null or -- when no valuation is available.",
+            "nullable": true
+          },
+          "open_cost": {
+            "type": "string",
+            "description": "Position entry cost as a decimal string. May be an empty string when unavailable."
+          },
+          "action_type": {
+            "type": "string",
+            "description": "Settlement display type: win, lose, draw. An empty string when no display action applies."
+          },
+          "display_amount": {
+            "type": "string",
+            "description": "Settlement display amount: claimable amount for win, entry cost for lose, and the corresponding claim amount for draw."
           }
         },
-        "description": "Response object."
+        "description": "Account position information."
       },
       "TransferData": {
         "type": "object",
         "properties": {
           "amount": {
             "type": "string",
-            "example": "1.2"
+            "example": "1.2",
+            "description": "Amount as a decimal string."
           },
           "currency": {
             "type": "string",
             "enum": [
               "USDT"
             ],
-            "example": "USDT"
+            "example": "USDT",
+            "description": "Asset currency."
           },
           "from_account": {
             "type": "string",
@@ -3773,14 +4662,16 @@
               "spot",
               "sub_spot"
             ],
-            "example": "spot"
+            "example": "spot",
+            "description": "Source account: spot for the spot account, sub_spot for the event contract subaccount."
           },
           "status": {
             "type": "string",
             "enum": [
               "SUCCESS"
             ],
-            "example": "SUCCESS"
+            "example": "SUCCESS",
+            "description": "Transfer result status. SUCCESS when successful."
           },
           "to_account": {
             "type": "string",
@@ -3788,101 +4679,158 @@
               "spot",
               "sub_spot"
             ],
-            "example": "sub_spot"
+            "example": "sub_spot",
+            "description": "Destination account: spot for the spot account, sub_spot for the event contract subaccount."
           },
           "transfer_id": {
             "type": "string",
-            "example": "123"
+            "example": "123",
+            "description": "Fund transfer record ID."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "UserTradeItem": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Client-assigned order identifier for querying and tracking the order."
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market condition ID. It differs from market_id and token_id; do not use them interchangeably."
           },
           "fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "Fee rate applicable to the trade as a decimal string."
           },
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Record ID."
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Platform order ID."
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "Price as a decimal string."
           },
           "role": {
-            "type": "string"
+            "type": "string",
+            "description": "Trade role: Maker provides liquidity and Taker consumes liquidity. Use the capitalization returned by the API."
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "Trade side: BUY to buy or SELL to sell."
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "Share quantity as a decimal string."
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Outcome token identifier. Use outcomes[].token_id unchanged and store it as a string."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "AccountBookItem": {
         "type": "object",
         "properties": {
           "amount": {
-            "type": "string"
+            "type": "string",
+            "description": "Amount as a decimal string."
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Market condition ID. It differs from market_id and token_id; do not use them interchangeably."
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Creation time as a Unix timestamp in milliseconds."
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "Asset currency."
           },
           "direction": {
-            "type": "string"
+            "type": "string",
+            "description": "Fund direction: in for inflows or out for outflows."
           },
           "related_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Associated order ID. May be omitted when there is no associated order."
+          },
+          "ui_type": {
+            "type": "string",
+            "description": "Billing display type, such as Buy, Sell, Fee, Claim, Refund, Transfer."
+          },
+          "after_balance": {
+            "type": "string",
+            "description": "Balance after the billing transaction, with two decimal places. An empty string when unavailable."
+          },
+          "size": {
+            "type": "string",
+            "description": "Associated share quantity for Buy, Sell, Claim records. May be an empty string for fee and transfer records."
+          },
+          "outcome": {
+            "type": "string",
+            "description": "Associated market outcome."
+          },
+          "order_mode": {
+            "type": "string",
+            "description": "Order mode: LIMIT for a limit order or MARKET for a market order."
+          },
+          "order_type": {
+            "type": "string",
+            "description": "Time in force: GTC, GTD, FOK, or FAK."
+          },
+          "avg_open_price": {
+            "type": "string",
+            "description": "Trade price associated with the billing record, with up to two decimal places. Omitted when unavailable."
+          },
+          "is_win": {
+            "type": "integer",
+            "description": "Outcome marker associated with the billing record. Omitted when unavailable."
           }
         },
-        "description": "Response object."
+        "description": "Account billing record."
       },
       "AssetsResp": {
         "type": "object",
         "properties": {
           "daily_pnl": {
-            "type": "string"
+            "type": "string",
+            "description": "Daily profit or loss amount as a decimal string."
           },
           "daily_pnl_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "Daily profit or loss rate. Parse the returned string."
           },
           "fund_total": {
-            "type": "string"
+            "type": "string",
+            "description": "Total assets for the current product as a decimal string."
           },
           "prediction_market_asset": {
-            "type": "string"
+            "type": "string",
+            "description": "Total prediction market assets as a decimal string."
           },
           "prediction_position_value": {
-            "type": "string"
+            "type": "string",
+            "description": "Total estimated value of prediction market positions as a decimal string."
           },
           "spot_usdt_balance": {
-            "type": "string"
+            "type": "string",
+            "description": "Spot USDT balance as a decimal string."
           },
           "unclaimed_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "Compatibility field for the pending claim amount. Currently returns 0. Use the corresponding claimable assets API for claim information."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "EventContractFundFlowsResponse": {
         "type": "object",
@@ -3891,13 +4839,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FundFlowItem"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the next page. null indicates there are no more pages. Pass it unchanged as cursor and retain the filters."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "EventContractOrderListResponse": {
         "type": "object",
@@ -3906,13 +4856,20 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderListItem"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the next page. null indicates there are no more pages. Pass it unchanged as cursor and retain the filters."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total records matching the filters. Returned when with_total=true is requested and the total is available."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "EventContractPositionListResponse": {
         "type": "object",
@@ -3921,13 +4878,20 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PositionItem"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the next page. null indicates there are no more pages. Pass it unchanged as cursor and retain the filters."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total records matching the filters. Returned when with_total=true is requested and the total is available."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "EventContractUserTradesResponse": {
         "type": "object",
@@ -3936,13 +4900,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserTradeItem"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the next page. null indicates there are no more pages. Pass it unchanged as cursor and retain the filters."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "EventMarketsAccountBookResponse": {
         "type": "object",
@@ -3951,39 +4917,45 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountBookItem"
-            }
+            },
+            "description": "Records on the current page. An empty array when no records match."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the next page. null indicates there are no more pages. Pass it unchanged as cursor and retain the filters."
           }
         },
-        "description": "Response object."
+        "description": "API response data."
       },
       "EventReferencePrice": {
         "type": "object",
         "properties": {
           "final_price": {
-            "type": "string"
+            "type": "string",
+            "description": "Final price for the event window as a decimal string. May be an empty string until generated."
           },
           "price_to_beat": {
-            "type": "string"
+            "type": "string",
+            "description": "Target price for the event window as a decimal string. May be an empty string until ready."
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Human-readable resource identifier for querying by slug."
           },
           "status": {
             "type": "string",
             "enum": [
               "not_ready",
               "unsupported"
-            ]
+            ],
+            "description": "Reference price availability status: not_ready means not yet ready; unsupported means not supported. May be omitted in normal responses."
           }
         },
-        "description": "Response object."
+        "description": "API data object."
       },
       "CryptoCandlestick": {
         "type": "object",
-        "description": "One candlestick.",
+        "description": "Single candlestick.",
         "required": [
           "t",
           "o",
@@ -3995,29 +4967,33 @@
         "properties": {
           "t": {
             "type": "integer",
-            "description": "Unix timestamp in seconds."
+            "description": "Candlestick start time as a Unix timestamp in seconds."
           },
           "o": {
-            "type": "string"
+            "type": "string",
+            "description": "Candlestick open price as a decimal string."
           },
           "h": {
-            "type": "string"
+            "type": "string",
+            "description": "Candlestick high price as a decimal string."
           },
           "l": {
-            "type": "string"
+            "type": "string",
+            "description": "Candlestick low price as a decimal string."
           },
           "c": {
-            "type": "string"
+            "type": "string",
+            "description": "Candlestick close price as a decimal string."
           },
           "v": {
             "type": "string",
-            "description": "Volume as a decimal string; sources without volume may return 0."
+            "description": "Trading volume as a string. Sources without volume data may return 0."
           }
         }
       },
       "CryptoCandlesticksResponse": {
         "type": "object",
-        "description": "Crypto candlestick response.",
+        "description": "Cryptocurrency candlestick response.",
         "required": [
           "symbol",
           "interval",
@@ -4026,23 +5002,158 @@
         "properties": {
           "symbol": {
             "type": "string",
-            "description": "Currency pair identifier."
+            "description": "Currency trading pair identifier."
           },
           "interval": {
-            "type": "string"
+            "type": "string",
+            "description": "Candlestick time interval. See the candlestick API documentation for the actual bar width."
           },
           "source": {
             "type": "string",
-            "description": "Data source name; omitted when unavailable."
+            "description": "Market data source name. Omitted when no data is available."
           },
           "history": {
             "type": "array",
-            "description": "OHLCV candlesticks in time order.",
+            "description": "OHLCV candlesticks returned in chronological order.",
             "items": {
               "$ref": "#/components/schemas/CryptoCandlestick"
             }
           }
         }
+      },
+      "TeamSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Team ID."
+          },
+          "name": {
+            "type": "object",
+            "nullable": true,
+            "description": "Multilingual team name. May be null when no value is available."
+          },
+          "alias": {
+            "type": "object",
+            "nullable": true,
+            "description": "Multilingual team alias. May be null when no value is available."
+          },
+          "abbreviation": {
+            "type": "object",
+            "nullable": true,
+            "description": "Multilingual team abbreviation. May be null when no value is available."
+          },
+          "logo": {
+            "type": "string",
+            "description": "Team logo"
+          },
+          "color": {
+            "type": "string",
+            "description": "Color"
+          },
+          "league": {
+            "type": "string",
+            "description": "League"
+          },
+          "record": {
+            "type": "string",
+            "description": "Team record"
+          },
+          "provider_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Team ID in the external data source."
+          },
+          "match_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Team identity matching key. More complete information may be available in the details."
+          }
+        },
+        "description": "Match team information."
+      },
+      "MarketDetailsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            },
+            "description": "Records on the current page. An empty array when no records match."
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor for the next page. null indicates there are no more pages. Pass it unchanged as cursor and retain the filters."
+          }
+        },
+        "description": "API response data."
+      },
+      "OrderHistoryItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OrderListItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "avg_fill_price": {
+                "type": "string",
+                "description": "Average fill price including fees; 0 when unfilled."
+              }
+            }
+          }
+        ],
+        "description": "API data object."
+      },
+      "EventContractOrderHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderHistoryItem"
+            },
+            "description": "Records on the current page. An empty array when no records match."
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor for the next page. null indicates there are no more pages. Pass it unchanged as cursor and retain the filters."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total records matching the filters. Returned when with_total=true is requested and the total is available."
+          }
+        },
+        "description": "API response data."
+      },
+      "EffectiveFeeResp": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Category."
+          },
+          "fee_mode": {
+            "type": "string",
+            "description": "Fee calculation mode."
+          },
+          "maker_fee_rate": {
+            "type": "string",
+            "description": "Effective Maker fee rate as a decimal string."
+          },
+          "taker_fee_rate": {
+            "type": "string",
+            "description": "Effective Taker fee rate as a decimal string."
+          }
+        },
+        "description": "API data object."
       }
     },
     "securitySchemes": {
@@ -4050,7 +5161,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "KEY",
-        "description": "Broker API Key, created through the project administrator's process."
+        "description": "Broker API Key (created through the project administrator's management process)"
       }
     }
   }

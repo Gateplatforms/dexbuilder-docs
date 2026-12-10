@@ -13,8 +13,8 @@
   "paths": {
     "/api/v4/event_contracts/events": {
       "get": {
-        "summary": "查詢事件清單",
-        "description": "查詢事件清單",
+        "summary": "查詢事件列表",
+        "description": "查詢事件列表\n預設只回傳根事件。顯式選擇分類需傳 tag_id/tag_slug，不在預設列表與 /tags 中。翻頁須保留篩選條件。",
         "operationId": "query_events",
         "responses": {
           "200": {
@@ -55,7 +55,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本頁最大記錄數，範圍 1 至 100，預設 20。"
           },
           {
             "name": "cursor",
@@ -63,7 +64,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           },
           {
             "name": "sort",
@@ -71,7 +73,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "排序欄位：start_date、start_time、end_date 或 closed_time，預設為 start_date。"
           },
           {
             "name": "ascending",
@@ -79,7 +82,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "是否升序，預設為 false。"
           },
           {
             "name": "event_id",
@@ -87,7 +91,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 篩選；請原樣使用事件API回傳的 ID。"
           },
           {
             "name": "slug",
@@ -95,7 +100,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按資源 slug 篩選。"
           },
           {
             "name": "tag_slug",
@@ -103,7 +109,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按標籤 slug 篩選。"
           },
           {
             "name": "active",
@@ -111,7 +118,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "按資源是否活躍篩選。"
           },
           {
             "name": "closed",
@@ -119,13 +127,14 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "按資源是否關閉篩選。"
           },
           {
             "name": "start_date_min",
             "in": "query",
             "required": false,
-            "description": "Unix 毫秒時間戳。",
+            "description": "Unix 毫秒時間戳記。",
             "schema": {
               "type": "integer",
               "minimum": 0
@@ -135,7 +144,7 @@
             "name": "start_date_max",
             "in": "query",
             "required": false,
-            "description": "Unix 毫秒時間戳。",
+            "description": "Unix 毫秒時間戳記。",
             "schema": {
               "type": "integer",
               "minimum": 0
@@ -145,7 +154,7 @@
             "name": "end_date_min",
             "in": "query",
             "required": false,
-            "description": "Unix 毫秒時間戳。",
+            "description": "Unix 毫秒時間戳記。",
             "schema": {
               "type": "integer",
               "minimum": 0
@@ -155,7 +164,7 @@
             "name": "end_date_max",
             "in": "query",
             "required": false,
-            "description": "Unix 毫秒時間戳。",
+            "description": "Unix 毫秒時間戳記。",
             "schema": {
               "type": "integer",
               "minimum": 0
@@ -165,7 +174,7 @@
             "name": "tag_id",
             "in": "query",
             "required": false,
-            "description": "可重複傳入的 Tag ID。",
+            "description": "可重復傳入的 Tag ID。",
             "style": "form",
             "explode": true,
             "schema": {
@@ -179,7 +188,7 @@
             "name": "exclude_tag_id",
             "in": "query",
             "required": false,
-            "description": "可重複傳入的排除 Tag ID。",
+            "description": "可重復傳入的排除 Tag ID。",
             "style": "form",
             "explode": true,
             "schema": {
@@ -187,6 +196,25 @@
               "items": {
                 "type": "string"
               }
+            }
+          },
+          {
+            "name": "parent_event_id",
+            "in": "query",
+            "required": false,
+            "description": "父事件 ID，不能與 event_id 或 slug 同傳",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_children",
+            "in": "query",
+            "required": false,
+            "description": "需與 parent_event_id 同傳，回傳父事件與直接子事件，並內嵌每個事件自己的完整盤口",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ]
@@ -236,7 +264,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 篩選；請原樣使用事件API回傳的 ID。"
           }
         ]
       }
@@ -285,15 +314,16 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按資源 slug 篩選。"
           }
         ]
       }
     },
     "/api/v4/event_contracts/markets": {
       "get": {
-        "summary": "查詢市場清單",
-        "description": "查詢市場清單",
+        "summary": "查詢市場列表",
+        "description": "查詢市場列表",
         "operationId": "query_markets",
         "responses": {
           "200": {
@@ -301,7 +331,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketsPage"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MarketsPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MarketDetailsPage"
+                    }
+                  ]
                 }
               }
             }
@@ -334,7 +371,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本頁最大記錄數，範圍 1 至 100，預設 20。"
           },
           {
             "name": "cursor",
@@ -342,7 +380,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           },
           {
             "name": "market_id",
@@ -350,7 +389,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市場 ID 篩選；請原樣使用市場API回傳的 ID。"
           },
           {
             "name": "event_id",
@@ -358,7 +398,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 篩選；請原樣使用事件API回傳的 ID。"
           },
           {
             "name": "slug",
@@ -366,7 +407,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按資源 slug 篩選。"
           },
           {
             "name": "condition_id",
@@ -374,7 +416,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市場條件 ID 篩選。"
           },
           {
             "name": "tag_slug",
@@ -382,7 +425,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按標籤 slug 篩選。"
           },
           {
             "name": "active",
@@ -390,7 +434,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "按資源是否活躍篩選。"
           },
           {
             "name": "closed",
@@ -398,6 +443,17 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            },
+            "description": "按資源是否關閉篩選。"
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "required": false,
+            "description": "設置為 true 時回傳完整市場詳情，預設為摘要；翻頁時保留此參數值",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ]
@@ -447,7 +503,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市場 ID 篩選；請原樣使用市場API回傳的 ID。"
           }
         ]
       }
@@ -496,7 +553,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按資源 slug 篩選。"
           }
         ]
       }
@@ -545,7 +603,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市場 ID 篩選；請原樣使用市場API回傳的 ID。"
           },
           {
             "name": "limit",
@@ -553,7 +612,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本頁最大記錄數，範圍 1 至 100，預設 20。"
           },
           {
             "name": "cursor",
@@ -561,7 +621,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           }
         ]
       }
@@ -610,7 +671,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按結果代幣 ID 篩選。"
           }
         ]
       }
@@ -659,7 +721,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按結果代幣 ID 篩選。"
           }
         ]
       }
@@ -708,7 +771,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按結果代幣 ID 篩選。"
           }
         ]
       }
@@ -757,7 +821,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按結果代幣 ID 篩選。"
           },
           {
             "name": "depth",
@@ -768,7 +833,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "每側回傳的最大價格檔位數，範圍 1 至 100，預設 20。"
           }
         ]
       }
@@ -776,7 +842,7 @@
     "/api/v4/event_contracts/tokens/{token_id}/price_history": {
       "get": {
         "summary": "查詢價格歷史",
-        "description": "查詢價格歷史",
+        "description": "查詢指定 Token 的價格歷史；from、to 均為 Unix 毫秒，單次範圍最多 14 天。沒有資料時 history 為空陣列。",
         "operationId": "query_price_history",
         "responses": {
           "200": {
@@ -817,7 +883,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按結果代幣 ID 篩選。"
           },
           {
             "name": "interval",
@@ -832,7 +899,8 @@
                 "4h",
                 "1d"
               ]
-            }
+            },
+            "description": "價格點間隔：5m、15m、1h、4h 或 1d。"
           },
           {
             "name": "from",
@@ -841,7 +909,8 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "起始時間，Unix 毫秒時間戳記。"
           },
           {
             "name": "to",
@@ -850,7 +919,8 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "結束 Unix 毫秒時間戳記，必須大於 from；單次範圍最多 14 天。"
           }
         ]
       }
@@ -899,6 +969,17 @@
             "required": true,
             "schema": {
               "type": "string"
+            },
+            "description": "逗號分隔的 Token ID，最多 100 個不同 ID；重復值按首次出現去重。"
+          },
+          {
+            "name": "supplement",
+            "in": "query",
+            "required": false,
+            "description": "設置為 false 時，不額外查詢缺少的成交價；price 可能為空字串，best_bid/best_ask 仍按可用資料回傳",
+            "schema": {
+              "type": "boolean",
+              "default": true
             }
           }
         ]
@@ -907,7 +988,7 @@
     "/api/v4/broker/event_contracts/orders": {
       "post": {
         "summary": "提交訂單",
-        "description": "提交訂單",
+        "description": "提交事件合約訂單。限價買入須同時滿足 price × size ≥ 1.5 USDT、size ≥ 市場回傳的 limit_buy_min_shares，並滿足 min_order_size 與 tick_size。受理狀態 processing 不代表成交。",
         "operationId": "place_order",
         "responses": {
           "200": {
@@ -940,6 +1021,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -963,23 +1047,28 @@
                 ],
                 "properties": {
                   "token_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
                   },
                   "side": {
                     "type": "string",
                     "enum": [
                       "BUY",
                       "SELL"
-                    ]
+                    ],
+                    "description": "交易方向，BUY 表示買入，SELL 表示賣出。"
                   },
                   "price": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "限價價格，十進位字串；須符合市場 tick_size。"
                   },
                   "size": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "委託份額，十進位字串；須滿足相應交易模式的數量要求。"
                   },
                   "total_cost": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "訂單預算金額，十進位字串；按下單模式填寫。"
                   },
                   "order_type": {
                     "type": "string",
@@ -1000,28 +1089,37 @@
                     "description": "下單模式：LIMIT 或 MARKET"
                   },
                   "client_order_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "接入方指定的訂單識別碼，用於查詢與跟蹤訂單。"
                   },
                   "post_only": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "是否僅作為 Maker 提供流動性。"
                   },
                   "sell_all": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "賣出時是否使用全部可用持倉。"
                   },
                   "expire_time": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "GTD 訂單的到期時間，Unix 秒級時間戳記。"
                   }
                 }
               }
             }
           }
         },
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1030,7 +1128,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1039,21 +1137,16 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
           }
-        ],
-        "security": [
-          {
-            "BrokerAPIKey": []
-          }
         ]
       },
       "get": {
-        "summary": "查詢訂單清單",
-        "description": "查詢訂單清單",
+        "summary": "查詢訂單列表",
+        "description": "查詢訂單列表",
         "operationId": "query_orders",
         "responses": {
           "200": {
@@ -1086,6 +1179,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -1102,7 +1198,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1111,7 +1207,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1120,7 +1216,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1131,15 +1227,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "processing",
-                "open",
-                "matched",
-                "canceled",
-                "failed"
-              ],
-              "description": "REST 訂單狀態，使用小寫值"
-            }
+              "description": "逗號分隔的 REST 狀態：processing、open、matched、canceled、failed"
+            },
+            "description": "逗號分隔的 REST 狀態：processing、open、matched、canceled、failed"
           },
           {
             "name": "condition_id",
@@ -1147,7 +1237,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市場條件 ID 篩選。"
           },
           {
             "name": "event_id",
@@ -1155,7 +1246,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 篩選；請原樣使用事件API回傳的 ID。"
           },
           {
             "name": "order_id",
@@ -1163,7 +1255,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按平台訂單 ID 篩選。"
           },
           {
             "name": "client_order_id",
@@ -1171,7 +1264,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按接入方訂單識別碼篩選。"
           },
           {
             "name": "sort_type",
@@ -1179,7 +1273,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "排序方式：created_at 或 updated_at；預設為 created_at。"
           },
           {
             "name": "cursor",
@@ -1187,7 +1282,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           },
           {
             "name": "from",
@@ -1195,7 +1291,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "起始時間，Unix 毫秒時間戳記。"
           },
           {
             "name": "to",
@@ -1203,7 +1300,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "結束時間，Unix 毫秒時間戳記。"
           },
           {
             "name": "limit",
@@ -1211,6 +1309,17 @@
             "required": false,
             "schema": {
               "type": "integer"
+            },
+            "description": "本頁回傳的最大記錄數。"
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "請求列表總數；回應在可用時增加 total",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -1221,8 +1330,8 @@
         ]
       },
       "delete": {
-        "summary": "按市場條件批量撤單",
-        "description": "按市場條件批量撤單",
+        "summary": "批量取消訂單",
+        "description": "根據指定訂單 ID 批量請求撤單。JSON Body 中的 order_ids 不能為空，去重後最多 100 個。回應表示請求受理，不代表全部訂單已撤銷；請隨後查詢訂單狀態。",
         "operationId": "cancel_orders_by_condition",
         "responses": {
           "200": {
@@ -1255,6 +1364,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -1271,7 +1383,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1280,7 +1392,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1289,15 +1401,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "condition_id",
-            "in": "query",
-            "required": false,
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1307,7 +1411,27 @@
           {
             "BrokerAPIKey": []
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "order_ids"
+                ],
+                "properties": {
+                  "order_ids": {
+                    "type": "string",
+                    "description": "逗號分隔的訂單 ID；去重後為 1 至 100 個。",
+                    "example": "order-1,order-2"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v4/broker/event_contracts/orders/{order_id}": {
@@ -1346,6 +1470,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -1362,7 +1489,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1371,7 +1498,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1380,7 +1507,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1391,7 +1518,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按平台訂單 ID 篩選。"
           }
         ],
         "security": [
@@ -1435,6 +1563,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -1451,7 +1582,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1460,7 +1591,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1469,7 +1600,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1480,7 +1611,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按平台訂單 ID 篩選。"
           }
         ],
         "security": [
@@ -1492,8 +1624,8 @@
     },
     "/api/v4/broker/event_contracts/positions": {
       "get": {
-        "summary": "查詢持倉清單",
-        "description": "查詢持倉清單",
+        "summary": "查詢持倉列表",
+        "description": "查詢持倉列表",
         "operationId": "query_positions",
         "responses": {
           "200": {
@@ -1526,6 +1658,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -1542,7 +1677,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1551,7 +1686,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1560,7 +1695,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1571,15 +1706,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "condition_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
+            },
+            "description": "按事件 ID 篩選；請原樣使用事件API回傳的 ID。"
           },
           {
             "name": "settlement_status",
@@ -1587,7 +1715,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按持倉結算狀態篩選，例如 UNSETTLED 或 SETTLED。"
           },
           {
             "name": "cursor",
@@ -1595,7 +1724,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           },
           {
             "name": "limit",
@@ -1603,6 +1733,36 @@
             "required": false,
             "schema": {
               "type": "integer"
+            },
+            "description": "本頁回傳的最大記錄數。"
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "請求列表總數；回應在可用時增加 total",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "market_id",
+            "in": "query",
+            "required": false,
+            "description": "行情回傳的 Market ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "claimable",
+            "in": "query",
+            "required": false,
+            "description": "僅查詢已結算且未領取的持倉",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -1649,6 +1809,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -1665,7 +1828,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1674,7 +1837,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1683,7 +1846,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1694,7 +1857,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市場條件 ID 篩選。"
           },
           {
             "name": "token_id",
@@ -1702,7 +1866,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按結果代幣 ID 篩選。"
           },
           {
             "name": "order_id",
@@ -1710,7 +1875,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按平台訂單 ID 篩選。"
           },
           {
             "name": "sort_type",
@@ -1718,7 +1884,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "排序方式：created_at、matched_at 或 updated_at；預設為 created_at。"
           },
           {
             "name": "cursor",
@@ -1726,7 +1893,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           },
           {
             "name": "from",
@@ -1734,7 +1902,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "起始時間，Unix 毫秒時間戳記。"
           },
           {
             "name": "to",
@@ -1742,7 +1911,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "結束時間，Unix 毫秒時間戳記。"
           },
           {
             "name": "limit",
@@ -1750,7 +1920,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本頁回傳的最大記錄數。"
           }
         ],
         "security": [
@@ -1796,6 +1967,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -1807,12 +1981,17 @@
             }
           }
         },
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1821,7 +2000,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1830,15 +2009,10 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "security": [
-          {
-            "BrokerAPIKey": []
           }
         ]
       }
@@ -1879,6 +2053,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -1895,7 +2072,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1904,7 +2081,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -1913,7 +2090,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1924,7 +2101,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本頁回傳的最大記錄數。"
           },
           {
             "name": "cursor",
@@ -1932,6 +2110,34 @@
             "required": false,
             "schema": {
               "type": "string"
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
+          },
+          {
+            "name": "bill_types",
+            "in": "query",
+            "required": false,
+            "description": "逗號分隔的帳單顯示類型：Buy、Sell、Fee、Claim、Refund、Transfer；未傳時不按類型篩選。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "起始時間，Unix 毫秒時間戳記。",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "結束時間，Unix 毫秒時間戳記。",
+            "schema": {
+              "type": "integer"
             }
           }
         ],
@@ -1986,7 +2192,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本頁最大記錄數，範圍 1 至 100，預設 20。"
           },
           {
             "name": "cursor",
@@ -1994,7 +2201,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           }
         ]
       }
@@ -2092,7 +2300,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按資源 slug 篩選。"
           }
         ]
       }
@@ -2133,6 +2342,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -2149,7 +2361,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2158,7 +2370,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -2167,7 +2379,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2178,7 +2390,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 篩選；請原樣使用事件API回傳的 ID。"
           },
           {
             "name": "condition_id",
@@ -2186,7 +2399,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市場條件 ID 篩選。"
           },
           {
             "name": "cursor",
@@ -2194,7 +2408,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           },
           {
             "name": "limit",
@@ -2202,6 +2417,27 @@
             "required": false,
             "schema": {
               "type": "integer"
+            },
+            "description": "本頁回傳的最大記錄數。"
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "請求列表總數；回應在可用時增加 total",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "claimable",
+            "in": "query",
+            "required": false,
+            "description": "僅回傳尚未領取的已結算持倉",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -2215,7 +2451,7 @@
     "/api/v4/broker/event_contracts/balance": {
       "get": {
         "summary": "查詢帳戶餘額",
-        "description": "查詢目前使用者的事件合約帳戶餘額。",
+        "description": "查詢當前用戶的事件合約帳戶餘額。",
         "operationId": "query_balance",
         "responses": {
           "200": {
@@ -2229,7 +2465,7 @@
             }
           },
           "401": {
-            "description": "驗證失敗",
+            "description": "認證失敗",
             "content": {
               "application/json": {
                 "schema": {
@@ -2237,6 +2473,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
           },
           "503": {
             "description": "服務暫時不可用",
@@ -2249,12 +2488,17 @@
             }
           }
         },
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2263,7 +2507,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -2272,15 +2516,10 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "security": [
-          {
-            "BrokerAPIKey": []
           }
         ]
       }
@@ -2288,7 +2527,7 @@
     "/api/v4/broker/event_contracts/fund_flows": {
       "get": {
         "summary": "查詢資金流水",
-        "description": "查詢目前使用者資金流水，支援類型、時間範圍與游標分頁。",
+        "description": "查詢當前用戶資金流水，支援類型、時間範圍和游標分頁。",
         "operationId": "query_fund_flows",
         "responses": {
           "200": {
@@ -2312,7 +2551,7 @@
             }
           },
           "401": {
-            "description": "驗證失敗",
+            "description": "認證失敗",
             "content": {
               "application/json": {
                 "schema": {
@@ -2320,6 +2559,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
           },
           "503": {
             "description": "服務暫時不可用",
@@ -2337,7 +2579,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2346,7 +2588,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -2355,7 +2597,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2366,7 +2608,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "資金流水類型篩選條件。"
           },
           {
             "name": "time_period",
@@ -2374,7 +2617,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "時間範圍：1d、7d、30d、90d 或 custom；預設 7d。"
           },
           {
             "name": "from_time",
@@ -2382,7 +2626,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "起始 Unix 秒級時間戳記；time_period=custom 時必須提供，最大時間跨度為 90 天。"
           },
           {
             "name": "to_time",
@@ -2390,7 +2635,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "結束 Unix 秒級時間戳記；未傳時使用當前時間。"
           },
           {
             "name": "limit",
@@ -2398,7 +2644,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本頁回傳的最大記錄數。"
           },
           {
             "name": "cursor",
@@ -2406,7 +2653,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
           }
         ],
         "security": [
@@ -2418,8 +2666,8 @@
     },
     "/api/v4/broker/event_contracts/fee/current": {
       "get": {
-        "summary": "查詢目前手續費",
-        "description": "查詢目前手續費設定。",
+        "summary": "查詢當前手續費",
+        "description": "查詢當前手續費配置。",
         "operationId": "query_current_fee",
         "responses": {
           "200": {
@@ -2452,6 +2700,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
           "503": {
             "description": "服務暫時不可用",
             "content": {
@@ -2468,7 +2719,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2477,7 +2728,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -2486,7 +2737,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2497,7 +2748,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "費率類別篩選條件。"
           }
         ],
         "security": [
@@ -2510,7 +2762,7 @@
     "/api/v4/broker/event_contracts/transfer": {
       "post": {
         "summary": "事件合約轉帳",
-        "description": "在現貨帳戶與事件合約子帳戶之間發起 USDT 劃轉。",
+        "description": "在現貨帳戶與事件合約子帳戶之間划轉 USDT。僅支援 spot→sub_spot 或 sub_spot→spot，金額至少為 0.01 USDT；client_oid 用於冪等控制。",
         "operationId": "transfer",
         "responses": {
           "200": {
@@ -2534,7 +2786,7 @@
             }
           },
           "401": {
-            "description": "驗證失敗",
+            "description": "認證失敗",
             "content": {
               "application/json": {
                 "schema": {
@@ -2542,6 +2794,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
           },
           "503": {
             "description": "服務暫時不可用",
@@ -2574,7 +2829,8 @@
                       "spot",
                       "sub_spot",
                       "event_contract"
-                    ]
+                    ],
+                    "description": "轉出帳戶：spot=現貨，sub_spot=事件合約子帳戶；event_contract 為 sub_spot 的相容別名。"
                   },
                   "to_account": {
                     "type": "string",
@@ -2582,31 +2838,40 @@
                       "spot",
                       "sub_spot",
                       "event_contract"
-                    ]
+                    ],
+                    "description": "轉入帳戶：spot=現貨，sub_spot=事件合約子帳戶；僅支援現貨與事件合約子帳戶之間互轉。"
                   },
                   "currency": {
                     "type": "string",
                     "enum": [
                       "USDT"
-                    ]
+                    ],
+                    "description": "划轉幣種，僅支援 USDT。"
                   },
                   "amount": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "划轉金額，十進位字串；最小 0.01 USDT。"
                   },
                   "client_oid": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "接入方生成的划轉冪等識別碼，必填。"
                   }
                 }
               }
             }
           }
         },
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒級時間戳；與閘道時間的差距不得超過 60 秒。",
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2615,7 +2880,7 @@
             "name": "SIGN",
             "in": "header",
             "required": true,
-            "description": "使用實際對外請求路徑、Query 與 Body 計算的 HMAC-SHA512 十六進位簽名。",
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
             "schema": {
               "type": "string"
             }
@@ -2624,15 +2889,10 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目標終端使用者的錢包地址；閘道會驗證該錢包屬於目前 Broker。",
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
             "schema": {
               "type": "string"
             }
-          }
-        ],
-        "security": [
-          {
-            "BrokerAPIKey": []
           }
         ]
       }
@@ -2640,14 +2900,14 @@
     "/api/v4/event_contracts/crypto/candlesticks": {
       "get": {
         "summary": "查詢加密貨幣 K 線",
-        "description": "使用幣種代碼 `symbol` 查詢 OHLCV K 線；暫時相容 `tag_id`。兩者必須且只能提供其中一個。`interval=all` 不保證回傳全部歷史；查詢指定範圍時請提供 `start_ts` 和 `end_ts`。",
+        "description": "使用幣種代碼 `symbol` 查詢 OHLCV K 線；暫時相容 `tag_id`。兩者必須且只能提供一個。`interval=all` 不保證回傳全部歷史；查詢指定範圍時請提供 `start_ts` 和 `end_ts`。",
         "operationId": "query_crypto_candlesticks",
         "parameters": [
           {
             "name": "symbol",
             "in": "query",
             "required": false,
-            "description": "幣種代碼，不區分大小寫。目前支援 BTC、ETH、HYPE、XRP、SOL、DOGE、BNB；與 `tag_id` 二選一。",
+            "description": "幣種代碼，大小寫不敏感。當前支援 BTC、ETH、HYPE、XRP、SOL、DOGE、BNB；與 `tag_id` 二選一。",
             "schema": {
               "type": "string",
               "example": "BTC"
@@ -2669,7 +2929,7 @@
             "name": "interval",
             "in": "query",
             "required": true,
-            "description": "展示檔位。",
+            "description": "顯示檔位。",
             "schema": {
               "type": "string",
               "enum": [
@@ -2690,7 +2950,7 @@
             "name": "start_ts",
             "in": "query",
             "required": false,
-            "description": "起始 Unix 秒；省略或為 0 時依服務端預設規則處理。",
+            "description": "起始 Unix 秒；省略或為 0 時按伺服器端預設規則處理。",
             "schema": {
               "type": "integer",
               "minimum": 0
@@ -2700,7 +2960,7 @@
             "name": "end_ts",
             "in": "query",
             "required": false,
-            "description": "結束 Unix 秒；省略或為 0 時依服務端預設規則處理。",
+            "description": "結束 Unix 秒；省略或為 0 時按伺服器端預設規則處理。",
             "schema": {
               "type": "integer",
               "minimum": 0
@@ -2748,6 +3008,269 @@
           }
         }
       }
+    },
+    "/api/v4/broker/event_contracts/orders/history": {
+      "get": {
+        "summary": "查詢委託歷史",
+        "description": "查詢全部終態委託，包含未成交的撤銷或過期訂單。avg_fill_price 為含費成交均價，未成交為 0。",
+        "operationId": "getEventContractOrderHistory",
+        "responses": {
+          "200": {
+            "description": "委託歷史列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventContractOrderHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "請求參數錯誤",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "認證失敗",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
+          "503": {
+            "description": "服務暫時不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SIGN",
+            "in": "header",
+            "required": true,
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Wallet-Address",
+            "in": "header",
+            "required": true,
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "按事件 ID 篩選；請原樣使用事件API回傳的 ID。"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "上一頁回傳的 next_cursor；請原樣使用並保留篩選條件。"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "起始時間，Unix 毫秒時間戳記。"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "結束時間，Unix 毫秒時間戳記。"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "本頁回傳的最大記錄數。"
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "description": "請求列表總數；回應在可用時增加 total",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "合約結果"
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "訂單方向"
+          }
+        ],
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ]
+      }
+    },
+    "/api/v4/broker/event_contracts/fee/effective": {
+      "get": {
+        "summary": "查詢生效費率",
+        "description": "按事件或市場查詢下單時生效的平台費率。",
+        "operationId": "getEventContractEffectiveFee",
+        "responses": {
+          "200": {
+            "description": "生效平台費率",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EffectiveFeeResp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "請求參數錯誤",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "認證失敗",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Broker 權限不足，或目標錢包未透過歸屬驗證"
+          },
+          "503": {
+            "description": "服務暫時不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Timestamp",
+            "in": "header",
+            "required": true,
+            "description": "當前 Unix 秒級時間戳記，與伺服器端時間差不超過 60 秒。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SIGN",
+            "in": "header",
+            "required": true,
+            "description": "按實際外部請求路徑、Query 和 Body 生成的 HMAC-SHA512 十六進制簽名",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-User-Wallet-Address",
+            "in": "header",
+            "required": true,
+            "description": "目標用戶的錢包地址，須屬於當前 Broker。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "按事件 ID 篩選；請原樣使用事件API回傳的 ID。"
+          },
+          {
+            "name": "market_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "按市場 ID 篩選；請原樣使用市場API回傳的 ID。"
+          }
+        ],
+        "security": [
+          {
+            "BrokerAPIKey": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2758,11 +3281,13 @@
         "properties": {
           "label": {
             "type": "string",
-            "example": "INVALID_ARGUMENT"
+            "example": "INVALID_ARGUMENT",
+            "description": "錯誤識別碼，用於程序判斷錯誤類型。"
           },
           "message": {
             "type": "string",
-            "example": "invalid request"
+            "example": "invalid request",
+            "description": "便於閱讀的錯誤說明。"
           }
         }
       },
@@ -2770,138 +3295,273 @@
         "type": "object",
         "properties": {
           "active": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否處於活躍狀態。"
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "所屬分類。 無可用值時可為 null。"
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否已經關閉。"
           },
           "closed_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "關閉時間，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "description": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多語言說明對象，語言鍵包括 en、cn、tw。 無可用值時可為 null。"
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "結束日期，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；請原樣使用事件API回傳的字串。"
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "圖標 URL。 無可用值時可為 null。"
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "圖片 URL。 無可用值時可為 null。"
           },
           "markets": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MarketSummary"
-            }
+            },
+            "description": "事件的市場預覽，最多 20 個；更多市場透過市場列表查詢。"
           },
           "markets_has_more": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "事件詳情是否還有未顯示的市場；為 true 時透過市場列表繼續查詢。"
           },
           "resolution_source": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "市場結果判定所依據的資訊來源。 無可用值時可為 null。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "資源的可讀識別碼，可用於按 slug 查詢。"
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "開始日期，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "start_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "開始時間，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "關聯標籤列表。"
           },
           "title": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多語言標題對象，語言鍵包括 en、cn、tw；可用語言取決於資料。 無可用值時可為 null。"
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "累計成交量，十進位字串。 無可用值時可為 null。"
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "頁面左側隊伍在前；REST 比分按此順序顯示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "比賽 ID，用於 sports_live 頻道訂閱；請原樣使用回傳值"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失時省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比賽階段；缺失時省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比賽計時；缺失時省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "體育/電競事件始終回傳，預設 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "體育/電競事件始終回傳，預設 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "體育/電競標準化狀態；結束狀態優先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "比賽狀態描述，不限定取值；判斷比賽階段時使用 match_status"
           }
         },
-        "description": "回應物件。"
+        "description": "事件詳情。"
       },
       "EventSummary": {
         "type": "object",
         "properties": {
           "active": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否處於活躍狀態。"
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "所屬分類。 無可用值時可為 null。"
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否已經關閉。"
           },
           "closed_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "關閉時間，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "結束日期，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；請原樣使用事件API回傳的字串。"
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "圖標 URL。 無可用值時可為 null。"
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "圖片 URL。 無可用值時可為 null。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "資源的可讀識別碼，可用於按 slug 查詢。"
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "開始日期，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "start_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "開始時間，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "關聯標籤列表。"
           },
           "title": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多語言標題對象，語言鍵包括 en、cn、tw；可用語言取決於資料。 無可用值時可為 null。"
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "累計成交量，十進位字串。 無可用值時可為 null。"
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "頁面左側隊伍在前；REST 比分按此順序顯示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "比賽 ID，用於 sports_live 頻道訂閱；請原樣使用回傳值"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失時省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比賽階段；缺失時省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比賽計時；缺失時省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "體育/電競事件始終回傳，預設 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "體育/電競事件始終回傳，預設 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "體育/電競標準化狀態；結束狀態優先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "比賽狀態描述，不限定取值；判斷比賽階段時使用 match_status"
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            },
+            "description": "僅 parent_event_id 與 include_children=true 同傳時內嵌本事件全部盤口；事件仍分頁"
           }
         },
-        "description": "回應物件。"
+        "description": "事件列表項。"
       },
       "EventsPage": {
         "type": "object",
@@ -2910,7 +3570,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EventSummary"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
             "type": "string",
@@ -2918,229 +3579,317 @@
             "description": "下一頁游標；為 null 時表示沒有更多結果。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "MarketDetail": {
         "type": "object",
         "properties": {
           "accepting_orders": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "當前是否接受新訂單；下單前請檢查該值。 無可用值時可為 null。"
           },
           "best_ask": {
-            "type": "string"
+            "type": "string",
+            "description": "最佳賣價，十進位字串。"
           },
           "best_bid": {
-            "type": "string"
+            "type": "string",
+            "description": "最佳買價，十進位字串。"
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "所屬分類。 無可用值時可為 null。"
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否已經關閉。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場條件 ID；與 market_id、token_id 分別表示不同識別碼，請勿混用。"
           },
           "description": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多語言說明對象，語言鍵包括 en、cn、tw。 無可用值時可為 null。"
           },
           "enable_order_book": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "是否啓用訂單簿。 無可用值時可為 null。"
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "結束日期，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；請原樣使用事件API回傳的字串。"
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "圖標 URL。 無可用值時可為 null。"
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "圖片 URL。 無可用值時可為 null。"
           },
           "last_trade_price": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交價，十進位字串。"
           },
           "limit_buy_min_shares": {
-            "type": "string"
+            "type": "string",
+            "description": "當前限價買入最小份額，十進位字串；請讀取回傳值，不要在用戶端寫死。"
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場 ID；請原樣使用市場API回傳的字串。"
           },
           "min_order_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "市場最小下單份額，十進位字串。 無可用值時可為 null。"
           },
           "neg_risk": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "是否屬於負風險市場。 無可用值時可為 null。"
           },
           "outcomes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OutcomeRef"
-            }
+            },
+            "description": "市場結果列表，每項包含結果名稱與對應的 token_id。"
           },
           "question": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多語言市場問題對象。 無可用值時可為 null。"
           },
           "resolution_source": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "市場結果判定所依據的資訊來源。 無可用值時可為 null。"
           },
           "resolved_at": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "市場結算時間，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "資源的可讀識別碼，可用於按 slug 查詢。"
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "開始日期，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "市場狀態：active 或 closed；是否可提交新訂單還應檢查 accepting_orders。"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "關聯標籤列表。"
           },
           "tick_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "價格最小變動單位，十進位字串。 無可用值時可為 null。"
           },
           "uma_end_date": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結果確認時間的補充文本；僅用於顯示，不據此推斷訂單或持倉狀態。 無可用值時可為 null。"
           },
           "uma_end_date_iso": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結果確認時間的 ISO 文本；僅用於顯示。 無可用值時可為 null。"
           },
           "uma_resolution_status": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結果確認的補充狀態文本；不與市場或訂單 status 共用枚舉。 無可用值時可為 null。"
           },
           "uma_resolution_statuses": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結果確認狀態的補充文本；請按字串處理。 無可用值時可為 null。"
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "累計成交量，十進位字串。 無可用值時可為 null。"
           },
           "volume_24hr": {
-            "type": "string"
+            "type": "string",
+            "description": "最近 24 小時成交量，十進位字串；無可用行情時可為空字串。"
           },
           "winning_outcome": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結算確認後的獲勝結果。 無可用值時可為 null。"
           },
           "winning_token_id": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結算確認後的獲勝結果代幣 ID。 無可用值時可為 null。"
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "可選體育盤口類型"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "可選的比賽 ID"
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "可選多語言盤口分組標題"
+          },
+          "line": {
+            "type": "string",
+            "description": "可選盤口線，十進位字串"
           }
         },
-        "description": "回應物件。"
+        "description": "完整市場詳情。"
       },
       "MarketSummary": {
         "type": "object",
         "properties": {
           "best_ask": {
-            "type": "string"
+            "type": "string",
+            "description": "最佳賣價，十進位字串。"
           },
           "best_bid": {
-            "type": "string"
+            "type": "string",
+            "description": "最佳買價，十進位字串。"
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "所屬分類。 無可用值時可為 null。"
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否已經關閉。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場條件 ID；與 market_id、token_id 分別表示不同識別碼，請勿混用。"
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "結束日期，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；請原樣使用事件API回傳的字串。"
           },
           "last_trade_price": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交價，十進位字串。"
           },
           "limit_buy_min_shares": {
-            "type": "string"
+            "type": "string",
+            "description": "當前限價買入最小份額，十進位字串；請讀取回傳值，不要在用戶端寫死。"
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場 ID；請原樣使用市場API回傳的字串。"
           },
           "outcomes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OutcomeRef"
-            }
+            },
+            "description": "市場結果列表，每項包含結果名稱與對應的 token_id。"
           },
           "question": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多語言市場問題對象。 無可用值時可為 null。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "資源的可讀識別碼，可用於按 slug 查詢。"
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "開始日期，Unix 秒級時間戳記。 無可用值時可為 null。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "市場狀態：active 或 closed；是否可提交新訂單還應檢查 accepting_orders。"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "關聯標籤列表。"
           },
           "uma_end_date": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結果確認時間的補充文本；僅用於顯示，不據此推斷訂單或持倉狀態。 無可用值時可為 null。"
           },
           "uma_end_date_iso": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結果確認時間的 ISO 文本；僅用於顯示。 無可用值時可為 null。"
           },
           "uma_resolution_status": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結果確認的補充狀態文本；不與市場或訂單 status 共用枚舉。 無可用值時可為 null。"
           },
           "uma_resolution_statuses": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "結果確認狀態的補充文本；請按字串處理。 無可用值時可為 null。"
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "累計成交量，十進位字串。 無可用值時可為 null。"
           },
           "volume_24hr": {
-            "type": "string"
+            "type": "string",
+            "description": "最近 24 小時成交量，十進位字串；無可用行情時可為空字串。"
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "可選體育盤口類型"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "可選的比賽 ID"
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "可選多語言盤口分組標題"
+          },
+          "line": {
+            "type": "string",
+            "description": "可選盤口線，十進位字串"
           }
         },
-        "description": "回應物件。"
+        "description": "市場摘要。"
       },
       "MarketsPage": {
         "type": "object",
@@ -3149,7 +3898,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MarketSummary"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
             "type": "string",
@@ -3157,7 +3907,7 @@
             "description": "下一頁游標；為 null 時表示沒有更多結果。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "OrderBookResponse": {
         "type": "object",
@@ -3166,84 +3916,100 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderBookLevel"
-            }
+            },
+            "description": "賣盤價格檔位，按價格從低到高排列；無賣盤時為空陣列。"
           },
           "bids": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderBookLevel"
-            }
+            },
+            "description": "買盤價格檔位，按價格從高到低排列；無買盤時為空陣列。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場條件 ID；與 market_id、token_id 分別表示不同識別碼，請勿混用。"
           },
           "hash": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "訂單簿快照識別碼。 無可用值時可為 null。"
           },
           "last_trade_price": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "最近成交價，十進位字串。 無可用值時可為 null。"
           },
           "min_order_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "市場最小下單份額，十進位字串。 無可用值時可為 null。"
           },
           "neg_risk": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "是否屬於負風險市場。 無可用值時可為 null。"
           },
           "tick_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "價格最小變動單位，十進位字串。 無可用值時可為 null。"
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "資料對應的時間，Unix 毫秒時間戳記。 無可用值時可為 null。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "OutcomeRef": {
         "type": "object",
         "properties": {
           "outcome": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多語言市場結果名稱。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "ServerTimeResponse": {
         "type": "object",
         "properties": {
           "server_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "伺服器當前時間，Unix 毫秒時間戳記。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "TagSummary": {
         "type": "object",
         "properties": {
           "label": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多語言標籤名稱。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "資源的可讀識別碼，可用於按 slug 查詢。"
           },
           "tag_id": {
-            "type": "string"
+            "type": "string",
+            "description": "標籤 ID。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "TagsPage": {
         "type": "object",
@@ -3252,7 +4018,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
             "type": "string",
@@ -3260,23 +4027,36 @@
             "description": "下一頁游標；為 null 時表示沒有更多結果。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "TokenBatchPriceItem": {
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交價，十進位字串；無可用成交價時為空字串。"
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "資料對應的時間，Unix 毫秒時間戳記。 無可用值時可為 null。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
+          },
+          "best_bid": {
+            "type": "string",
+            "description": "最佳買價；缺失為 null",
+            "nullable": true
+          },
+          "best_ask": {
+            "type": "string",
+            "description": "最佳賣價；缺失為 null",
+            "nullable": true
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "TokenPriceHistoryResponse": {
         "type": "object",
@@ -3285,29 +4065,34 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TokenPricePoint"
-            }
+            },
+            "description": "按時間排列的歷史資料點列表。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "TokenPriceResponse": {
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交價，十進位字串；無可用成交價時為空字串。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交方向，BUY 或 SELL；未知時為空字串。"
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "資料對應的時間，Unix 毫秒時間戳記。 無可用值時可為 null。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "TokenPricesResponse": {
         "type": "object",
@@ -3316,65 +4101,79 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TokenBatchPriceItem"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "TokenTickerResponse": {
         "type": "object",
         "properties": {
           "best_ask": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "最佳賣價，十進位字串。 無可用值時可為 null。"
           },
           "best_bid": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "最佳買價，十進位字串。 無可用值時可為 null。"
           },
           "last_price": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "最近成交價，十進位字串。 無可用值時可為 null。"
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "資料對應的時間，Unix 毫秒時間戳記。 無可用值時可為 null。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "Trade": {
         "type": "object",
         "properties": {
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場條件 ID；與 market_id、token_id 分別表示不同識別碼，請勿混用。"
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場 ID；請原樣使用市場API回傳的字串。"
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "價格，十進位字串。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "交易方向，BUY 表示買入，SELL 表示賣出。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份額數量，十進位字串。"
           },
           "timestamp": {
-            "type": "integer"
+            "type": "integer",
+            "description": "資料對應的時間，Unix 毫秒時間戳記。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           },
           "trade_id": {
-            "type": "string"
+            "type": "string",
+            "description": "成交記錄 ID。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "TradesPage": {
         "type": "object",
@@ -3383,7 +4182,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Trade"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
             "type": "string",
@@ -3391,19 +4191,21 @@
             "description": "下一頁游標；為 null 時表示沒有更多結果。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "OrderBookLevel": {
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "價格，十進位字串。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份額數量，十進位字串。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "TokenPricePoint": {
         "type": "object",
@@ -3414,46 +4216,53 @@
           },
           "t": {
             "type": "integer",
-            "description": "Unix 毫秒時間戳。"
+            "description": "價格點時間，Unix 毫秒時間戳記。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "BalanceResp": {
         "type": "object",
         "properties": {
           "available": {
-            "type": "string"
+            "type": "string",
+            "description": "可用餘額，十進位字串。"
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "資產幣種。"
           },
           "locked": {
-            "type": "string"
+            "type": "string",
+            "description": "凍結餘額，十進位字串。"
           },
           "total": {
-            "type": "string"
+            "type": "string",
+            "description": "帳戶總餘額，十進位字串。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "CancelBatchAcceptResp": {
         "type": "object",
         "properties": {
           "batch_id": {
-            "type": "string"
+            "type": "string",
+            "description": "批量撤單請求的受理識別碼。"
           },
           "status": {
             "type": "string",
             "enum": [
               "accepted"
-            ]
+            ],
+            "description": "批量撤單受理狀態，accepted 表示請求已受理。"
           },
           "total_orders": {
-            "type": "integer"
+            "type": "integer",
+            "description": "批次中的訂單數量。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "CancelOrderAcceptResp": {
         "type": "object",
@@ -3462,34 +4271,41 @@
             "type": "string",
             "enum": [
               "accepted"
-            ]
+            ],
+            "description": "撤單請求受理狀態；accepted 表示請求已受理，不代表訂單已經撤銷。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台訂單 ID。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "訂單處理狀態；最終撤單結果透過訂單查詢確認。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "FeeQueryItem": {
         "type": "object",
         "properties": {
           "category": {
-            "type": "string"
+            "type": "string",
+            "description": "所屬分類。"
           },
           "fee_mode": {
-            "type": "string"
+            "type": "string",
+            "description": "手續費計費模式。"
           },
           "maker_fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "Maker 費率，十進位字串。"
           },
           "taker_fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "Taker 費率，十進位字串。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "FeeResp": {
         "type": "object",
@@ -3498,58 +4314,72 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FeeQueryItem"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "FundFlowItem": {
         "type": "object",
         "properties": {
           "amount": {
-            "type": "string"
+            "type": "string",
+            "description": "金額，十進位字串。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "建立時間，Unix 毫秒時間戳記。"
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "資產幣種。"
           },
           "direction": {
-            "type": "string"
+            "type": "string",
+            "description": "資金方向；in 表示流入，out 表示流出。"
           },
           "record_type": {
-            "type": "string"
+            "type": "string",
+            "description": "資金流水類型。"
           },
           "related_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "關聯訂單 ID；無關聯訂單時可能省略。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "OrderDetailResp": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "接入方指定的訂單識別碼，用於查詢與跟蹤訂單。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場條件 ID；與 market_id、token_id 分別表示不同識別碼，請勿混用。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "建立時間，Unix 毫秒時間戳記。"
           },
           "error_code": {
-            "type": "string"
+            "type": "string",
+            "description": "訂單失敗時的錯誤識別碼；無錯誤時可為 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；請原樣使用事件API回傳的字串。"
           },
           "expire_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "GTD 訂單的到期時間，Unix 秒級時間戳記。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台訂單 ID。"
           },
           "order_mode": {
             "type": "string",
@@ -3570,22 +4400,28 @@
             "description": "訂單有效方式：GTC、GTD、FOK 或 FAK"
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "對應的市場結果。"
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "價格，十進位字串。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "交易方向，BUY 表示買入，SELL 表示賣出。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份額數量，十進位字串。"
           },
           "size_left": {
-            "type": "string"
+            "type": "string",
+            "description": "未成交的剩餘份額，十進位字串。"
           },
           "size_matched": {
-            "type": "string"
+            "type": "string",
+            "description": "已成交份額，十進位字串。"
           },
           "status": {
             "type": "string",
@@ -3596,40 +4432,49 @@
               "canceled",
               "failed"
             ],
-            "description": "REST 訂單狀態，使用小寫值"
+            "description": "REST 訂單狀態：processing、open、matched、canceled 或 failed。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "最後更新時間，Unix 毫秒時間戳記。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "OrderListItem": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "接入方指定的訂單識別碼，用於查詢與跟蹤訂單。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場條件 ID；與 market_id、token_id 分別表示不同識別碼，請勿混用。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "建立時間，Unix 毫秒時間戳記。"
           },
           "error_code": {
-            "type": "string"
+            "type": "string",
+            "description": "訂單失敗時的錯誤識別碼；無錯誤時可為 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；請原樣使用事件API回傳的字串。"
           },
           "expire_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "GTD 訂單的到期時間，Unix 秒級時間戳記。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台訂單 ID。"
           },
           "order_mode": {
             "type": "string",
@@ -3650,22 +4495,28 @@
             "description": "訂單有效方式：GTC、GTD、FOK 或 FAK"
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "對應的市場結果。"
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "價格，十進位字串。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "交易方向，BUY 表示買入，SELL 表示賣出。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份額數量，十進位字串。"
           },
           "size_left": {
-            "type": "string"
+            "type": "string",
+            "description": "未成交的剩餘份額，十進位字串。"
           },
           "size_matched": {
-            "type": "string"
+            "type": "string",
+            "description": "已成交份額，十進位字串。"
           },
           "status": {
             "type": "string",
@@ -3676,96 +4527,134 @@
               "canceled",
               "failed"
             ],
-            "description": "REST 訂單狀態，使用小寫值"
+            "description": "REST 訂單狀態：processing、open、matched、canceled 或 failed。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "最後更新時間，Unix 毫秒時間戳記。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "PlaceOrderAcceptResp": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "接入方指定的訂單識別碼，用於查詢與跟蹤訂單。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "建立時間，Unix 毫秒時間戳記。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台訂單 ID。"
           },
           "status": {
             "type": "string",
             "enum": [
               "processing"
-            ]
+            ],
+            "description": "請求受理狀態，固定為 processing；不表示訂單已經成交。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "PositionItem": {
         "type": "object",
         "properties": {
           "available_size": {
-            "type": "string"
+            "type": "string",
+            "description": "當前可用份額，不包含已凍結份額，十進位字串。"
           },
           "avg_open_price": {
-            "type": "string"
+            "type": "string",
+            "description": "平均開倉價格，十進位字串。"
           },
           "claimable_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "相容欄位，當前固定回傳 0；結算顯示金額請使用 display_amount。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；請原樣使用事件API回傳的字串。"
           },
           "locked_size": {
-            "type": "string"
+            "type": "string",
+            "description": "當前凍結份額，十進位字串。"
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "對應的市場結果。"
           },
           "position_id": {
-            "type": "string"
+            "type": "string",
+            "description": "帳戶持倉 ID，用於查詢單個持倉；不同於 token_id。"
           },
           "position_value": {
-            "type": "string"
+            "type": "string",
+            "description": "未結算持倉按可用份額計算的參考價值，不包含賣出掛單凍結份額；無可用估值時可為 null 或 --。"
           },
           "settlement_status": {
-            "type": "string"
+            "type": "string",
+            "description": "持倉結算狀態，例如 UNSETTLED、SETTLED；請與訂單狀態分別解析。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份額數量，十進位字串。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "最後更新時間，Unix 毫秒時間戳記。"
           },
           "won": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否獲勝；尚未結算或結果無法用勝負表示時為 null。"
+          },
+          "mark_price": {
+            "type": "string",
+            "description": "持倉參考估值單價，十進位字串；無可用估值時可為 null 或 --。",
+            "nullable": true
+          },
+          "open_cost": {
+            "type": "string",
+            "description": "持倉開倉成本，十進位字串；無值時可能為空字串。"
+          },
+          "action_type": {
+            "type": "string",
+            "description": "結算顯示類型：win、lose、draw；無對應顯示動作時為空字串。"
+          },
+          "display_amount": {
+            "type": "string",
+            "description": "結算顯示金額；win 為可領取金額，lose 為開倉成本，draw 為對應領取金額。"
           }
         },
-        "description": "回應物件。"
+        "description": "帳戶持倉資訊。"
       },
       "TransferData": {
         "type": "object",
         "properties": {
           "amount": {
             "type": "string",
-            "example": "1.2"
+            "example": "1.2",
+            "description": "金額，十進位字串。"
           },
           "currency": {
             "type": "string",
             "enum": [
               "USDT"
             ],
-            "example": "USDT"
+            "example": "USDT",
+            "description": "資產幣種。"
           },
           "from_account": {
             "type": "string",
@@ -3773,14 +4662,16 @@
               "spot",
               "sub_spot"
             ],
-            "example": "spot"
+            "example": "spot",
+            "description": "轉出帳戶，spot 表示現貨，sub_spot 表示事件合約子帳戶。"
           },
           "status": {
             "type": "string",
             "enum": [
               "SUCCESS"
             ],
-            "example": "SUCCESS"
+            "example": "SUCCESS",
+            "description": "划轉結果狀態；成功時為 SUCCESS。"
           },
           "to_account": {
             "type": "string",
@@ -3788,101 +4679,158 @@
               "spot",
               "sub_spot"
             ],
-            "example": "sub_spot"
+            "example": "sub_spot",
+            "description": "轉入帳戶，spot 表示現貨，sub_spot 表示事件合約子帳戶。"
           },
           "transfer_id": {
             "type": "string",
-            "example": "123"
+            "example": "123",
+            "description": "資金划轉記錄 ID。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "UserTradeItem": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "接入方指定的訂單識別碼，用於查詢與跟蹤訂單。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場條件 ID；與 market_id、token_id 分別表示不同識別碼，請勿混用。"
           },
           "fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "該筆成交適用的費率，十進位字串。"
           },
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "記錄 ID。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台訂單 ID。"
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "價格，十進位字串。"
           },
           "role": {
-            "type": "string"
+            "type": "string",
+            "description": "成交角色，Maker 表示提供流動性，Taker 表示消耗流動性；以實際回傳的大小寫為準。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "交易方向，BUY 表示買入，SELL 表示賣出。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份額數量，十進位字串。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "結果代幣識別碼；請原樣使用 outcomes[].token_id，按字串保存。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "AccountBookItem": {
         "type": "object",
         "properties": {
           "amount": {
-            "type": "string"
+            "type": "string",
+            "description": "金額，十進位字串。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市場條件 ID；與 market_id、token_id 分別表示不同識別碼，請勿混用。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "建立時間，Unix 毫秒時間戳記。"
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "資產幣種。"
           },
           "direction": {
-            "type": "string"
+            "type": "string",
+            "description": "資金方向；in 表示流入，out 表示流出。"
           },
           "related_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "關聯訂單 ID；無關聯訂單時可能省略。"
+          },
+          "ui_type": {
+            "type": "string",
+            "description": "帳單顯示類型，例如 Buy、Sell、Fee、Claim、Refund、Transfer。"
+          },
+          "after_balance": {
+            "type": "string",
+            "description": "帳單發生後的餘額，保留兩位小數；無值時為空字串。"
+          },
+          "size": {
+            "type": "string",
+            "description": "Buy、Sell、Claim 記錄的關聯份額；費用與划轉記錄可為空字串。"
+          },
+          "outcome": {
+            "type": "string",
+            "description": "對應的市場結果。"
+          },
+          "order_mode": {
+            "type": "string",
+            "description": "下單模式：LIMIT 表示限價，MARKET 表示市價。"
+          },
+          "order_type": {
+            "type": "string",
+            "description": "訂單有效方式：GTC、GTD、FOK 或 FAK。"
+          },
+          "avg_open_price": {
+            "type": "string",
+            "description": "帳單關聯的成交價格，最多保留兩位小數；無值時省略。"
+          },
+          "is_win": {
+            "type": "integer",
+            "description": "帳單關聯的結果標記；無值時省略。"
           }
         },
-        "description": "回應物件。"
+        "description": "帳戶帳單記錄。"
       },
       "AssetsResp": {
         "type": "object",
         "properties": {
           "daily_pnl": {
-            "type": "string"
+            "type": "string",
+            "description": "當日盈虧金額，十進位字串。"
           },
           "daily_pnl_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "當日盈虧率，按回傳的字串解析。"
           },
           "fund_total": {
-            "type": "string"
+            "type": "string",
+            "description": "當前產品資產總額，十進位字串。"
           },
           "prediction_market_asset": {
-            "type": "string"
+            "type": "string",
+            "description": "預測市場資產總額，十進位字串。"
           },
           "prediction_position_value": {
-            "type": "string"
+            "type": "string",
+            "description": "預測市場持倉估值合計，十進位字串。"
           },
           "spot_usdt_balance": {
-            "type": "string"
+            "type": "string",
+            "description": "現貨 USDT 餘額，十進位字串。"
           },
           "unclaimed_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "待領取金額的相容欄位，當前回傳 0；領取資訊請使用對應的可領取資產API。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "EventContractFundFlowsResponse": {
         "type": "object",
@@ -3891,13 +4839,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FundFlowItem"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一頁游標；為 null 時表示沒有後續頁。請原樣傳入 cursor，並保留篩選條件。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "EventContractOrderListResponse": {
         "type": "object",
@@ -3906,13 +4856,20 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderListItem"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一頁游標；為 null 時表示沒有後續頁。請原樣傳入 cursor，並保留篩選條件。"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "符合篩選條件的記錄總數；請求 with_total=true 且總數可用時回傳。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "EventContractPositionListResponse": {
         "type": "object",
@@ -3921,13 +4878,20 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PositionItem"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一頁游標；為 null 時表示沒有後續頁。請原樣傳入 cursor，並保留篩選條件。"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "符合篩選條件的記錄總數；請求 with_total=true 且總數可用時回傳。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "EventContractUserTradesResponse": {
         "type": "object",
@@ -3936,13 +4900,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserTradeItem"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一頁游標；為 null 時表示沒有後續頁。請原樣傳入 cursor，並保留篩選條件。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "EventMarketsAccountBookResponse": {
         "type": "object",
@@ -3951,35 +4917,41 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountBookItem"
-            }
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一頁游標；為 null 時表示沒有後續頁。請原樣傳入 cursor，並保留篩選條件。"
           }
         },
-        "description": "回應物件。"
+        "description": "API回應資料。"
       },
       "EventReferencePrice": {
         "type": "object",
         "properties": {
           "final_price": {
-            "type": "string"
+            "type": "string",
+            "description": "事件窗口的最終價，十進位字串；尚未生成時可為空字串。"
           },
           "price_to_beat": {
-            "type": "string"
+            "type": "string",
+            "description": "事件窗口的目標價，十進位字串；尚未就緒時可為空字串。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "資源的可讀識別碼，可用於按 slug 查詢。"
           },
           "status": {
             "type": "string",
             "enum": [
               "not_ready",
               "unsupported"
-            ]
+            ],
+            "description": "參考價格可用狀態：not_ready 表示尚未就緒，unsupported 表示不支援；正常回應可省略。"
           }
         },
-        "description": "回應物件。"
+        "description": "API資料對象。"
       },
       "CryptoCandlestick": {
         "type": "object",
@@ -3995,23 +4967,27 @@
         "properties": {
           "t": {
             "type": "integer",
-            "description": "Unix 秒時間戳。"
+            "description": "K 線起始時間，Unix 秒級時間戳記。"
           },
           "o": {
-            "type": "string"
+            "type": "string",
+            "description": "K 線開盤價，十進位字串。"
           },
           "h": {
-            "type": "string"
+            "type": "string",
+            "description": "K 線最高價，十進位字串。"
           },
           "l": {
-            "type": "string"
+            "type": "string",
+            "description": "K 線最低價，十進位字串。"
           },
           "c": {
-            "type": "string"
+            "type": "string",
+            "description": "K 線收盤價，十進位字串。"
           },
           "v": {
             "type": "string",
-            "description": "成交量字串；無成交量的資料來源可能回傳 0。"
+            "description": "成交量字串；無成交量的資料源可能回傳 0。"
           }
         }
       },
@@ -4029,20 +5005,155 @@
             "description": "幣種交易對識別碼。"
           },
           "interval": {
-            "type": "string"
+            "type": "string",
+            "description": "K 線時間檔位；實際柱寬見 K 線API說明。"
           },
           "source": {
             "type": "string",
-            "description": "資料來源名稱；上游未提供時省略。"
+            "description": "行情資料源名稱；無可用資料時省略。"
           },
           "history": {
             "type": "array",
-            "description": "依時間回傳的 OHLCV K 線。",
+            "description": "OHLCV K 線，按時間回傳。",
             "items": {
               "$ref": "#/components/schemas/CryptoCandlestick"
             }
           }
         }
+      },
+      "TeamSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "隊伍 ID。"
+          },
+          "name": {
+            "type": "object",
+            "nullable": true,
+            "description": "多語言隊伍名稱。 無可用值時可為 null。"
+          },
+          "alias": {
+            "type": "object",
+            "nullable": true,
+            "description": "多語言隊伍別名。 無可用值時可為 null。"
+          },
+          "abbreviation": {
+            "type": "object",
+            "nullable": true,
+            "description": "多語言隊伍縮寫。 無可用值時可為 null。"
+          },
+          "logo": {
+            "type": "string",
+            "description": "隊標"
+          },
+          "color": {
+            "type": "string",
+            "description": "顏色"
+          },
+          "league": {
+            "type": "string",
+            "description": "聯賽"
+          },
+          "record": {
+            "type": "string",
+            "description": "戰績"
+          },
+          "provider_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "外部資料源中的隊伍 ID。"
+          },
+          "match_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "隊伍身份匹配鍵；詳情可能更完整"
+          }
+        },
+        "description": "比賽隊伍資訊。"
+      },
+      "MarketDetailsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "下一頁游標；為 null 時表示沒有後續頁。請原樣傳入 cursor，並保留篩選條件。"
+          }
+        },
+        "description": "API回應資料。"
+      },
+      "OrderHistoryItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OrderListItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "avg_fill_price": {
+                "type": "string",
+                "description": "含費成交均價；未成交為 0"
+              }
+            }
+          }
+        ],
+        "description": "API資料對象。"
+      },
+      "EventContractOrderHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderHistoryItem"
+            },
+            "description": "當前頁的資料列表；無符合條件的記錄時為空陣列。"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "下一頁游標；為 null 時表示沒有後續頁。請原樣傳入 cursor，並保留篩選條件。"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "符合篩選條件的記錄總數；請求 with_total=true 且總數可用時回傳。"
+          }
+        },
+        "description": "API回應資料。"
+      },
+      "EffectiveFeeResp": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "所屬分類。"
+          },
+          "fee_mode": {
+            "type": "string",
+            "description": "手續費計費模式。"
+          },
+          "maker_fee_rate": {
+            "type": "string",
+            "description": "Maker 生效費率，十進位字串"
+          },
+          "taker_fee_rate": {
+            "type": "string",
+            "description": "Taker 生效費率，十進位字串"
+          }
+        },
+        "description": "API資料對象。"
       }
     },
     "securitySchemes": {
@@ -4050,7 +5161,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "KEY",
-        "description": "Broker API Key，由專案管理流程建立。"
+        "description": "Broker API Key（由專案方管理流程建立）"
       }
     }
   }
