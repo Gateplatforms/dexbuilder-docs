@@ -45,6 +45,8 @@ Event lists and details return the following fields when data is available. Spor
 | `teams[].provider_id` | integer | Optional external team ID |
 | `teams[].match_keys` | string[] | Optional team identity matching keys; details may be more complete than lists |
 | `game_id` | string | Match ID; use unchanged for sports live subscriptions, not an Event ID |
+| `game_start_time` | integer (int64) | Scheduled match start time in Unix seconds. Uses the first market's match time, preferring moneyline markets, then falls back to the event's `start_time` when unavailable. Returned only for sports / esports events with an available time. |
+| `game_end_time` | integer (int64) | Recorded actual match finish time in Unix seconds. Omitted when the source has no finish time, even if `ended=true`. Distinct from `end_date` and `closed_time`. |
 | `score`, `period`, `elapsed` | string | Displayable score, phase, and clock information; may be omitted when unavailable |
 | `live`, `ended` | boolean | Whether the match is live or has ended |
 | `match_status` | string | `not_started`, `in_progress`, or `finished`; ended state takes precedence |

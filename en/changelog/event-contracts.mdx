@@ -5,6 +5,18 @@ description: "Announcements about Event Contracts API capabilities and interface
 
 This page records Event Contracts API releases and interface updates. Refer to the linked API documentation for integration details.
 
+<Update label="1.6.0 · Release date pending" description="REST API 1.6.0: sports and esports match times">
+  ## REST API 1.6.0
+
+  Release date: pending. This entry describes a planned release.
+
+  - Event lists and event details by ID or slug add `game_start_time` and `game_end_time`, both in Unix seconds.
+  - `game_start_time` is the scheduled match start time. `game_end_time` is the recorded actual finish time; it may be absent even for a finished match. It does not represent a market's end or close time.
+  - The fields are returned only for sports / esports events when the corresponding time is available. Existing filters and pagination remain unchanged.
+
+  See [List Events](/en/event-contracts/rest/query-events), [Get Event](/en/event-contracts/rest/query-event), and [Get Event by Slug](/en/event-contracts/rest/query-event-by-slug).
+</Update>
+
 <Update label="1.5.0 / 1.4.0 · Release date pending" description="REST API 1.5.0 / WebSocket 1.4.0: sports, esports, and market-data updates">
   ## REST API 1.5.0 / WebSocket 1.4.0
 

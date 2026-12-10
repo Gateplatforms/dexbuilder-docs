@@ -30,6 +30,8 @@ openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/prediction/events/slug/{
 | `teams[].provider_id` | integer | 選用的外部隊伍 ID |
 | `teams[].match_keys` | string[] | 選用的隊伍身分比對鍵；詳情可能比清單更完整 |
 | `game_id` | string | 比賽 ID，原樣用於體育直播訂閱；不要替換為 Event ID |
+| `game_start_time` | integer (int64) | 比賽計畫開賽時間，Unix 秒。優先取事件首個盤口的比賽時間（獨贏盤口優先），缺失時回退事件的 `start_time`；僅體育 / 電競事件且有可用時間時回傳。 |
+| `game_end_time` | integer (int64) | 比賽實際完賽時間，Unix 秒。資料來源未提供時省略，即使 `ended=true` 也可能缺失；不等同於 `end_date` 或 `closed_time`。 |
 | `score`、`period`、`elapsed` | string | 可展示的比分、階段和計時資訊；無資料時可能省略 |
 | `live`、`ended` | boolean | 是否進行中、是否已結束 |
 | `match_status` | string | `not_started`、`in_progress` 或 `finished`；結束狀態優先 |
