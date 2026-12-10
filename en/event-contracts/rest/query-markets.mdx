@@ -31,3 +31,14 @@ Preserve filters and `detail` when paginating. After changing `detail`, restart 
 | `limit_buy_min_shares` | string | Current minimum share requirement for limit buys, as a decimal string |
 
 The list's `accepting_orders` is a state snapshot. Before placing an order, query the individual Market's latest trading state and validate against `tick_size`, `min_order_size`, and any applicable buy minimums.
+
+## UMA oracle status
+
+These fields belong to each Market. The event's `ended` flag describes match state and does not establish whether UMA has confirmed the outcome.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `items[].uma_resolution_status` | string or null | Synchronized upstream UMA resolution-status text. Values are open-ended; `null` when no value is available. |
+| `items[].uma_resolution_statuses` | string or null | String representation of the upstream UMA status list, for example `["proposed"]`. This field is not a JSON array; `null` when unavailable. |
+
+Values are synchronized snapshots and may lag upstream changes. They are not guaranteed to represent the oracle's latest state at request time. `null` means no value was supplied, not a particular UMA state.

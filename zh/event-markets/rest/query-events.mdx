@@ -53,3 +53,11 @@ curl -G "https://api.dexbuilder.com/api/v4/prediction/events" \
 | `game_status` | string | 可选的比赛状态描述，不限定取值；判断比赛阶段时使用 `match_status` |
 
 体育与电竞字段均应按实际返回情况解析。缺少队伍、比分或计时信息时，可省略对应展示内容。展示赛事详情时，以事件详情接口返回的队伍和比分为准。
+
+## UMA 预言机状态
+
+默认事件列表不包含 Market 数据，也不提供事件级的 UMA 聚合状态。要读取预言机状态，请按 `event_id` 查询[市场列表](/zh/event-markets/rest/query-markets)，读取每个 `items[].uma_resolution_status`。继续使用 `next_cursor` 分页获取完整列表。事件详情的 `markets[]` 也返回该字段，但内嵌市场为预览，不保证包含事件的全部盘口。
+
+这些字段属于 Market，每个盘口分别返回。`ended` 是赛事赛况标志，不能据此判断 UMA 是否已经确认结果。
+
+返回值是同步后的状态快照，可能存在同步延迟，不保证代表预言机此刻的最新状态。`null` 只表示未提供可用值，不能解释为某个具体的 UMA 状态。

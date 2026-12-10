@@ -53,3 +53,11 @@ Event lists and details return the following fields when data is available. Spor
 | `game_status` | string | Optional match state description with unrestricted values; use `match_status` to determine the match phase |
 
 Parse sports and esports fields as returned. If team, score, or clock information is missing, omit that display element. For match details, use the teams and scores returned by the event detail endpoint.
+
+## UMA oracle status
+
+The default event list does not include Market data or an aggregated event-level UMA status. To read oracle status, filter the [market list](/en/event-markets/rest/query-markets) by `event_id` and read each `items[].uma_resolution_status`. Follow `next_cursor` to retrieve the complete list. Event details also expose this field in `markets[]`, but that embedded preview may not contain every market.
+
+These fields belong to each Market. The event's `ended` flag describes match state and does not establish whether UMA has confirmed the outcome.
+
+Values are synchronized snapshots and may lag upstream changes. They are not guaranteed to represent the oracle's latest state at request time. `null` means no value was supplied, not a particular UMA state.

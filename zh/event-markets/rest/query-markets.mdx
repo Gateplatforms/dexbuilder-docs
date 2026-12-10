@@ -31,3 +31,14 @@ curl "https://api.dexbuilder.com/api/v4/prediction/markets?event_id=<event_id>&d
 | `limit_buy_min_shares` | string | 当前限价买入最小份额门槛，使用十进制字符串 |
 
 列表中的 `accepting_orders` 为状态快照。提交订单前应查询单个 Market 的最新交易状态，并按 `tick_size`、`min_order_size` 和适用的买入门槛校验。
+
+## UMA 预言机状态
+
+这些字段属于 Market，每个盘口分别返回。`ended` 是赛事赛况标志，不能据此判断 UMA 是否已经确认结果。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `items[].uma_resolution_status` | string or null | UMA 预言机结果确认状态，返回同步后的上游文本，取值开放；无可用值时为 `null`。 |
+| `items[].uma_resolution_statuses` | string or null | 上游 UMA 状态列表的字符串表示，例如 `["proposed"]`；该字段不是 JSON 数组，无可用值时为 `null`。 |
+
+返回值是同步后的状态快照，可能存在同步延迟，不保证代表预言机此刻的最新状态。`null` 只表示未提供可用值，不能解释为某个具体的 UMA 状态。
