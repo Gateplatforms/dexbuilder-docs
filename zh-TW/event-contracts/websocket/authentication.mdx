@@ -4,19 +4,19 @@ sidebarTitle: "認證"
 description: "使用 Broker API Key 和使用者錢包地址訂閱私有 WebSocket 頻道。"
 ---
 
-公開行情頻道無需認證。訂閱私有頻道時，請使用 `broker_api_key` 認證方式，並在 `auth.wallet_address` 傳入目標使用者的錢包地址。該錢包須屬於目前 Broker。
+公開行情頻道無需認證。訂閱私有頻道時，Broker 使用專用的 `broker_api_key` 認證方式，並在 `auth.wallet_address` 中提供目標終端使用者的錢包地址。認證服務驗證錢包屬於目前 Broker 後，私有訊息才會以對應使用者身分訂閱。
 
-## 私有訂閱簽名
+## 簽名
 
-請求中的 `t` 是 Unix 毫秒時間戳。簽名原文的 `time` 使用 `floor(t / 1000)`。錢包地址按 URL Query 規則編碼，欄位順序固定：
+`t` 為請求中的 Unix 毫秒時間戳記。簽名原文中的 `time` 使用 `floor(t / 1000)`，錢包地址按 URL Query 規則編碼，欄位順序固定：
 
 ```text
-channel=ec.orders&event=subscribe&time=<Unix 秒>&wallet_address=<URL 編碼的錢包地址>
+channel=ec.orders&event=subscribe&time=<Unix秒>&wallet_address=<URL编码的钱包地址>
 ```
 
-使用 Broker API Secret 計算 `HexEncode(HMAC_SHA512(Secret, UTF8(簽名原文)))`。WebSocket 簽名包含錢包地址，與 REST 請求簽名規則不同。請勿傳送 API Secret。
+使用 Broker API Secret 計算 `HexEncode(HMAC_SHA512(Secret, UTF8(签名原文)))`。WebSocket 簽名**包含**錢包地址，與 REST 請求簽名規則不同。請勿傳送 API Secret。
 
-## 訂閱示例
+## 私有訂閱範例
 
 ```json
 {
@@ -34,14 +34,14 @@ channel=ec.orders&event=subscribe&time=<Unix 秒>&wallet_address=<URL 編碼的�
 }
 ```
 
-此示例的簽名時間 `time` 為 `1720000000`。訂閱其他私有頻道時，請使用實際頻道名稱重新簽名。簽名使用的錢包地址須與 `auth.wallet_address` 完全一致。
+`time` 在此範例中為 `1720000000`。實際請求須將 `t` 替換為目前 Unix 毫秒時間戳記，並使用該時間戳記、目標錢包和頻道重新計算簽名。錢包地址須與產生簽名時使用的地址完全一致。訂閱其他私有頻道時，按實際 `channel` 名稱重新產生簽名。Broker REST 請求的 Key、Header 與簽名規則見[Broker API 認證與簽名](/zh-TW/api-reference/common/broker-authentication)。
 
-## 連線預先認證（可選）
+## 連線預先驗證（選用）
 
-也可以先使用 `server.sign` 認證連線。此時請另行簽名，不能重用訂閱簽名：
+也可以先透過 `server.sign` 認證連線，再訂閱私有頻道。此時簽名原文中的頻道為 `server.sign`、操作為 `auth`，不能重複使用訂閱請求的簽名。
 
 ```text
-channel=server.sign&event=auth&time=1720000000&wallet_address=<URL 編碼的錢包地址>
+channel=server.sign&event=auth&time=1720000000&wallet_address=<URL编码的钱包地址>
 ```
 
 ```json
@@ -59,4 +59,4 @@ channel=server.sign&event=auth&time=1720000000&wallet_address=<URL 編碼的錢�
 }
 ```
 
-連線認證成功後，後續私有訂閱及取消訂閱可省略 `auth`。一條連線只綁定一個使用者；切換使用者需建立新連線，斷線重連後需重新認證。請在 WebSocket 訊息中提供錢包地址；握手時無需傳遞 REST 的 `X-User-Wallet-Address` Header。REST 簽名規則見 [Broker API Key 與簽名](/zh-TW/api-reference/common/broker-authentication)。
+認證成功後，連線綁定該錢包對應的使用者。後續私有訂閱和退訂可以省略 `auth`；同一連線不能切換到其他使用者，切換使用者須建立新連線。斷線重連後須重新認證。WebSocket 用戶端在 `auth.wallet_address` 或預先驗證的 `payload.wallet_address` 中提供錢包地址，無需在 WebSocket 握手中額外設定 REST 的 `X-User-Wallet-Address` 請求標頭。

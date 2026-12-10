@@ -9,3 +9,55 @@ openapi: "/openapi/event-contracts-zh-TW.yaml GET /api/v4/event_contracts/events
 <Note>
 該介面為公開介面，不需要認證。
 </Note>
+
+## 父子事件查詢
+
+預設清單只回傳根事件。已啟用的體育 / 電競分類可能需要明確傳入 `tag_slug` 或 `tag_id`；這類分類不出現在預設發現清單和 `/tags` 中。可用分類取決於目前串接範圍。
+
+| 參數 | 類型 | 預設值 | 說明 |
+| --- | --- | --- | --- |
+| `parent_event_id` | string | 不傳 | 單一父事件 ID；不能與 `event_id` 或 `slug` 同傳 |
+| `include_children` | boolean | `false` | 為 `true` 時必須提供 `parent_event_id`，回傳父事件及其直接子事件 |
+
+只傳 `parent_event_id` 時查詢父事件本身。傳入 `include_children=true` 時，每個事件可內嵌自己的全部 Market 詳情，不使用詳情預覽的 20 條限制，也不回傳 `markets_has_more`。事件本身仍按 `limit` / `cursor` 分頁，需繼續讀取 `next_cursor`。
+
+```bash
+curl -G "https://api.dexbuilder.com/api/v4/event_contracts/events" \
+  --data-urlencode "tag_slug=sports" \
+  --data-urlencode "parent_event_id=<parent_event_id>" \
+  --data-urlencode "include_children=true" \
+  --data-urlencode "limit=20"
+```
+
+範例適用於已啟用 `sports` 分類的串接。後續翻頁保留全部篩選參數並傳入上一頁的 `next_cursor`；修改篩選條件後從第一頁重新查詢。
+
+## 體育與電競欄位
+
+事件清單和詳情會按可用資料回傳以下欄位。體育 / 電競事件始終回傳 `live`、`ended`、`match_status`；無賽況時分別為 `false`、`false`、`not_started`。
+
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `parent_event_id` | string | 子事件所屬的父事件 ID；根事件省略 |
+| `teams` | array | 按展示順序回傳的隊伍資訊，`score` 與該陣列的隊伍順序對應 |
+| `teams[].id` | integer | 隊伍 ID |
+| `teams[].name`、`teams[].alias`、`teams[].abbreviation` | object 或 null | 多語言名稱、別名和縮寫 |
+| `teams[].logo`、`teams[].color`、`teams[].league`、`teams[].record` | string | 選用的隊標、顏色、聯賽和戰績 |
+| `teams[].provider_id` | integer | 選用的外部隊伍 ID |
+| `teams[].match_keys` | string[] | 選用的隊伍身分比對鍵；詳情可能比清單更完整 |
+| `game_id` | string | 比賽 ID，原樣用於體育直播訂閱；不要替換為 Event ID |
+| `game_start_time` | integer (int64) | 比賽計畫開賽時間，Unix 秒。優先取事件首個盤口的比賽時間（獨贏盤口優先），缺失時回退事件的 `start_time`；僅體育 / 電競事件且有可用時間時回傳。 |
+| `game_end_time` | integer (int64) | 比賽實際完賽時間，Unix 秒。資料來源未提供時省略，即使 `ended=true` 也可能缺失；不等同於 `end_date` 或 `closed_time`。 |
+| `score`、`period`、`elapsed` | string | 可展示的比分、階段和計時資訊；無資料時可能省略 |
+| `live`、`ended` | boolean | 是否進行中、是否已結束 |
+| `match_status` | string | `not_started`、`in_progress` 或 `finished`；結束狀態優先 |
+| `game_status` | string | 選用的比賽狀態描述，不限定取值；判斷比賽階段時使用 `match_status` |
+
+體育與電競欄位均應按實際回傳情況解析。缺少隊伍、比分或計時資訊時，可省略對應展示內容。展示賽事詳情時，以事件詳情介面回傳的隊伍和比分為準。
+
+## UMA 預言機狀態
+
+預設事件清單不包含 Market 資料，也不提供事件層級的 UMA 彙總狀態。要讀取預言機狀態，請按 `event_id` 查詢[市場清單](/zh-TW/event-contracts/rest/query-markets)，讀取每個 `items[].uma_resolution_status`。繼續使用 `next_cursor` 分頁取得完整清單。事件詳情的 `markets[]` 也回傳此欄位，但內嵌市場為預覽，不保證包含事件的全部盤口。
+
+這些欄位屬於 Market，每個盤口分別回傳。`ended` 是賽事賽況標誌，不能據此判斷 UMA 是否已經確認結果。
+
+回傳值是同步後的狀態快照，可能存在同步延遲，不保證代表預言機此刻的最新狀態。`null` 只表示未提供可用值，不能解釋為某個具體的 UMA 狀態。

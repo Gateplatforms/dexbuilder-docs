@@ -5,7 +5,7 @@ openapi: "/openapi/event-markets.yaml DELETE /api/v4/broker/prediction/orders/{o
 ---
 
 <Note>
-  此接口仅供 Broker 使用。请求须携带 Broker API Key、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`。网关确认钱包属于当前 Broker 后转发。请按外部 `/api/v4/broker/...` 路径计算签名。详见[Broker API 认证与签名](/zh/event-markets/api/broker-authentication).
+  使用 Broker API Key 代表用户调用此接口。请求须携带 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，钱包须属于当前 Broker。请使用本页所列的完整请求路径生成签名，详见[Broker API 认证与签名](/zh/event-markets/api/broker-authentication)。
 </Note>
 
 取消单个订单。

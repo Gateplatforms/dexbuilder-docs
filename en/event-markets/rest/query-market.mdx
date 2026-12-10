@@ -6,24 +6,17 @@ openapi: "/openapi/event-markets-en.yaml GET /api/v4/prediction/markets/{market_
 
 Returns one market selected by its market ID.
 
-**Base URL:** `https://api.dexbuilder.com`
+<Note>
+  This is a public endpoint and does not require authentication.
+</Note>
 
-**Authentication:** This is a public market-data endpoint and does not require authentication.
+## UMA oracle status
 
-## Request
+These fields belong to each Market. The event's `ended` flag describes match state and does not establish whether UMA has confirmed the outcome.
 
-```bash
-curl -G "https://api.dexbuilder.com/api/v4/prediction/markets/{market_id}"
-```
+| Field | Type | Description |
+| --- | --- | --- |
+| `uma_resolution_status` | string or null | Synchronized upstream UMA resolution-status text. Values are open-ended; `null` when no value is available. |
+| `uma_resolution_statuses` | string or null | String representation of the upstream UMA status list, for example `["proposed"]`. This field is not a JSON array; `null` when unavailable. |
 
-`market_id` identifies the market.
-
-The OpenAPI panel below is the source of truth for required parameters, types, enum values, and request-body fields. Timestamps are Unix timestamps unless the field description states otherwise.
-
-## Response
-
-Returns the market definition, including condition ID, event ID, outcomes, token IDs, prices, status, resolution data, and trading constraints.
-
-A successful response uses HTTP 200. Invalid parameters or request bodies return HTTP 400. Private endpoints can return HTTP 401 when authentication fails, and temporary upstream failures can return HTTP 503. The error response contains a machine-readable label and message.
-
-For order, position, claim, transfer, and account operations, treat the response as the current server result and query the resource again when the operation is asynchronous.
+Values are synchronized snapshots and may lag upstream changes. They are not guaranteed to represent the oracle's latest state at request time. `null` means no value was supplied, not a particular UMA state.

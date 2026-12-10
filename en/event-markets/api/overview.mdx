@@ -1,9 +1,10 @@
 ---
 title: "API Overview"
-description: "Prediction Markets API REST API and WebSocket overview."
+description: "Base URLs, access model, pagination, time conventions, and errors for the Prediction Markets API."
+sidebarTitle: "API Overview"
 ---
 
-Prediction Markets API provides REST API for market discovery, market data, orders, positions, account data, and claims, plus WebSocket for real-time updates.
+Use the Prediction Markets API to query public market data and a Broker API Key to trade and manage accounts on behalf of your users. This page covers base URLs, authentication, pagination, and data formats.
 
 ## Base URL
 
@@ -11,8 +12,68 @@ Prediction Markets API provides REST API for market discovery, market data, orde
 https://api.dexbuilder.com
 ```
 
-Public market-data REST endpoints use `/api/v4/prediction` and do not require authentication. Private order, position, account, and claim endpoints use `/api/v4/broker/prediction`. Call private endpoints with a Broker API Key and pass the target user's wallet address in `X-User-Wallet-Address`. See [Broker API Key and signing](/en/api-reference/common/broker-authentication) and [Access on behalf of a user](/en/api-reference/common/sub-user-wallet). Private WebSocket subscriptions use the separate [Broker WebSocket authentication](/en/event-markets/websocket/authentication) flow.
+## REST Routes and Identity
 
-## Status fields
+| Type | Path Prefix |
+| --- | --- |
+| Public market data | `/api/v4/prediction` |
+| Broker requests on behalf of a user | `/api/v4/broker/prediction` |
 
-Market `status` describes the market state. REST order `status` uses `processing`, `open`, `matched`, `canceled`, and `failed`. A WebSocket message's `type` identifies the push message type. Interpret market, REST order, and WebSocket values according to their own endpoint or channel definitions.
+Public market-data endpoints do not require authentication. For orders, positions, accounts, and settlement on behalf of a user, use the dedicated Broker path and include `KEY`, `Timestamp`, `SIGN`, and `X-User-Wallet-Address`. The target wallet must belong to the current Broker. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication).
+
+## Endpoint Access Model
+
+| Endpoint Type | Authentication Required | Typical Capabilities |
+| --- | --- | --- |
+| Market discovery | No | Events, Markets, Tags |
+| Market data | No | Prices, Ticker, order books, historical data, candlesticks |
+| Trading | Yes | Place, query, and cancel orders |
+| Account | Yes | Positions, assets, balance, fee rates, user trades |
+| Settlement | Yes | Close positions, claims, fund processing |
+
+## Pagination
+
+List endpoints use cursor pagination:
+
+```json
+{"items":[],"next_cursor":"opaque-cursor"}
+```
+
+Pass the previous page's `next_cursor` unchanged as the next page's `cursor`. Do not parse or modify the cursor.
+
+## Time Conventions
+
+- Event and Market date fields generally use Unix seconds.
+- Range parameters such as `from` and `to` generally use Unix milliseconds.
+- Currency candlesticks use Unix seconds for `start_ts`, `end_ts`, and `history[].t`. Token price history uses Unix milliseconds for `from`, `to`, and time fields. For order and account lifecycle times, follow each endpoint's field descriptions.
+
+## Multilingual Fields
+
+Some text fields return language objects:
+
+```json
+{"en":"Yes","cn":"是","tw":"是"}
+```
+
+## Resource Identifiers
+
+Store and use returned `event_id`, `market_id`, `condition_id`, and `token_id` unchanged. Do not infer their format from examples or construct identifiers yourself. Treat identifiers documented as strings as strings.
+
+## Numeric Fields
+
+Prices, quantities, trading amounts, balances, fees, and other monetary fields generally return strings. Use Decimal precision to avoid binary floating-point errors.
+
+## State Fields
+
+Market `status` describes market state. REST order `status` uses `processing`, `open`, `matched`, `canceled`, and `failed`. WebSocket message `type` identifies the push message type. Parse market, REST order, and WebSocket channel states according to their respective definitions; do not share a single state enum.
+
+## Standard Errors
+
+Error responses contain `label` and `message`. Public market-data endpoints use `INVALID_PARAM_VALUE` for invalid parameters and `QUOTE_UNAVAILABLE` when the quote source is unavailable. Broker private business endpoints may use `INVALID_ARGUMENT` for invalid parameters. Follow the specific endpoint's error definitions.
+
+| HTTP Status | Description |
+| --- | --- |
+| `400` | Invalid request parameters or body |
+| `401` | Private endpoint authentication failed |
+| `404` | Resource does not exist or is currently not visible |
+| `503` | Upstream or service temporarily unavailable |

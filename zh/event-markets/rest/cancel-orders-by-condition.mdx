@@ -1,11 +1,25 @@
 ---
-title: "按市场条件批量撤单"
-description: "按市场条件批量撤单"
+title: "批量取消订单"
+description: "在 JSON 请求体中指定订单 ID，批量取消当前用户的未完成订单，并查询后续撤单结果。"
 openapi: "/openapi/event-markets.yaml DELETE /api/v4/broker/prediction/orders"
 ---
 
 <Note>
-  此接口仅供 Broker 使用。请求须携带 Broker API Key、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`。网关确认钱包属于当前 Broker 后转发。请按外部 `/api/v4/broker/...` 路径计算签名。详见[Broker API 认证与签名](/zh/event-markets/api/broker-authentication).
+  使用 Broker API Key 代表用户调用此接口。请求须携带 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，钱包须属于当前 Broker。请使用本页所列的完整请求路径生成签名，详见[Broker API 认证与签名](/zh/event-markets/api/broker-authentication)。
 </Note>
 
-按市场条件批量撤单。
+按指定订单 ID 批量请求撤单。请在 JSON Body 中传入逗号分隔的 `order_ids`，去重后为 1 至 100 个 ID。
+
+```http
+DELETE /api/v4/broker/prediction/orders HTTP/1.1
+Host: api.dexbuilder.com
+Content-Type: application/json
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET>
+
+{"order_ids":"<order_id_1>,<order_id_2>"}
+```
+
+签名须包含实际发送的 JSON Body。响应中的 `batch_id` 标识受理批次，`total_orders` 表示该批次订单数；请求受理不代表所有订单已经撤销。请通过订单查询或私有订单频道确认最终状态。

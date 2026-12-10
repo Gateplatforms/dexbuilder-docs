@@ -12,11 +12,11 @@ Base URL: `https://api.dexbuilder.com`
 
 | Parameter | Required | Description |
 | --- | --- | --- |
-| `symbol` | One of two | Case-insensitive currency code. Currently supported: `BTC`, `ETH`, `HYPE`, `XRP`, `SOL`, `DOGE`, and `BNB`. Use this parameter for new integrations. |
-| `tag_id` | One of two | Compatibility parameter: positive cryptocurrency tag ID; for example, BTC is `235`. Do not add the `ge_` prefix. |
-| `interval` | Yes | Display interval: `1m`, `5m`, `15m`, `1h`, `4h`, `1d`, `1w`, `1mon`, `1y`, or `all`. |
-| `start_ts` | No | Start time in Unix seconds; omit or pass `0` to use the server's default boundary rule. |
-| `end_ts` | No | End time in Unix seconds; omit or pass `0` to use the server's default boundary rule. |
+| `symbol` | One of two | Currency code, case-insensitive. Currently supports `BTC`, `ETH`, `HYPE`, `XRP`, `SOL`, `DOGE`, and `BNB`; recommended for new integrations. |
+| `tag_id` | One of two | Compatibility parameter: positive integer crypto tag ID, for example `235` for BTC; the `ge_` prefix is not accepted. |
+| `interval` | Yes | Display interval: `1m`, `5m`, `15m`, `1h`, `4h`, `1d`, `1w`, `1mon`, `1y`, `all`. |
+| `start_ts` | No | Start time in Unix seconds; omitted or `0` uses server defaults. |
+| `end_ts` | No | End time in Unix seconds; omitted or `0` uses server defaults. |
 
 Provide exactly one of `symbol` or `tag_id`. The `tag_id` parameter remains temporarily supported; existing integrations should migrate to `symbol`. When both boundaries are nonzero, `end_ts` must be greater than `start_ts`.
 
@@ -41,6 +41,6 @@ A successful response contains the currency pair, display interval, and candlest
 }
 ```
 
-`history[].t` is a Unix timestamp in seconds. Open, high, low, close, and volume are decimal strings. `source` is a data source name and is omitted when unavailable. Sources without volume may return `"0"`; no data returns an empty `history` array.
+`history[].t` is a Unix timestamp in seconds. Open, high, low, close, and volume are decimal strings. `source` is a data source name and is omitted when unavailable. Sources without volume may return `"0"`; no data returns `history: []`.
 
 Invalid parameters return HTTP 400 with `label` set to `INVALID_PARAM_VALUE`. An unavailable quote source returns HTTP 503 with `label` set to `QUOTE_UNAVAILABLE`.

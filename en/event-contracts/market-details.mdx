@@ -65,17 +65,17 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/markets/slug/<market_slu
 | `question` | Multilingual question object |
 | `condition_id` | Settlement Condition ID |
 | `outcomes` | Outcome array; each item contains `token_id` and `outcome` |
-| `status` | Current Market status |
+| `status` | Current Market state |
 | `closed` | Whether the Market is closed |
 | `accepting_orders` | Whether the Market currently accepts orders |
 | `enable_order_book` | Whether the order book is enabled |
 | `best_bid`, `best_ask` | Current best bid and ask |
 | `last_trade_price` | Latest trade price |
-| `min_order_size` | Minimum order size |
+| `min_order_size` | Minimum order quantity |
 | `tick_size` | Minimum price increment |
 | `neg_risk` | Whether Negative Risk settlement is used |
-| `start_date`, `end_date` | Market time fields, Unix seconds |
-| `resolved_at` | Resolution time after settlement |
+| `start_date`, `end_date` | Market times, Unix seconds |
+| `resolved_at` | Settlement time, when settled |
 | `winning_outcome`, `winning_token_id` | Winning outcome and corresponding Token ID |
 | `tags` | Tags associated with the Market |
 
@@ -91,7 +91,7 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/tokens/$TOKEN_ID/price"
 curl "https://api.dexbuilder.com/api/v4/event_contracts/tokens/$TOKEN_ID/ticker"
 ```
 
-The API returns Token IDs directly in the `outcomes` array, so no additional parsing of JSON-string Token lists is required.
+Use `outcomes[].token_id` unchanged and retain its string type.
 
 ## Query the Parent Event
 
@@ -101,4 +101,18 @@ Use the returned `event_id` to query the parent Event:
 curl "https://api.dexbuilder.com/api/v4/event_contracts/events/<event_id>"
 ```
 
-Public Market data does not require authentication. Private order, position, and account endpoints do require authentication.
+Public Market data does not require authentication. Private endpoints for orders, positions, and accounts require authentication.
+
+## Sports Markets and Trading Constraints
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `sports_market_type` | string | Sports market type; returned only when available |
+| `game_id` | string | Match ID; returned only when available |
+| `group_item_title` | object | Multilingual market group title; draw markets return the draw title |
+| `line` | string | Spread or totals line as a decimal string; returned only when available |
+| `limit_buy_min_shares` | string | Current minimum share requirement for limit buys, as a decimal string |
+
+Use `GET /markets?detail=true` to retrieve full Market fields in a list. The response still uses `items` and `next_cursor`. The default list returns summaries. Keep `detail` and all filters consistent when paginating.
+
+The list's `accepting_orders` is a state snapshot. Before placing an order, query the individual Market's latest trading state and validate against `tick_size`, `min_order_size`, and any applicable buy minimums.

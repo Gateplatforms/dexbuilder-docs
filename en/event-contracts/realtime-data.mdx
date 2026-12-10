@@ -14,13 +14,7 @@ Event Contracts:
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-For Event Contracts, use the separate product connection:
-
-```text
-wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
-```
-
-The examples below use the Event Contracts channel prefix `pred`. Event Contracts uses the corresponding `ec` prefix.
+The examples below connect to `wss://broker.dexbuilder.com/ws/dex-builder/event-contracts` and subscribe to `ec.*` channels. Prediction Markets uses its own endpoint, `wss://broker.dexbuilder.com/ws/dex-builder/prediction`, with `pred.*` channels. Accessing both products requires two separate connections.
 
 ## Subscribe to a Public Channel
 
@@ -42,7 +36,7 @@ A subscription request contains a request timestamp `t`, a client `id`, an opera
 }
 ```
 
-The server acknowledges the request and then sends channel data. Public channels require `items`; `all: true` is reserved for private channels.
+The server acknowledges the request before sending channel data. Public channels generally use `items`. `ec.sports_live` and private channels also support `{"all": true}`, which cannot be combined with `items`.
 
 ## Public Channels
 
@@ -50,11 +44,12 @@ The server acknowledges the request and then sends channel data. Public channels
 | --- | --- | --- |
 | `ec.trades` | `condition_id` | Matched trades |
 | `ec.depth` | `token_id`, `level` | Full order-book snapshots |
-| `ec.bbo` | `token_id` | Best bid/ask and last price |
-| `ec.status` | `market_id` | Market status and outcome prices |
+| `ec.bbo` | `token_id` | Best bid, best ask, and latest trade price |
+| `ec.status` | `market_id` | Market state and outcome prices |
 | `ec.cpi` | `symbol`, `interval` | Reference price updates |
 | `ec.candlestick` | `symbol`, `interval` | Candlestick updates |
-| `ec.oc_price` | `slug` or `market_id` | Price-to-beat and final-price updates |
+| `ec.oc_price` | `slug` or `market_id` | Target and final price updates |
+| `ec.sports_live` | `game_id` or `all: true` | Sports / esports scores and match state |
 
 ## Response Envelope
 
@@ -122,9 +117,11 @@ Example update:
 
 When a connection is interrupted:
 
-1. reconnect with backoff;
-2. restore public subscriptions;
-3. use REST endpoints such as `/api/v4/event_contracts/markets` and `/api/v4/event_contracts/tokens/{token_id}/ticker` to refresh authoritative state;
-4. deduplicate repeated updates using the channel key and timestamp.
+1. Reconnect with a backoff strategy.
+2. Restore public channel subscriptions.
+3. Refresh authoritative state using REST endpoints such as `/api/v4/event_contracts/markets` and `/api/v4/event_contracts/tokens/{token_id}/ticker`.
+4. Deduplicate messages using channel keys and timestamps.
 
-See [WebSocket Protocol](./websocket/protocol), [Public Channels](./websocket/public-channels), and [WebSocket Authentication](./websocket/authentication) for the complete protocol.
+See WebSocket Protocol, Public Channels, and WebSocket Authentication for the complete protocol.
+
+See [Public Channels](/en/event-contracts/websocket/public-channels) for sports live fields, snapshots, and all-match subscription rules.

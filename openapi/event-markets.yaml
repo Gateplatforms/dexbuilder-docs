@@ -14,7 +14,7 @@
     "/api/v4/prediction/events": {
       "get": {
         "summary": "查询事件列表",
-        "description": "查询事件列表",
+        "description": "查询事件列表\n默认只返回根事件。显式选择分类需传 tag_id/tag_slug，不在默认列表与 /tags 中。翻页须保留筛选条件。",
         "operationId": "query_events",
         "responses": {
           "200": {
@@ -55,7 +55,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本页最大记录数，范围 1 至 100，默认 20。"
           },
           {
             "name": "cursor",
@@ -63,7 +64,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一页返回的 next_cursor；请原样使用并保留筛选条件。"
           },
           {
             "name": "sort",
@@ -71,7 +73,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "排序字段：start_date、start_time、end_date 或 closed_time，默认为 start_date。"
           },
           {
             "name": "ascending",
@@ -79,7 +82,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "是否升序，默认为 false。"
           },
           {
             "name": "event_id",
@@ -87,7 +91,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 筛选；请原样使用事件接口返回的 ID。"
           },
           {
             "name": "slug",
@@ -95,7 +100,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按资源 slug 筛选。"
           },
           {
             "name": "tag_slug",
@@ -103,7 +109,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按标签 slug 筛选。"
           },
           {
             "name": "active",
@@ -111,7 +118,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "按资源是否活跃筛选。"
           },
           {
             "name": "closed",
@@ -119,7 +127,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "按资源是否关闭筛选。"
           },
           {
             "name": "start_date_min",
@@ -188,6 +197,25 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "parent_event_id",
+            "in": "query",
+            "required": false,
+            "description": "父事件 ID，不能与 event_id 或 slug 同传",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_children",
+            "in": "query",
+            "required": false,
+            "description": "需与 parent_event_id 同传，返回父事件与直接子事件，并内嵌每个事件自己的完整盘口",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ]
       }
@@ -236,7 +264,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 筛选；请原样使用事件接口返回的 ID。"
           }
         ]
       }
@@ -285,7 +314,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按资源 slug 筛选。"
           }
         ]
       }
@@ -301,7 +331,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MarketsPage"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MarketsPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MarketDetailsPage"
+                    }
+                  ]
                 }
               }
             }
@@ -334,7 +371,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本页最大记录数，范围 1 至 100，默认 20。"
           },
           {
             "name": "cursor",
@@ -342,7 +380,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一页返回的 next_cursor；请原样使用并保留筛选条件。"
           },
           {
             "name": "market_id",
@@ -350,7 +389,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市场 ID 筛选；请原样使用市场接口返回的 ID。"
           },
           {
             "name": "event_id",
@@ -358,7 +398,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 筛选；请原样使用事件接口返回的 ID。"
           },
           {
             "name": "slug",
@@ -366,7 +407,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按资源 slug 筛选。"
           },
           {
             "name": "condition_id",
@@ -374,7 +416,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市场条件 ID 筛选。"
           },
           {
             "name": "tag_slug",
@@ -382,7 +425,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按标签 slug 筛选。"
           },
           {
             "name": "active",
@@ -390,7 +434,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "按资源是否活跃筛选。"
           },
           {
             "name": "closed",
@@ -398,6 +443,17 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            },
+            "description": "按资源是否关闭筛选。"
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "required": false,
+            "description": "设置为 true 时返回完整市场详情，默认为摘要；翻页时保留此参数值",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ]
@@ -447,7 +503,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市场 ID 筛选；请原样使用市场接口返回的 ID。"
           }
         ]
       }
@@ -496,7 +553,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按资源 slug 筛选。"
           }
         ]
       }
@@ -545,7 +603,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市场 ID 筛选；请原样使用市场接口返回的 ID。"
           },
           {
             "name": "limit",
@@ -553,7 +612,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本页最大记录数，范围 1 至 100，默认 20。"
           },
           {
             "name": "cursor",
@@ -561,7 +621,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一页返回的 next_cursor；请原样使用并保留筛选条件。"
           }
         ]
       }
@@ -610,7 +671,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按结果代币 ID 筛选。"
           }
         ]
       }
@@ -659,7 +721,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按结果代币 ID 筛选。"
           }
         ]
       }
@@ -708,7 +771,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按结果代币 ID 筛选。"
           }
         ]
       }
@@ -757,7 +821,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按结果代币 ID 筛选。"
           },
           {
             "name": "depth",
@@ -768,7 +833,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "description": "每侧返回的最大价格档位数，范围 1 至 100，默认 20。"
           }
         ]
       }
@@ -776,7 +842,7 @@
     "/api/v4/prediction/tokens/{token_id}/price_history": {
       "get": {
         "summary": "查询价格历史",
-        "description": "查询价格历史",
+        "description": "查询指定 Token 的价格历史；from、to 均为 Unix 毫秒，单次范围最多 14 天。没有数据时 history 为空数组。",
         "operationId": "query_price_history",
         "responses": {
           "200": {
@@ -817,7 +883,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按结果代币 ID 筛选。"
           },
           {
             "name": "interval",
@@ -832,7 +899,8 @@
                 "4h",
                 "1d"
               ]
-            }
+            },
+            "description": "价格点间隔：5m、15m、1h、4h 或 1d。"
           },
           {
             "name": "from",
@@ -841,7 +909,8 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "起始时间，Unix 毫秒时间戳。"
           },
           {
             "name": "to",
@@ -850,7 +919,8 @@
             "schema": {
               "type": "integer",
               "minimum": 0
-            }
+            },
+            "description": "结束 Unix 毫秒时间戳，必须大于 from；单次范围最多 14 天。"
           }
         ]
       }
@@ -899,6 +969,17 @@
             "required": true,
             "schema": {
               "type": "string"
+            },
+            "description": "逗号分隔的 Token ID，最多 100 个不同 ID；重复值按首次出现去重。"
+          },
+          {
+            "name": "supplement",
+            "in": "query",
+            "required": false,
+            "description": "设置为 false 时，不额外查询缺少的成交价；price 可能为空字符串，best_bid/best_ask 仍按可用数据返回",
+            "schema": {
+              "type": "boolean",
+              "default": true
             }
           }
         ]
@@ -940,6 +1021,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -949,9 +1033,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "requestBody": {
@@ -966,23 +1047,28 @@
                 ],
                 "properties": {
                   "token_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
                   },
                   "side": {
                     "type": "string",
                     "enum": [
                       "BUY",
                       "SELL"
-                    ]
+                    ],
+                    "description": "交易方向，BUY 表示买入，SELL 表示卖出。"
                   },
                   "price": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "限价价格，十进制字符串；须符合市场 tick_size。"
                   },
                   "size": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "委托份额，十进制字符串；须满足相应交易模式的数量要求。"
                   },
                   "total_cost": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "订单预算金额，十进制字符串；按下单模式填写。"
                   },
                   "order_type": {
                     "type": "string",
@@ -1003,16 +1089,20 @@
                     "description": "下单模式：LIMIT 或 MARKET"
                   },
                   "client_order_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "接入方指定的订单标识，用于查询与跟踪订单。"
                   },
                   "post_only": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "是否仅作为 Maker 提供流动性。"
                   },
                   "sell_all": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "卖出时是否使用全部可用持仓。"
                   },
                   "expire_time": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "GTD 订单的到期时间，Unix 秒级时间戳。"
                   }
                 }
               }
@@ -1029,7 +1119,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1047,7 +1137,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1089,6 +1179,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1098,9 +1191,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1108,7 +1198,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1126,7 +1216,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1145,7 +1235,8 @@
                 "failed"
               ],
               "description": "REST 订单状态，使用小写值"
-            }
+            },
+            "description": "按 REST 订单状态筛选，使用小写状态值。"
           },
           {
             "name": "condition_id",
@@ -1153,7 +1244,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市场条件 ID 筛选。"
           },
           {
             "name": "event_id",
@@ -1161,7 +1253,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按事件 ID 筛选；请原样使用事件接口返回的 ID。"
           },
           {
             "name": "order_id",
@@ -1169,7 +1262,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按平台订单 ID 筛选。"
           },
           {
             "name": "client_order_id",
@@ -1177,7 +1271,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按接入方订单标识筛选。"
           },
           {
             "name": "sort_type",
@@ -1185,7 +1280,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "排序方式：created_at 或 updated_at；默认为 created_at。"
           },
           {
             "name": "cursor",
@@ -1193,7 +1289,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一页返回的 next_cursor；请原样使用并保留筛选条件。"
           },
           {
             "name": "from",
@@ -1201,7 +1298,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "起始时间，Unix 毫秒时间戳。"
           },
           {
             "name": "to",
@@ -1209,7 +1307,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "结束时间，Unix 毫秒时间戳。"
           },
           {
             "name": "limit",
@@ -1217,7 +1316,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本页返回的最大记录数。"
           }
         ],
         "security": [
@@ -1227,8 +1327,8 @@
         ]
       },
       "delete": {
-        "summary": "按市场条件批量撤单",
-        "description": "按市场条件批量撤单",
+        "summary": "批量取消订单",
+        "description": "根据指定订单 ID 批量请求撤单。JSON Body 中的 order_ids 不能为空，去重后最多 100 个。响应表示请求受理，不代表全部订单已撤销；请随后查询订单状态。",
         "operationId": "cancel_orders_by_condition",
         "responses": {
           "200": {
@@ -1261,6 +1361,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1270,9 +1373,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1280,7 +1380,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1298,15 +1398,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "condition_id",
-            "in": "query",
-            "required": false,
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1316,7 +1408,27 @@
           {
             "BrokerAPIKey": []
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "order_ids"
+                ],
+                "properties": {
+                  "order_ids": {
+                    "type": "string",
+                    "description": "逗号分隔的订单 ID；去重后为 1 至 100 个。",
+                    "example": "order-1,order-2"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v4/broker/prediction/orders/{order_id}": {
@@ -1355,6 +1467,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1364,9 +1479,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1374,7 +1486,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1392,7 +1504,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1403,7 +1515,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按平台订单 ID 筛选。"
           }
         ],
         "security": [
@@ -1447,6 +1560,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1456,9 +1572,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1466,7 +1579,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1484,7 +1597,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1495,7 +1608,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按平台订单 ID 筛选。"
           }
         ],
         "security": [
@@ -1541,6 +1655,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1550,9 +1667,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1560,7 +1674,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1578,7 +1692,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1589,15 +1703,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "condition_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
+            },
+            "description": "按事件 ID 筛选；请原样使用事件接口返回的 ID。"
           },
           {
             "name": "settlement_status",
@@ -1605,7 +1712,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按持仓结算状态筛选，例如 UNSETTLED 或 SETTLED。"
           },
           {
             "name": "cursor",
@@ -1613,7 +1721,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一页返回的 next_cursor；请原样使用并保留筛选条件。"
           },
           {
             "name": "limit",
@@ -1621,6 +1730,25 @@
             "required": false,
             "schema": {
               "type": "integer"
+            },
+            "description": "本页返回的最大记录数。"
+          },
+          {
+            "name": "market_id",
+            "in": "query",
+            "required": false,
+            "description": "按市场 ID 筛选；请原样使用市场接口返回的 ID。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "claimable",
+            "in": "query",
+            "required": false,
+            "description": "设为 true 时，只返回已结算且尚未领取的记录。",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -1667,6 +1795,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1676,9 +1807,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1686,7 +1814,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1704,7 +1832,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1715,7 +1843,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "账户持仓 ID。"
           }
         ],
         "security": [
@@ -1761,6 +1890,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1770,9 +1902,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1780,7 +1909,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1798,7 +1927,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1809,7 +1938,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "账户持仓 ID。"
           }
         ],
         "security": [
@@ -1855,6 +1985,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -1864,9 +1997,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -1874,7 +2004,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -1892,7 +2022,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -1903,7 +2033,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按市场条件 ID 筛选。"
           },
           {
             "name": "token_id",
@@ -1911,7 +2042,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按结果代币 ID 筛选。"
           },
           {
             "name": "order_id",
@@ -1919,7 +2051,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按平台订单 ID 筛选。"
           },
           {
             "name": "sort_type",
@@ -1927,7 +2060,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "排序方式：created_at、matched_at 或 updated_at；默认为 created_at。"
           },
           {
             "name": "cursor",
@@ -1935,7 +2069,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一页返回的 next_cursor；请原样使用并保留筛选条件。"
           },
           {
             "name": "from",
@@ -1943,7 +2078,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "起始时间，Unix 毫秒时间戳。"
           },
           {
             "name": "to",
@@ -1951,7 +2087,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "结束时间，Unix 毫秒时间戳。"
           },
           {
             "name": "limit",
@@ -1959,7 +2096,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本页返回的最大记录数。"
           }
         ],
         "security": [
@@ -2005,6 +2143,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -2014,9 +2155,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "security": [
@@ -2029,7 +2167,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2047,7 +2185,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2091,6 +2229,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -2100,9 +2241,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -2110,7 +2248,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2128,7 +2266,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2139,7 +2277,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本页返回的最大记录数。"
           },
           {
             "name": "cursor",
@@ -2147,6 +2286,34 @@
             "required": false,
             "schema": {
               "type": "string"
+            },
+            "description": "上一页返回的 next_cursor；请原样使用并保留筛选条件。"
+          },
+          {
+            "name": "bill_types",
+            "in": "query",
+            "required": false,
+            "description": "逗号分隔的账单展示类型：Buy、Sell、Fee、Claim、Refund、Transfer；未传时不按类型筛选。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "起始时间，Unix 毫秒时间戳。",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "结束时间，Unix 毫秒时间戳。",
+            "schema": {
+              "type": "integer"
             }
           }
         ],
@@ -2193,6 +2360,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -2202,9 +2372,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -2212,7 +2379,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2230,7 +2397,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2241,7 +2408,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "费率类别筛选条件。"
           }
         ],
         "security": [
@@ -2287,6 +2455,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -2296,9 +2467,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "security": [
@@ -2311,7 +2479,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2329,7 +2497,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2373,6 +2541,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -2382,9 +2553,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -2392,7 +2560,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2410,7 +2578,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2421,7 +2589,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按结果代币 ID 筛选。"
           }
         ],
         "security": [
@@ -2467,6 +2636,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -2476,9 +2648,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "requestBody": {
@@ -2489,7 +2658,8 @@
                 "type": "object",
                 "properties": {
                   "event_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "指定领取的事件 ID；未传时按当前账户可领取范围处理。"
                   }
                 }
               }
@@ -2506,7 +2676,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2524,7 +2694,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2568,6 +2738,9 @@
               }
             }
           },
+          "403": {
+            "description": "Broker 权限不足，或目标钱包未通过归属校验"
+          },
           "503": {
             "description": "服务暂时不可用",
             "content": {
@@ -2577,9 +2750,6 @@
                 }
               }
             }
-          },
-          "403": {
-            "description": "Broker 权限不足，或目标钱包未通过归属校验"
           }
         },
         "parameters": [
@@ -2587,7 +2757,7 @@
             "name": "Timestamp",
             "in": "header",
             "required": true,
-            "description": "Unix 秒级时间戳，与网关时间差不超过 60 秒",
+            "description": "当前 Unix 秒级时间戳，与服务端时间差不超过 60 秒。",
             "schema": {
               "type": "string"
             }
@@ -2605,7 +2775,7 @@
             "name": "X-User-Wallet-Address",
             "in": "header",
             "required": true,
-            "description": "目标终端用户的钱包地址；网关校验该钱包属于当前 Broker",
+            "description": "目标用户的钱包地址，须属于当前 Broker。",
             "schema": {
               "type": "string"
             }
@@ -2616,7 +2786,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "领取批次 ID。"
           }
         ],
         "security": [
@@ -2670,7 +2841,8 @@
             "required": false,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "本页最大记录数，范围 1 至 100，默认 20。"
           },
           {
             "name": "cursor",
@@ -2678,7 +2850,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "上一页返回的 next_cursor；请原样使用并保留筛选条件。"
           }
         ]
       }
@@ -2776,7 +2949,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "按资源 slug 筛选。"
           }
         ]
       }
@@ -2902,11 +3076,13 @@
         "properties": {
           "label": {
             "type": "string",
-            "example": "INVALID_ARGUMENT"
+            "example": "INVALID_ARGUMENT",
+            "description": "错误标识，用于程序判断错误类型。"
           },
           "message": {
             "type": "string",
-            "example": "invalid request"
+            "example": "invalid request",
+            "description": "便于阅读的错误说明。"
           }
         }
       },
@@ -2914,138 +3090,297 @@
         "type": "object",
         "properties": {
           "active": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否处于活跃状态。"
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "所属分类。 无可用值时可为 null。"
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否已经关闭。"
           },
           "closed_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "关闭时间，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "description": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多语言说明对象，语言键包括 en、cn、tw。 无可用值时可为 null。"
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "结束日期，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "图标 URL。 无可用值时可为 null。"
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "图片 URL。 无可用值时可为 null。"
           },
           "markets": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MarketSummary"
-            }
+            },
+            "description": "事件的市场预览，最多 20 个；更多市场通过市场列表查询。"
           },
           "markets_has_more": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "事件详情是否还有未展示的市场；为 true 时通过市场列表继续查询。"
           },
           "resolution_source": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "市场结果判定所依据的信息来源。 无可用值时可为 null。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "资源的可读标识，可用于按 slug 查询。"
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "开始日期，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "start_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "开始时间，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "关联标签列表。"
           },
           "title": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多语言标题对象，语言键包括 en、cn、tw；可用语言取决于数据。 无可用值时可为 null。"
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "累计成交量，十进制字符串。 无可用值时可为 null。"
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "页面左侧队伍在前；REST 比分按此顺序展示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "比赛 ID，用于 sports_live 频道订阅；请原样使用返回值"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失时省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比赛阶段；缺失时省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比赛计时；缺失时省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "体育/电竞标准化状态；结束状态优先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "比赛状态描述，不限定取值；判断比赛阶段时使用 match_status"
+          },
+          "game_start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比赛计划开赛时间，Unix 秒。优先取事件首个盘口的比赛时间（独赢盘口优先），缺失时回退事件的 start_time；仅体育 / 电竞事件且有可用时间时返回。",
+            "example": 1796846400
+          },
+          "game_end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比赛实际完赛时间，Unix 秒。数据源未提供时省略，即使 ended=true 也可能缺失；不等同于 end_date 或 closed_time。",
+            "example": 1796853127
           }
         },
-        "description": "响应对象。"
+        "description": "事件详情。"
       },
       "EventSummary": {
         "type": "object",
         "properties": {
           "active": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否处于活跃状态。"
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "所属分类。 无可用值时可为 null。"
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否已经关闭。"
           },
           "closed_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "关闭时间，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "结束日期，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "图标 URL。 无可用值时可为 null。"
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "图片 URL。 无可用值时可为 null。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "资源的可读标识，可用于按 slug 查询。"
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "开始日期，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "start_time": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "开始时间，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "关联标签列表。"
           },
           "title": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多语言标题对象，语言键包括 en、cn、tw；可用语言取决于数据。 无可用值时可为 null。"
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "累计成交量，十进制字符串。 无可用值时可为 null。"
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "页面左侧队伍在前；REST 比分按此顺序展示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "比赛 ID，用于 sports_live 频道订阅；请原样使用返回值"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失时省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比赛阶段；缺失时省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比赛计时；缺失时省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "体育/电竞事件始终返回，默认 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "体育/电竞标准化状态；结束状态优先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "比赛状态描述，不限定取值；判断比赛阶段时使用 match_status"
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            },
+            "description": "仅 parent_event_id 与 include_children=true 同传时内嵌本事件全部盘口；事件仍分页"
+          },
+          "game_start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比赛计划开赛时间，Unix 秒。优先取事件首个盘口的比赛时间（独赢盘口优先），缺失时回退事件的 start_time；仅体育 / 电竞事件且有可用时间时返回。",
+            "example": 1796846400
+          },
+          "game_end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比赛实际完赛时间，Unix 秒。数据源未提供时省略，即使 ended=true 也可能缺失；不等同于 end_date 或 closed_time。",
+            "example": 1796853127
           }
         },
-        "description": "响应对象。"
+        "description": "事件列表项。"
       },
       "EventsPage": {
         "type": "object",
@@ -3054,7 +3389,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EventSummary"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           },
           "next_cursor": {
             "type": "string",
@@ -3062,267 +3398,361 @@
             "description": "下一页游标；为 null 时表示没有更多结果。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "MarketDetail": {
         "type": "object",
         "properties": {
           "accepting_orders": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "当前是否接受新订单；下单前请检查该值。 无可用值时可为 null。"
           },
           "best_ask": {
-            "type": "string"
+            "type": "string",
+            "description": "最佳卖价，十进制字符串。"
           },
           "best_bid": {
-            "type": "string"
+            "type": "string",
+            "description": "最佳买价，十进制字符串。"
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "所属分类。 无可用值时可为 null。"
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否已经关闭。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场条件 ID；与 market_id、token_id 分别表示不同标识，请勿混用。"
           },
           "description": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多语言说明对象，语言键包括 en、cn、tw。 无可用值时可为 null。"
           },
           "enable_order_book": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "是否启用订单簿。 无可用值时可为 null。"
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "结束日期，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "icon": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "图标 URL。 无可用值时可为 null。"
           },
           "image": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "图片 URL。 无可用值时可为 null。"
           },
           "last_trade_price": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交价，十进制字符串。"
           },
           "limit_buy_min_shares": {
-            "type": "string"
+            "type": "string",
+            "description": "当前限价买入最小份额，十进制字符串；请读取返回值，不要在客户端固定。"
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场 ID；请原样使用市场接口返回的字符串。"
           },
           "min_order_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "市场最小下单份额，十进制字符串。 无可用值时可为 null。"
           },
           "neg_risk": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "是否属于负风险市场。 无可用值时可为 null。"
           },
           "outcomes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OutcomeRef"
-            }
+            },
+            "description": "市场结果列表，每项包含结果名称与对应的 token_id。"
           },
           "question": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多语言市场问题对象。 无可用值时可为 null。"
           },
           "resolution_source": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "市场结果判定所依据的信息来源。 无可用值时可为 null。"
           },
           "resolved_at": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "市场结算时间，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "资源的可读标识，可用于按 slug 查询。"
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "开始日期，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "市场状态：active 或 closed；是否可提交新订单还应检查 accepting_orders。"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "关联标签列表。"
           },
           "tick_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "价格最小变动单位，十进制字符串。 无可用值时可为 null。"
           },
           "uma_end_date": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结果确认时间的补充文本；仅用于展示，不据此推断订单或持仓状态。 无可用值时可为 null。"
           },
           "uma_end_date_iso": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结果确认时间的 ISO 文本；仅用于展示。 无可用值时可为 null。"
           },
           "uma_resolution_status": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结果确认的补充状态文本；不与市场或订单 status 共用枚举。 无可用值时可为 null。"
           },
           "uma_resolution_statuses": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结果确认状态的补充文本；请按字符串处理。 无可用值时可为 null。"
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "累计成交量，十进制字符串。 无可用值时可为 null。"
           },
           "volume_24hr": {
-            "type": "string"
+            "type": "string",
+            "description": "最近 24 小时成交量，十进制字符串；无可用行情时可为空字符串。"
           },
           "winning_outcome": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结算确认后的获胜结果。 无可用值时可为 null。"
           },
           "winning_token_id": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结算确认后的获胜结果代币 ID。 无可用值时可为 null。"
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "可选体育盘口类型"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "可选的比赛 ID"
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "可选多语言盘口分组标题"
+          },
+          "line": {
+            "type": "string",
+            "description": "可选盘口线，十进制字符串"
           }
         },
-        "description": "响应对象。"
+        "description": "完整市场详情。"
       },
       "MarketSummary": {
         "type": "object",
         "properties": {
           "best_ask": {
-            "type": "string"
+            "type": "string",
+            "description": "最佳卖价，十进制字符串。"
           },
           "best_bid": {
-            "type": "string"
+            "type": "string",
+            "description": "最佳买价，十进制字符串。"
           },
           "category": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "所属分类。 无可用值时可为 null。"
           },
           "closed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否已经关闭。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场条件 ID；与 market_id、token_id 分别表示不同标识，请勿混用。"
           },
           "end_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "结束日期，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "last_trade_price": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交价，十进制字符串。"
           },
           "limit_buy_min_shares": {
-            "type": "string"
+            "type": "string",
+            "description": "当前限价买入最小份额，十进制字符串；请读取返回值，不要在客户端固定。"
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场 ID；请原样使用市场接口返回的字符串。"
           },
           "outcomes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OutcomeRef"
-            }
+            },
+            "description": "市场结果列表，每项包含结果名称与对应的 token_id。"
           },
           "question": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多语言市场问题对象。 无可用值时可为 null。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "资源的可读标识，可用于按 slug 查询。"
           },
           "start_date": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "开始日期，Unix 秒级时间戳。 无可用值时可为 null。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "市场状态：active 或 closed；是否可提交新订单还应检查 accepting_orders。"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "关联标签列表。"
           },
           "uma_end_date": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结果确认时间的补充文本；仅用于展示，不据此推断订单或持仓状态。 无可用值时可为 null。"
           },
           "uma_end_date_iso": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结果确认时间的 ISO 文本；仅用于展示。 无可用值时可为 null。"
           },
           "uma_resolution_status": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结果确认的补充状态文本；不与市场或订单 status 共用枚举。 无可用值时可为 null。"
           },
           "uma_resolution_statuses": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "结果确认状态的补充文本；请按字符串处理。 无可用值时可为 null。"
           },
           "volume": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "累计成交量，十进制字符串。 无可用值时可为 null。"
           },
           "volume_24hr": {
-            "type": "string"
+            "type": "string",
+            "description": "最近 24 小时成交量，十进制字符串；无可用行情时可为空字符串。"
+          },
+          "sports_market_type": {
+            "type": "string",
+            "description": "可选体育盘口类型"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "可选的比赛 ID"
+          },
+          "group_item_title": {
+            "type": "object",
+            "description": "可选多语言盘口分组标题"
+          },
+          "line": {
+            "type": "string",
+            "description": "可选盘口线，十进制字符串"
           }
         },
-        "description": "响应对象。"
+        "description": "市场摘要。"
       },
       "OutcomeRef": {
         "type": "object",
         "properties": {
           "outcome": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多语言市场结果名称。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "ServerTimeResponse": {
         "type": "object",
         "properties": {
           "server_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "服务器当前时间，Unix 毫秒时间戳。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "TagSummary": {
         "type": "object",
         "properties": {
           "label": {
             "type": "object",
-            "nullable": true
+            "nullable": true,
+            "description": "多语言标签名称。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "资源的可读标识，可用于按 slug 查询。"
           },
           "tag_id": {
-            "type": "string"
+            "type": "string",
+            "description": "标签 ID。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "TagsPage": {
         "type": "object",
@@ -3331,7 +3761,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagSummary"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           },
           "next_cursor": {
             "type": "string",
@@ -3339,23 +3770,36 @@
             "description": "下一页游标；为 null 时表示没有更多结果。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "TokenBatchPriceItem": {
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交价，十进制字符串；无可用成交价时为空字符串。"
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "数据对应的时间，Unix 毫秒时间戳。 无可用值时可为 null。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
+          },
+          "best_bid": {
+            "type": "string",
+            "description": "最佳买价；缺失为 null",
+            "nullable": true
+          },
+          "best_ask": {
+            "type": "string",
+            "description": "最佳卖价；缺失为 null",
+            "nullable": true
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "TokenPriceHistoryResponse": {
         "type": "object",
@@ -3364,29 +3808,34 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TokenPricePoint"
-            }
+            },
+            "description": "按时间排列的历史数据点列表。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "TokenPriceResponse": {
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交价，十进制字符串；无可用成交价时为空字符串。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "最近成交方向，BUY 或 SELL；未知时为空字符串。"
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "数据对应的时间，Unix 毫秒时间戳。 无可用值时可为 null。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "TokenPricesResponse": {
         "type": "object",
@@ -3395,35 +3844,41 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TokenBatchPriceItem"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "TokenTickerResponse": {
         "type": "object",
         "properties": {
           "best_ask": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "最佳卖价，十进制字符串。 无可用值时可为 null。"
           },
           "best_bid": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "最佳买价，十进制字符串。 无可用值时可为 null。"
           },
           "last_price": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "最近成交价，十进制字符串。 无可用值时可为 null。"
           },
           "timestamp": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "数据对应的时间，Unix 毫秒时间戳。 无可用值时可为 null。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "TokenPricePoint": {
         "type": "object",
@@ -3434,79 +3889,127 @@
           },
           "t": {
             "type": "integer",
-            "description": "Unix 毫秒时间戳。"
+            "description": "价格点时间，Unix 毫秒时间戳。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "AccountBookItem": {
         "type": "object",
         "properties": {
           "amount": {
-            "type": "string"
+            "type": "string",
+            "description": "金额，十进制字符串。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场条件 ID；与 market_id、token_id 分别表示不同标识，请勿混用。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "创建时间，Unix 毫秒时间戳。"
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "资产币种。"
           },
           "direction": {
-            "type": "string"
+            "type": "string",
+            "description": "资金方向；in 表示流入，out 表示流出。"
           },
           "related_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "关联订单 ID；无关联订单时可能省略。"
+          },
+          "ui_type": {
+            "type": "string",
+            "description": "账单展示类型，例如 Buy、Sell、Fee、Claim、Refund、Transfer。"
+          },
+          "after_balance": {
+            "type": "string",
+            "description": "账单发生后的余额，保留两位小数；无值时为空字符串。"
+          },
+          "size": {
+            "type": "string",
+            "description": "Buy、Sell、Claim 记录的关联份额；费用与划转记录可为空字符串。"
+          },
+          "outcome": {
+            "type": "string",
+            "description": "对应的市场结果。"
+          },
+          "order_mode": {
+            "type": "string",
+            "description": "下单模式：LIMIT 表示限价，MARKET 表示市价。"
+          },
+          "order_type": {
+            "type": "string",
+            "description": "订单有效方式：GTC、GTD、FOK 或 FAK。"
+          },
+          "avg_open_price": {
+            "type": "string",
+            "description": "账单关联的成交价格，最多保留两位小数；无值时省略。"
+          },
+          "is_win": {
+            "type": "integer",
+            "description": "账单关联的结果标记；无值时省略。"
           }
         },
-        "description": "响应对象。"
+        "description": "账户账单记录。"
       },
       "AssetsResp": {
         "type": "object",
         "properties": {
           "daily_pnl": {
-            "type": "string"
+            "type": "string",
+            "description": "当日盈亏金额，十进制字符串。"
           },
           "daily_pnl_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "当日盈亏率，按返回的字符串解析。"
           },
           "fund_total": {
-            "type": "string"
+            "type": "string",
+            "description": "当前产品资产总额，十进制字符串。"
           },
           "prediction_market_asset": {
-            "type": "string"
+            "type": "string",
+            "description": "预测市场资产总额，十进制字符串。"
           },
           "prediction_position_value": {
-            "type": "string"
+            "type": "string",
+            "description": "预测市场持仓估值合计，十进制字符串。"
           },
           "spot_usdt_balance": {
-            "type": "string"
+            "type": "string",
+            "description": "现货 USDT 余额，十进制字符串。"
           },
           "unclaimed_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "待领取金额的兼容字段，当前返回 0；领取信息请使用对应的可领取资产接口。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "CancelBatchAcceptResp": {
         "type": "object",
         "properties": {
           "batch_id": {
-            "type": "string"
+            "type": "string",
+            "description": "批量撤单请求的受理标识。"
           },
           "status": {
             "type": "string",
             "enum": [
               "accepted"
-            ]
+            ],
+            "description": "批量撤单受理状态，accepted 表示请求已受理。"
           },
           "total_orders": {
-            "type": "integer"
+            "type": "integer",
+            "description": "批次中的订单数量。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "CancelOrderAcceptResp": {
         "type": "object",
@@ -3515,121 +4018,146 @@
             "type": "string",
             "enum": [
               "accepted"
-            ]
+            ],
+            "description": "撤单请求受理状态；accepted 表示请求已受理，不代表订单已经撤销。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台订单 ID。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "订单处理状态；最终撤单结果通过订单查询确认。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "ClaimRecordResp": {
         "type": "object",
         "properties": {
           "completed_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "领取批次完成时间，Unix 毫秒时间戳；尚未完成时可能省略。"
           },
           "failed_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "领取失败的记录数。"
           },
           "initiated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "领取批次发起时间，Unix 毫秒时间戳。"
           },
           "record_id": {
-            "type": "string"
+            "type": "string",
+            "description": "领取批次 ID，用于查询领取进度。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "当前资源或操作的状态，按所属接口的状态定义解析。"
           },
           "success_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "领取成功的记录数。"
           },
           "total_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "批次中的记录总数。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "ClaimsAvailableByTokenResp": {
         "type": "object",
         "properties": {
           "claimable_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "可领取金额，十进制字符串。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "position_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "对应的持仓记录数。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "ClaimsAvailableEvent": {
         "type": "object",
         "properties": {
           "claimable_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "可领取金额，十进制字符串。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "position_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "对应的持仓记录数。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "ClaimsAvailableResp": {
         "type": "object",
         "properties": {
           "event_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "具有可领取资产的事件数。"
           },
           "events": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClaimsAvailableEvent"
-            }
+            },
+            "description": "按事件分组的可领取资产摘要。"
           },
           "total_claimable_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "可领取金额合计，十进制字符串。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "ClosePositionAcceptResp": {
         "type": "object",
         "properties": {
           "position_id": {
-            "type": "string"
+            "type": "string",
+            "description": "账户持仓 ID，用于查询单个持仓；不同于 token_id。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "平仓请求受理状态，accepted 表示已受理；请随后查询持仓和成交。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "FeeQueryItem": {
         "type": "object",
         "properties": {
           "category": {
-            "type": "string"
+            "type": "string",
+            "description": "所属分类。"
           },
           "fee_mode": {
-            "type": "string"
+            "type": "string",
+            "description": "手续费计费模式。"
           },
           "maker_fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "Maker 费率，十进制字符串。"
           },
           "taker_fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "Taker 费率，十进制字符串。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "FeeResp": {
         "type": "object",
@@ -3638,34 +4166,42 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FeeQueryItem"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "OrderDetailResp": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "接入方指定的订单标识，用于查询与跟踪订单。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场条件 ID；与 market_id、token_id 分别表示不同标识，请勿混用。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "创建时间，Unix 毫秒时间戳。"
           },
           "error_code": {
-            "type": "string"
+            "type": "string",
+            "description": "订单失败时的错误标识；无错误时可为 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "expire_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "GTD 订单的到期时间，Unix 秒级时间戳。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台订单 ID。"
           },
           "order_mode": {
             "type": "string",
@@ -3686,22 +4222,28 @@
             "description": "订单有效方式：GTC、GTD、FOK 或 FAK"
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "对应的市场结果。"
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "价格，十进制字符串。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "交易方向，BUY 表示买入，SELL 表示卖出。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份额数量，十进制字符串。"
           },
           "size_left": {
-            "type": "string"
+            "type": "string",
+            "description": "未成交的剩余份额，十进制字符串。"
           },
           "size_matched": {
-            "type": "string"
+            "type": "string",
+            "description": "已成交份额，十进制字符串。"
           },
           "status": {
             "type": "string",
@@ -3712,40 +4254,49 @@
               "canceled",
               "failed"
             ],
-            "description": "REST 订单状态，使用小写值"
+            "description": "REST 订单状态：processing、open、matched、canceled 或 failed。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "最后更新时间，Unix 毫秒时间戳。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "OrderListItem": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "接入方指定的订单标识，用于查询与跟踪订单。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场条件 ID；与 market_id、token_id 分别表示不同标识，请勿混用。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "创建时间，Unix 毫秒时间戳。"
           },
           "error_code": {
-            "type": "string"
+            "type": "string",
+            "description": "订单失败时的错误标识；无错误时可为 null。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "expire_time": {
-            "type": "integer"
+            "type": "integer",
+            "description": "GTD 订单的到期时间，Unix 秒级时间戳。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台订单 ID。"
           },
           "order_mode": {
             "type": "string",
@@ -3766,22 +4317,28 @@
             "description": "订单有效方式：GTC、GTD、FOK 或 FAK"
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "对应的市场结果。"
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "价格，十进制字符串。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "交易方向，BUY 表示买入，SELL 表示卖出。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份额数量，十进制字符串。"
           },
           "size_left": {
-            "type": "string"
+            "type": "string",
+            "description": "未成交的剩余份额，十进制字符串。"
           },
           "size_matched": {
-            "type": "string"
+            "type": "string",
+            "description": "已成交份额，十进制字符串。"
           },
           "status": {
             "type": "string",
@@ -3792,178 +4349,257 @@
               "canceled",
               "failed"
             ],
-            "description": "REST 订单状态，使用小写值"
+            "description": "REST 订单状态：processing、open、matched、canceled 或 failed。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "最后更新时间，Unix 毫秒时间戳。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "PlaceOrderAcceptResp": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "接入方指定的订单标识，用于查询与跟踪订单。"
           },
           "created_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "创建时间，Unix 毫秒时间戳。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台订单 ID。"
           },
           "status": {
             "type": "string",
             "enum": [
               "processing"
-            ]
+            ],
+            "description": "请求受理状态，固定为 processing；不表示订单已经成交。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "PositionItem": {
         "type": "object",
         "properties": {
           "available_size": {
-            "type": "string"
+            "type": "string",
+            "description": "当前可用份额，不包含已冻结份额，十进制字符串。"
           },
           "avg_open_price": {
-            "type": "string"
+            "type": "string",
+            "description": "平均开仓价格，十进制字符串。"
           },
           "claimable_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "兼容字段，当前固定返回 0；可领取金额请通过可领取资产接口查询。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "locked_size": {
-            "type": "string"
+            "type": "string",
+            "description": "当前冻结份额，十进制字符串。"
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "对应的市场结果。"
           },
           "position_id": {
-            "type": "string"
+            "type": "string",
+            "description": "账户持仓 ID，用于查询单个持仓；不同于 token_id。"
           },
           "position_value": {
-            "type": "string"
+            "type": "string",
+            "description": "持仓参考价值，十进制字符串；无可用估值时可为 null 或 --。"
           },
           "settlement_status": {
-            "type": "string"
+            "type": "string",
+            "description": "持仓结算状态，例如 UNSETTLED、SETTLED；请与订单状态分别解析。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份额数量，十进制字符串。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "最后更新时间，Unix 毫秒时间戳。"
           },
           "won": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否获胜；尚未结算或结果无法用胜负表示时为 null。"
+          },
+          "mark_price": {
+            "type": "string",
+            "description": "持仓参考估值单价，十进制字符串；无可用估值时可为 null 或 --。",
+            "nullable": true
+          },
+          "open_cost": {
+            "type": "string",
+            "description": "持仓开仓成本，十进制字符串；无值时可能为空字符串。"
+          },
+          "action_type": {
+            "type": "string",
+            "description": "结算展示类型：win、lose、draw；无对应展示动作时为空字符串。"
+          },
+          "display_amount": {
+            "type": "string",
+            "description": "结算展示金额；win 为可领取金额，lose 为开仓成本，draw 为对应领取金额。"
           }
         },
-        "description": "响应对象。"
+        "description": "账户持仓信息。"
       },
       "PositionListItem": {
         "type": "object",
         "properties": {
           "available_size": {
-            "type": "string"
+            "type": "string",
+            "description": "当前可用份额，不包含已冻结份额，十进制字符串。"
           },
           "avg_open_price": {
-            "type": "string"
+            "type": "string",
+            "description": "平均开仓价格，十进制字符串。"
           },
           "claimable_amount": {
-            "type": "string"
+            "type": "string",
+            "description": "兼容字段，当前固定返回 0；可领取金额请通过可领取资产接口查询。"
           },
           "event_id": {
-            "type": "string"
+            "type": "string",
+            "description": "事件 ID；请原样使用事件接口返回的字符串。"
           },
           "locked_size": {
-            "type": "string"
+            "type": "string",
+            "description": "当前冻结份额，十进制字符串。"
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "description": "对应的市场结果。"
           },
           "position_id": {
-            "type": "string"
+            "type": "string",
+            "description": "账户持仓 ID，用于查询单个持仓；不同于 token_id。"
           },
           "position_value": {
-            "type": "string"
+            "type": "string",
+            "description": "持仓参考价值，十进制字符串；无可用估值时可为 null 或 --。"
           },
           "settlement_status": {
-            "type": "string"
+            "type": "string",
+            "description": "持仓结算状态，例如 UNSETTLED、SETTLED；请与订单状态分别解析。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份额数量，十进制字符串。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           },
           "updated_at": {
-            "type": "integer"
+            "type": "integer",
+            "description": "最后更新时间，Unix 毫秒时间戳。"
           },
           "won": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "是否获胜；尚未结算或结果无法用胜负表示时为 null。"
+          },
+          "mark_price": {
+            "type": "string",
+            "description": "持仓参考估值单价，十进制字符串；无可用估值时可为 null 或 --。",
+            "nullable": true
+          },
+          "open_cost": {
+            "type": "string",
+            "description": "持仓开仓成本，十进制字符串；无值时可能为空字符串。"
+          },
+          "action_type": {
+            "type": "string",
+            "description": "结算展示类型：win、lose、draw；无对应展示动作时为空字符串。"
+          },
+          "display_amount": {
+            "type": "string",
+            "description": "结算展示金额；win 为可领取金额，lose 为开仓成本，draw 为对应领取金额。"
           }
         },
-        "description": "响应对象。"
+        "description": "账户持仓列表项。"
       },
       "SubmitClaimResp": {
         "type": "object",
         "properties": {
           "record_id": {
-            "type": "string"
+            "type": "string",
+            "description": "领取批次 ID，用于查询领取进度。"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "当前资源或操作的状态，按所属接口的状态定义解析。"
           },
           "total_count": {
-            "type": "integer"
+            "type": "integer",
+            "description": "批次中的记录总数。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "UserTradeItem": {
         "type": "object",
         "properties": {
           "client_order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "接入方指定的订单标识，用于查询与跟踪订单。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场条件 ID；与 market_id、token_id 分别表示不同标识，请勿混用。"
           },
           "fee_rate": {
-            "type": "string"
+            "type": "string",
+            "description": "该笔成交适用的费率，十进制字符串。"
           },
           "order_id": {
-            "type": "string"
+            "type": "string",
+            "description": "平台订单 ID。"
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "价格，十进制字符串。"
           },
           "role": {
-            "type": "string"
+            "type": "string",
+            "description": "成交角色，Maker 表示提供流动性，Taker 表示消耗流动性；以实际返回的大小写为准。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "交易方向，BUY 表示买入，SELL 表示卖出。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份额数量，十进制字符串。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           },
           "trade_id": {
-            "type": "string"
+            "type": "string",
+            "description": "成交记录 ID。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "EventMarketsAccountBookResponse": {
         "type": "object",
@@ -3972,13 +4608,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountBookItem"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一页游标；为 null 时表示没有后续页。请原样传入 cursor，并保留筛选条件。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "EventMarketsOrderListResponse": {
         "type": "object",
@@ -3987,13 +4625,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderListItem"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一页游标；为 null 时表示没有后续页。请原样传入 cursor，并保留筛选条件。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "EventMarketsPositionListResponse": {
         "type": "object",
@@ -4002,13 +4642,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PositionListItem"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一页游标；为 null 时表示没有后续页。请原样传入 cursor，并保留筛选条件。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "EventMarketsUserTradesResponse": {
         "type": "object",
@@ -4017,13 +4659,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserTradeItem"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "下一页游标；为 null 时表示没有后续页。请原样传入 cursor，并保留筛选条件。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口响应数据。"
       },
       "MarketsPage": {
         "type": "object",
@@ -4032,7 +4676,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MarketSummary"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           },
           "next_cursor": {
             "type": "string",
@@ -4046,53 +4691,65 @@
         "type": "object",
         "properties": {
           "final_price": {
-            "type": "string"
+            "type": "string",
+            "description": "事件窗口的最终价，十进制字符串；尚未生成时可为空字符串。"
           },
           "price_to_beat": {
-            "type": "string"
+            "type": "string",
+            "description": "事件窗口的目标价，十进制字符串；尚未就绪时可为空字符串。"
           },
           "slug": {
-            "type": "string"
+            "type": "string",
+            "description": "资源的可读标识，可用于按 slug 查询。"
           },
           "status": {
             "type": "string",
             "enum": [
               "not_ready",
               "unsupported"
-            ]
+            ],
+            "description": "参考价格可用状态：not_ready 表示尚未就绪，unsupported 表示不支持；正常响应可省略。"
           }
         },
-        "description": "响应对象。"
+        "description": "接口数据对象。"
       },
       "Trade": {
         "type": "object",
         "properties": {
           "trade_id": {
-            "type": "string"
+            "type": "string",
+            "description": "成交记录 ID。"
           },
           "market_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场 ID；请原样使用市场接口返回的字符串。"
           },
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场条件 ID；与 market_id、token_id 分别表示不同标识，请勿混用。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           },
           "side": {
-            "type": "string"
+            "type": "string",
+            "description": "交易方向，BUY 表示买入，SELL 表示卖出。"
           },
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "价格，十进制字符串。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份额数量，十进制字符串。"
           },
           "timestamp": {
             "type": "integer",
             "description": "成交时间，Unix 毫秒。"
           }
-        }
+        },
+        "description": "接口数据对象。"
       },
       "TradesPage": {
         "type": "object",
@@ -4101,7 +4758,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Trade"
-            }
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
           },
           "next_cursor": {
             "type": "string",
@@ -4115,10 +4773,12 @@
         "type": "object",
         "properties": {
           "price": {
-            "type": "string"
+            "type": "string",
+            "description": "价格，十进制字符串。"
           },
           "size": {
-            "type": "string"
+            "type": "string",
+            "description": "份额数量，十进制字符串。"
           }
         },
         "description": "盘口档位。"
@@ -4127,10 +4787,12 @@
         "type": "object",
         "properties": {
           "condition_id": {
-            "type": "string"
+            "type": "string",
+            "description": "市场条件 ID；与 market_id、token_id 分别表示不同标识，请勿混用。"
           },
           "token_id": {
-            "type": "string"
+            "type": "string",
+            "description": "结果代币标识；请原样使用 outcomes[].token_id，按字符串保存。"
           },
           "timestamp": {
             "type": "integer",
@@ -4146,29 +4808,35 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderBookLevel"
-            }
+            },
+            "description": "买盘价格档位，按价格从高到低排列；无买盘时为空数组。"
           },
           "asks": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrderBookLevel"
-            }
+            },
+            "description": "卖盘价格档位，按价格从低到高排列；无卖盘时为空数组。"
           },
           "min_order_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "市场最小下单份额，十进制字符串。 无可用值时可为 null。"
           },
           "tick_size": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "价格最小变动单位，十进制字符串。 无可用值时可为 null。"
           },
           "neg_risk": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "是否属于负风险市场。 无可用值时可为 null。"
           },
           "last_trade_price": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "最近成交价，十进制字符串。 无可用值时可为 null。"
           }
         },
         "description": "市场订单簿响应。"
@@ -4187,19 +4855,23 @@
         "properties": {
           "t": {
             "type": "integer",
-            "description": "Unix 秒时间戳。"
+            "description": "K 线起始时间，Unix 秒级时间戳。"
           },
           "o": {
-            "type": "string"
+            "type": "string",
+            "description": "K 线开盘价，十进制字符串。"
           },
           "h": {
-            "type": "string"
+            "type": "string",
+            "description": "K 线最高价，十进制字符串。"
           },
           "l": {
-            "type": "string"
+            "type": "string",
+            "description": "K 线最低价，十进制字符串。"
           },
           "c": {
-            "type": "string"
+            "type": "string",
+            "description": "K 线收盘价，十进制字符串。"
           },
           "v": {
             "type": "string",
@@ -4221,11 +4893,12 @@
             "description": "币种交易对标识。"
           },
           "interval": {
-            "type": "string"
+            "type": "string",
+            "description": "K 线时间档位；实际柱宽见 K 线接口说明。"
           },
           "source": {
             "type": "string",
-            "description": "数据源名称；上游未提供时省略。"
+            "description": "行情数据源名称；无可用数据时省略。"
           },
           "history": {
             "type": "array",
@@ -4235,6 +4908,78 @@
             }
           }
         }
+      },
+      "TeamSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "队伍 ID。"
+          },
+          "name": {
+            "type": "object",
+            "nullable": true,
+            "description": "多语言队伍名称。 无可用值时可为 null。"
+          },
+          "alias": {
+            "type": "object",
+            "nullable": true,
+            "description": "多语言队伍别名。 无可用值时可为 null。"
+          },
+          "abbreviation": {
+            "type": "object",
+            "nullable": true,
+            "description": "多语言队伍缩写。 无可用值时可为 null。"
+          },
+          "logo": {
+            "type": "string",
+            "description": "队标"
+          },
+          "color": {
+            "type": "string",
+            "description": "颜色"
+          },
+          "league": {
+            "type": "string",
+            "description": "联赛"
+          },
+          "record": {
+            "type": "string",
+            "description": "战绩"
+          },
+          "provider_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "外部数据源中的队伍 ID。"
+          },
+          "match_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "队伍身份匹配键；详情可能更完整"
+          }
+        },
+        "description": "比赛队伍信息。"
+      },
+      "MarketDetailsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDetail"
+            },
+            "description": "当前页的数据列表；无符合条件的记录时为空数组。"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "下一页游标；为 null 时表示没有后续页。请原样传入 cursor，并保留筛选条件。"
+          }
+        },
+        "description": "接口响应数据。"
       }
     },
     "securitySchemes": {

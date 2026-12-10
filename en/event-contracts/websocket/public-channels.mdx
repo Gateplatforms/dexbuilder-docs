@@ -1,6 +1,7 @@
 ---
 title: "Public Channels"
-description: "Public Event Contracts API WebSocket channels."
+description: "Subscribe to public Event Contracts trades, depth, BBO, prices, and market state."
+sidebarTitle: "Public Channels"
 ---
 
 Public channels do not require authentication.
@@ -74,16 +75,10 @@ Subscribe with `token_id` and `level`. Supported levels are 5, 10, 20, and 50. T
     "level": 20,
     "full": true,
     "bids": [
-      [
-        "0.44",
-        "100"
-      ]
+      ["0.44", "100"]
     ],
     "asks": [
-      [
-        "0.46",
-        "80"
-      ]
+      ["0.46", "80"]
     ],
     "hash": "book-hash",
     "ts": 1720000000123
@@ -225,4 +220,43 @@ Subscribe with `slug` or `market_id`. Configured crypto windows can also use `sy
 }
 ```
 
-Unless a field is explicitly documented as seconds, timestamps are Unix timestamps in milliseconds.
+Unless a field explicitly specifies seconds, timestamps are Unix timestamps in milliseconds.
+
+## `ec.sports_live`
+
+Subscribe to real-time sports / esports match updates using the string `game_id` from the event response. No authentication is required. Do not substitute `event_id` or `market_id` for the match ID.
+
+```json
+{
+  "t": 1720000000123,
+  "id": "sports-1",
+  "op": "subscribe",
+  "ch": "ec.sports_live",
+  "payload": {"items": [{"game_id": "999001"}]}
+}
+```
+
+You can also replace the entire `payload` with `{"all": true}` to receive subsequent updates for all matches. Do not combine `all` with `items`. An all-match subscription does not return an initial snapshot of all matches. A subscription by `game_id` may receive an initial snapshot only when cached data exists. Query REST event details first if you need initial state.
+
+```json
+{
+  "t": 1720000000124,
+  "trace_id": "trace-1",
+  "type": "update",
+  "ch": "ec.sports_live",
+  "err": null,
+  "result": {
+    "game_id": "999001",
+    "score": "2-1",
+    "live": true,
+    "ended": false,
+    "period": "Q2",
+    "elapsed": "08:11",
+    "status": "live"
+  }
+}
+```
+
+`result.game_id` is the match ID. `score`, `period`, `elapsed`, and `status` are returned only when available; `live` and `ended` may also be omitted. `status` is a match state description and does not use the REST `match_status` enum. WebSocket scores may follow a different order from the REST teams array. To display scores by team, query REST event details and use `teams` and `score` from the same response.
+
+To unsubscribe, use the same channel and payload with `op` changed to `unsubscribe`. Replace request `t` with the current Unix millisecond timestamp.

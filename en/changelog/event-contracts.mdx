@@ -5,6 +5,74 @@ description: "Announcements about Event Contracts API capabilities and interface
 
 This page records Event Contracts API releases and interface updates. Refer to the linked API documentation for integration details.
 
+<Update label="1.6.0 · Release date pending" description="REST API 1.6.0: sports and esports match times">
+  ## REST API 1.6.0
+
+  Release date: pending. This entry describes a planned release.
+
+  - Event lists and event details by ID or slug add `game_start_time` and `game_end_time`, both in Unix seconds.
+  - `game_start_time` is the scheduled match start time. `game_end_time` is the recorded actual finish time; it may be absent even for a finished match. It does not represent a market's end or close time.
+  - The fields are returned only for sports / esports events when the corresponding time is available. Existing filters and pagination remain unchanged.
+
+  See [List Events](/en/event-contracts/rest/query-events), [Get Event](/en/event-contracts/rest/query-event), and [Get Event by Slug](/en/event-contracts/rest/query-event-by-slug).
+</Update>
+
+<Update label="1.5.0 / 1.4.0 · Release date pending" description="REST API 1.5.0 / WebSocket 1.4.0: sports, esports, and market-data updates">
+  ## REST API 1.5.0 / WebSocket 1.4.0
+
+  Release date: pending. This entry describes a planned release.
+
+  ### New Capabilities
+
+  - **Sports and esports match data**: Event lists and details add teams, match IDs, scores, phases, clocks, and match state fields for match lists and detail views. Use `match_status` to determine the match phase. See [List Events](/en/event-contracts/rest/query-events).
+  - **Parent and child event queries**: Use `parent_event_id` and `include_children=true` to retrieve a parent event and its direct children, including each event's complete markets, for displaying different markets for the same match together. Events remain paginated using `limit` and `cursor`. See [List Events](/en/event-contracts/rest/query-events).
+  - **Full market lists**: `GET /api/v4/event_contracts/markets` adds optional `detail=true` to return full market fields, including trading constraints, directly in lists. Sports markets add `sports_market_type`, `game_id`, `group_item_title`, and `line`. See [List Markets](/en/event-contracts/rest/query-markets).
+  - **Batch quotes**: `GET /api/v4/event_contracts/tokens/prices` adds `best_bid` and `best_ask`. For batch polling, set `supplement=false` to skip additional lookups for missing trade prices. See [Batch Token Prices](/en/event-contracts/rest/query-token-prices).
+  - **Sports live subscriptions**: The new public `ec.sports_live` channel supports real-time scores and match state by `game_id`. Use `payload.all=true` to receive subsequent updates for all matches. See [Public Channels](/en/event-contracts/websocket/public-channels).
+
+  ### Fixes
+
+  - Corrected team identity and score alignment for some matches, improving display when team ordering changes.
+  - Fixed detail queries for some child events and their markets.
+  - Improved market quote refreshes in parent and child event queries so repeated requests retrieve the latest available quotes.
+
+  ### Integration Notes
+
+  - The default event list still returns root events. Pass `tag_slug` or `tag_id` for sports or esports categories requiring explicit selection; `/tags` does not enumerate all queryable categories. See [Discover Markets](/en/event-contracts/discover-markets) for query scope.
+  - `detail` defaults to `false`, and `supplement` defaults to `true`. Preserve filters and `detail` when paginating; restart from the first page after changing parameters.
+  - Sports fields are returned as available; handle omitted fields. Batch quote `best_bid` and `best_ask` may be `null`, and `price` may be an empty string when no trade price is available.
+  - All-match `sports_live` subscriptions do not provide an initial snapshot of every match, and `all` cannot be combined with `items`. Query REST event details first for initial state. To display scores by team, use `teams` and `score` from the same REST response.
+</Update>
+
+<Update label="1.4.0 · Release date pending" description="REST API 1.4.0: order history, fee rates, and position updates">
+  ## REST API 1.4.0
+
+  Release date: pending. This entry describes a planned release.
+
+  ### New Capabilities
+
+  - **Multiple order states**: Order lists support comma-separated states, such as `status=processing,open`. Order and position lists support `with_total=true` to request the count matching the filters. See [List Orders](/en/event-contracts/rest/query-orders) and [List Positions](/en/event-contracts/rest/query-positions).
+  - **Order history**: The new `GET /api/v4/broker/event_contracts/orders/history` queries terminal orders, including unfilled canceled and expired orders, and returns the average execution price including fees as `avg_fill_price`. See [Order History](/en/event-contracts/rest/query-order-history).
+  - **Effective fee rates**: The new `GET /api/v4/broker/event_contracts/fee/effective` queries the platform Maker and Taker rates applicable to an order by event or market. See [Get Effective Fee Rates](/en/event-contracts/rest/query-effective-fee).
+
+  ### Behavior Changes
+
+  - **Limit buy validation**: Limit buys must satisfy both `price × size ≥ 1.5 USDT` and `size ≥ limit_buy_min_shares`, as well as the Market's quantity and price precision requirements. Failure to meet buy minimums returns `INVALID_SIZE`. See [Place Order](/en/event-contracts/rest/place-order).
+  - **Position valuation**: For unsettled positions, `position_value` is calculated from available shares and excludes shares locked by sell orders. Interpret it with `available_size`, `locked_size`, and `mark_price` when displaying position value. See [List Positions](/en/event-contracts/rest/query-positions).
+
+  ### Fixes
+
+  - Balance queries return zero amounts instead of empty strings when the Event Contracts subaccount has not been opened.
+  - Improved price history and latest trade price queries for some Event Contracts Tokens.
+  - Improved language consistency in trading error messages.
+
+  ### Integration Notes
+
+  - Validate both value and shares before submitting a limit buy. Use the Market's current `limit_buy_min_shares`; do not hardcode it in the client.
+  - `with_total` is disabled by default. Continue paginating with `next_cursor` when it is enabled.
+  - Both new endpoints, order history and effective fee rates, require a Broker API Key and the target user's wallet address. Signing follows the existing Broker private REST rules. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication).
+</Update>
+
 <Update label="2026-11-10" description="Broker API and candlestick update">
   ## Event Contracts API update
 

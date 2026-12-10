@@ -34,7 +34,7 @@ channel=ec.orders&event=subscribe&time=<Unix秒>&wallet_address=<URL编码的钱
 }
 ```
 
-`time` 在此示例中为 `1720000000`。钱包地址须与生成签名时使用的地址完全一致。订阅其他私有频道时，按实际 `channel` 名称重新生成签名。Broker REST 请求的 Key、Header 与签名规则见[Broker API 认证与签名](../api/broker-authentication)。
+`time` 在此示例中为 `1720000000`。实际请求须将 `t` 替换为当前 Unix 毫秒时间戳，并使用该时间戳、目标钱包和频道重新计算签名。钱包地址须与生成签名时使用的地址完全一致。订阅其他私有频道时，按实际 `channel` 名称重新生成签名。Broker REST 请求的 Key、Header 与签名规则见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication)。
 
 ## 连接预鉴权（可选）
 

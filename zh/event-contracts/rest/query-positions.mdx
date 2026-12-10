@@ -5,7 +5,13 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/broker/event_contracts/posit
 ---
 
 <Note>
-  此接口仅供 Broker 使用。请求须携带 Broker API Key、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`。网关确认钱包属于当前 Broker 后转发。请按外部 `/api/v4/broker/...` 路径计算签名。详见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication).
+  使用 Broker API Key 代表用户调用此接口。请求须携带 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，钱包须属于当前 Broker。请使用本页所列的完整请求路径生成签名，详见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication)。
 </Note>
 
 查询持仓列表。
+
+## 筛选与估值
+
+使用 `market_id` 按公开行情返回的市场 ID 筛选持仓。使用 `settlement_status` 筛选结算状态，参数格式见下方接口定义。设置 `claimable=true` 可查询已结算且尚未领取的记录；设置 `with_total=true` 可请求符合筛选条件的总数 `total`。
+
+未结算持仓的 `mark_price` 为参考估值单价，`position_value` 按可用份额计算。卖出挂单冻结的份额不计入 `position_value`，因此该字段不代表全部持仓份额的价值。估值仅供参考，实际成交金额以成交记录为准。

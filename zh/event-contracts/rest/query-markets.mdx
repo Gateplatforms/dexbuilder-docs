@@ -9,3 +9,36 @@ openapi: "/openapi/event-contracts.yaml GET /api/v4/event_contracts/markets"
 <Note>
 该接口为公开接口，不需要认证。
 </Note>
+
+## 查询完整市场详情
+
+`detail` 为可选 boolean，默认 `false`。设置 `detail=true` 后，`items` 返回完整 Market 详情，并保留 `next_cursor` 分页结构。
+
+```bash
+curl "https://api.dexbuilder.com/api/v4/event_contracts/markets?event_id=<event_id>&detail=true&limit=20"
+```
+
+翻页时保留筛选条件和 `detail` 参数；更改 `detail` 后，请从第一页重新查询。
+
+## 体育盘口与交易限制
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `sports_market_type` | string | 体育盘口类型；仅有值时返回 |
+| `game_id` | string | 比赛 ID；仅有值时返回 |
+| `group_item_title` | object | 多语言盘口分组标题；体育平局盘返回平局标题 |
+| `line` | string | 让分或大小分盘口线，使用十进制字符串；仅有值时返回 |
+| `limit_buy_min_shares` | string | 当前限价买入最小份额门槛，使用十进制字符串 |
+
+列表中的 `accepting_orders` 为状态快照。提交订单前应查询单个 Market 的最新交易状态，并按 `tick_size`、`min_order_size` 和适用的买入门槛校验。
+
+## UMA 预言机状态
+
+这些字段属于 Market，每个盘口分别返回。`ended` 是赛事赛况标志，不能据此判断 UMA 是否已经确认结果。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `items[].uma_resolution_status` | string or null | UMA 预言机结果确认状态，返回同步后的上游文本，取值开放；无可用值时为 `null`。 |
+| `items[].uma_resolution_statuses` | string or null | 上游 UMA 状态列表的字符串表示，例如 `["proposed"]`；该字段不是 JSON 数组，无可用值时为 `null`。 |
+
+返回值是同步后的状态快照，可能存在同步延迟，不保证代表预言机此刻的最新状态。`null` 只表示未提供可用值，不能解释为某个具体的 UMA 状态。

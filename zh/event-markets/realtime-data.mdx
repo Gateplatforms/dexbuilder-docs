@@ -20,7 +20,7 @@ Event Contracts 使用独立产品连接：
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-以下示例使用 Prediction Markets 的 `pred` 前缀；Event Contracts 使用对应的 `ec` 前缀。
+以下示例连接 `wss://broker.dexbuilder.com/ws/dex-builder/prediction` 并订阅 `pred.*` 频道。事件合约须连接独立端点 `wss://broker.dexbuilder.com/ws/dex-builder/event-contracts`，使用 `ec.*` 频道。同时接入两类产品时须分别建立连接。
 
 ## 订阅公开频道
 
@@ -42,7 +42,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 }
 ```
 
-服务端会先返回确认消息，然后推送频道数据。公开频道必须使用 `items`；`all: true` 仅用于私有频道。
+服务端会先返回确认消息，然后推送频道数据。公共频道通常使用 `items`。`pred.sports_live` 和私有频道还支持 `{"all": true}`，且不能与 `items` 同传。
 
 ## 公开频道
 
@@ -55,6 +55,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 | `pred.cpi` | `symbol`、`interval` | 参考价格更新 |
 | `pred.candlestick` | `symbol`、`interval` | K 线更新 |
 | `pred.oc_price` | `slug` 或 `market_id` | 目标价与最终价格更新 |
+| `pred.sports_live` | `game_id` 或 `all: true` | 体育 / 电竞比分与比赛状态 |
 
 ## 返回消息结构
 
@@ -128,3 +129,5 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 4. 使用频道键和时间戳对重复消息去重。
 
 完整协议请参阅「WebSocket 协议」「公共频道」和「WebSocket 认证」。
+
+体育直播的字段、快照与全量订阅规则见[公共频道](/zh/event-markets/websocket/public-channels)。

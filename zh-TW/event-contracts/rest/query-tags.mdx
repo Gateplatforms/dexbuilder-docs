@@ -9,3 +9,7 @@ openapi: "/openapi/event-contracts-zh-TW.yaml GET /api/v4/event_contracts/tags"
 <Note>
 該介面為公開介面，不需要認證。
 </Note>
+
+## 分類範圍
+
+此介面回傳預設可發現的分類。需要明確選擇的體育 / 電競分類可能不出現在 `items` 中，不能用 `/tags` 的回傳值推斷全部可查詢分類。查詢這類事件時使用串接範圍內已啟用的 `tag_slug` 或 `tag_id`。

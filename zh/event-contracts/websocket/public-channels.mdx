@@ -221,3 +221,42 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
 除非字段明确标注为秒，否则时间戳均为 Unix 毫秒时间戳。
+
+## `ec.sports_live`
+
+使用事件响应中的字符串 `game_id` 订阅体育 / 电竞实时赛况，无需认证。不要使用 `event_id` 或 `market_id` 代替比赛 ID。
+
+```json
+{
+  "t": 1720000000123,
+  "id": "sports-1",
+  "op": "subscribe",
+  "ch": "ec.sports_live",
+  "payload": {"items": [{"game_id": "999001"}]}
+}
+```
+
+也可将整个 `payload` 替换为 `{"all": true}`，接收所有比赛的后续更新。`all` 不能与 `items` 同传。全量订阅不返回所有比赛的初始快照；按 `game_id` 订阅时，有缓存才可能先收到快照。需要初始状态时先查询 REST 事件详情。
+
+```json
+{
+  "t": 1720000000124,
+  "trace_id": "trace-1",
+  "type": "update",
+  "ch": "ec.sports_live",
+  "err": null,
+  "result": {
+    "game_id": "999001",
+    "score": "2-1",
+    "live": true,
+    "ended": false,
+    "period": "Q2",
+    "elapsed": "08:11",
+    "status": "live"
+  }
+}
+```
+
+`result.game_id` 为比赛 ID。`score`、`period`、`elapsed` 和 `status` 仅在有值时返回；`live` 和 `ended` 也可能省略。`status` 是比赛状态描述，不使用 REST `match_status` 的枚举。WebSocket 比分与 REST 队伍数组的顺序可能不同；需要按队伍展示比分时，请查询 REST 事件详情，并使用同一响应中的 `teams` 与 `score`。
+
+取消订阅时使用相同频道与 payload，并将 `op` 改为 `unsubscribe`。请求中的 `t` 应替换为当前 Unix 毫秒时间戳。

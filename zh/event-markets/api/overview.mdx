@@ -4,6 +4,8 @@ sidebarTitle: "API 概览"
 description: "事件市场 API 的基础地址、访问模型、分页、时间与错误约定。"
 ---
 
+使用事件市场 API 查询公开行情，并使用 Broker API Key 代表旗下用户交易和管理账户。本页说明基础地址、认证、分页和数据格式。
+
 ## Base URL
 
 ```text
@@ -17,7 +19,7 @@ https://api.dexbuilder.com
 | 公开行情路径 | `/api/v4/prediction` |
 | Broker 代用户路径 | `/api/v4/broker/prediction` |
 
-公开市场数据继续使用原路径，无需 Broker Key；订单、持仓、账户及结算等私有接口使用 Broker 路径。私有请求必须携带 Broker API Key、签名和 `X-User-Wallet-Address`，网关核验钱包属于当前 Broker。 详见[Broker API 认证与签名](/zh/event-markets/api/broker-authentication)。
+公开行情接口无需认证。代表用户访问订单、持仓、账户及结算接口时，使用 Broker 专用路径，并携带 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`。目标钱包须属于当前 Broker。详见[Broker API 认证与签名](/zh/event-markets/api/broker-authentication)。
 
 ## 接口访问模型
 
@@ -52,6 +54,10 @@ https://api.dexbuilder.com
 ```json
 {"en":"Yes","cn":"是","tw":"是"}
 ```
+
+## 资源标识
+
+请原样保存并使用接口返回的 `event_id`、`market_id`、`condition_id` 和 `token_id`，不要根据示例推断格式或自行拼接标识。字段说明为字符串的标识须按字符串处理。
 
 ## 数值字段
 

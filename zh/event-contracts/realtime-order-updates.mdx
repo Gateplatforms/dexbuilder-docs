@@ -5,7 +5,7 @@ description: "通过私有 WebSocket 频道实时接收订单、成交、持仓�
 ---
 
 <Note>
-  使用 `broker_api_key` 和已绑定的钱包地址；WebSocket 签名包含 URL 编码后的钱包地址。详见[WebSocket 认证](./websocket/authentication)。
+  使用 `broker_api_key` 和已绑定的钱包地址；WebSocket 签名包含 URL 编码后的钱包地址。详见[WebSocket 认证](/zh/event-contracts/websocket/authentication)。
 </Note>
 
 使用私有 `ec.orders` 和 `ec.usertrades` 跟踪订单生命周期和成交，使用 `ec.positions` 和 `ec.settlements` 跟踪账户状态。
@@ -50,4 +50,4 @@ WebSocket 是事件推送，不能替代 REST 查询。连接或重连后：
 2. 通过对应 REST 接口查询订单、成交、仓位和账户当前状态。
 3. 使用标识和时间戳应用后续 WebSocket 更新。
 
-客户端请求中不要暴露内部用户 Header 或 broker 账户标识。
+私有订阅使用 Broker API Key 和目标用户的钱包地址完成认证，具体格式见对应产品的 WebSocket 认证说明。

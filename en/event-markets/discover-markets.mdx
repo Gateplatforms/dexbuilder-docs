@@ -42,7 +42,7 @@ Common Event detail fields:
 | `markets_has_more` | Whether more embedded Market data is available |
 | `active`, `closed` | Event lifecycle state |
 | `start_date`, `start_time`, `end_date`, `closed_time` | Event time fields |
-| `volume` | Event trading volume, returned as a decimal string |
+| `volume` | Event trading volume as a decimal string |
 | `tags` | Tag summaries |
 
 ```json Example
@@ -60,7 +60,7 @@ Common Event detail fields:
 ### List Events
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true"
+curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports"
 ```
 
 Main supported query parameters:
@@ -102,7 +102,7 @@ Response:
 When `next_cursor` is non-empty, pass it unchanged as `cursor` in the next request:
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&cursor=<next_cursor>"
+curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports&cursor=<next_cursor>"
 ```
 
 ## Markets
@@ -130,10 +130,10 @@ Market lists return Market summaries; ID and slug lookups return Market details.
 | `slug` | Market slug |
 | `question` | Multilingual Market question object |
 | `condition_id` | Condition ID |
-| `outcomes` | Outcome list; each item has a multilingual `outcome` and a `token_id` |
+| `outcomes` | Outcome list; each item contains a multilingual `outcome` and a `token_id` |
 | `status`, `closed` | Market state |
 | `best_bid`, `best_ask`, `last_trade_price` | Order-book and latest-trade summary |
-| `start_date`, `end_date` | Market times in Unix seconds; `null` when unavailable |
+| `start_date`, `end_date` | Market times, Unix seconds; `null` when unavailable |
 
 This Market summary example omits detail-only trading and resolution fields:
 
@@ -176,7 +176,7 @@ Main parameters:
 
 ## Tags
 
-Tags can be used to build category filters:
+Tags support default category filters. The following example shows an empty list; sports / esports categories requiring explicit selection may be absent from this endpoint:
 
 ```bash cURL
 curl "https://api.dexbuilder.com/api/v4/prediction/tags?limit=20&cursor=<cursor>"
@@ -184,13 +184,19 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tags?limit=20&cursor=<cursor>
 
 ```json
 {
-  "items": [
-    { "tag_id": "sports", "slug": "sports", "label": { "en": "Sports" } }
-  ],
-  "next_cursor": "eyJvZmZzZXQiOjIwfQ"
+  "items": [],
+  "next_cursor": null
 }
 ```
 
 ## Current API Scope
 
-The current Prediction API provides Events, Markets, Tags, public market trades, and Token market-data capabilities. Third-party-specific endpoints that are not defined in the DexBuilder API contract should not be treated as formal integration dependencies.
+Public market-data endpoints cover events, markets, tags, trades, prices, and order books. Integrate using the endpoints and fields listed in this product's API Reference.
+
+## Sports and Esports Events
+
+Sports / esports categories may require an explicit `tag_slug` or `tag_id`. The default event list and `/tags` exclude categories that require explicit selection.
+
+To retrieve the parent event, child events, and all markets for a match, call `GET /api/v4/prediction/events?tag_slug=sports&parent_event_id=<parent_event_id>&include_children=true`. This example applies to integrations with the `sports` category enabled. The response includes the parent and its direct children, each embedding its own Market details. Continue with `next_cursor` to retrieve remaining events.
+
+Event detail previews still contain at most 20 Markets. Market lists support `detail=true` to return full trading parameters directly. See [List Events](/en/event-markets/rest/query-events) and [List Markets](/en/event-markets/rest/query-markets) for more parameters and fields.

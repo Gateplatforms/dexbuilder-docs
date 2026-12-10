@@ -9,3 +9,25 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/tokens/prices"
 <Note>
 该接口为公开接口，不需要认证。
 </Note>
+
+## 参数与返回值
+
+`token_ids` 为逗号分隔的 Token ID，最多 100 个不同 ID；重复 ID 按首次出现去重，返回顺序与请求一致。不存在或不可见的 Token 不出现在 `items` 中。
+
+`supplement` 默认为 `true`。设置为 `false` 时，不再额外查询缺少的成交价，适合批量轮询。此时部分 Token 的 `price` 可能为空字符串；`best_bid`、`best_ask` 仍按可用数据返回。
+
+```bash
+curl -G "https://api.dexbuilder.com/api/v4/prediction/tokens/prices" \
+  --data-urlencode "token_ids=<token_id_1>,<token_id_2>" \
+  --data-urlencode "supplement=false"
+```
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `items[].token_id` | string | Token ID |
+| `items[].price` | string | 最近成交价；无可用成交价时为空字符串 |
+| `items[].timestamp` | integer 或 null | 成交时间，Unix 毫秒；缺失为 null |
+| `items[].best_bid` | string 或 null | 最佳买价；缺失为 null |
+| `items[].best_ask` | string 或 null | 最佳卖价；缺失为 null |
+
+买卖价是成交价之外的参考信息，不保证同时存在。最佳买卖价不可用时可返回 null；批量成交行情整体不可用时返回 503 `QUOTE_UNAVAILABLE`。

@@ -60,7 +60,7 @@ Event 详情常用字段：
 ### Event 列表
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true"
+curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports"
 ```
 
 支持的主要 Query 参数：
@@ -102,7 +102,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&c
 当 `next_cursor` 非空时，将它原样作为下一次请求的 `cursor`：
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&cursor=<next_cursor>"
+curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports&cursor=<next_cursor>"
 ```
 
 ## Markets
@@ -176,7 +176,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/markets?limit=20&active=true&
 
 ## Tags
 
-Tag 可用于构建分类筛选：
+Tag 可用于构建默认分类筛选。以下为空列表示例；需显式选择的体育 / 电竞分类可能不出现在此接口中：
 
 ```bash cURL
 curl "https://api.dexbuilder.com/api/v4/prediction/tags?limit=20&cursor=<cursor>"
@@ -184,13 +184,19 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tags?limit=20&cursor=<cursor>
 
 ```json
 {
-  "items": [
-    { "tag_id": "sports", "slug": "sports", "label": { "en": "Sports" } }
-  ],
-  "next_cursor": "eyJvZmZzZXQiOjIwfQ"
+  "items": [],
+  "next_cursor": null
 }
 ```
 
-## 当前 API 范围
+## 接口范围
 
-当前 Prediction API 提供 Event、Market、Tag、公开市场成交和 Token 市场数据等能力。未在 DexBuilder API 合同中定义的第三方专用接口不应作为正式集成依赖。
+公开行情接口覆盖事件、市场、标签、成交、价格和订单簿。请使用本产品 API Reference 中列出的接口与字段进行集成。
+
+## 体育与电竞事件
+
+体育 / 电竞分类可能需要显式传入 `tag_slug` 或 `tag_id`，默认事件列表和 `/tags` 不包含这类显式选择分类。
+
+需要查询一场赛事的父子事件和全部盘口时，调用 `GET /api/v4/prediction/events?tag_slug=sports&parent_event_id=<parent_event_id>&include_children=true`。示例适用于已启用 `sports` 分类的接入。返回父事件与直接子事件，每个事件内嵌自己的 Market 详情；继续按 `next_cursor` 获取剩余事件。
+
+事件详情预览仍最多包含 20 个 Market。市场列表支持 `detail=true`，可直接取得完整交易参数。更多参数与字段见[事件列表](/zh/event-markets/rest/query-events)和[市场列表](/zh/event-markets/rest/query-markets)。

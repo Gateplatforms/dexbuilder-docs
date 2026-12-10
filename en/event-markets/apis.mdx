@@ -1,23 +1,13 @@
 ---
 title: "Integration Guide"
-description: "How to integrate with Prediction Markets API."
+description: "Learn when to use the Prediction Markets REST API and WebSocket directly."
+sidebarTitle: "Integration"
 ---
 
-## REST API
+Use the API directly when your runtime has no ready-made SDK or your application needs finer control over requests, signing, pagination, and real-time subscriptions.
 
-Use REST API for:
+The REST API returns raw JSON and provides separate endpoints for each business operation. Integrators implement authentication and signing for private endpoints. Follow each endpoint's pagination rules. For real-time data, connect to the corresponding WebSocket service and subscribe to the required channels.
 
-- events and markets;
-- token prices, ticker, order book, price history, and candlesticks;
-- order placement and management;
-- positions and personal trades;
-- account assets and account book;
-- fees and claims.
-
-## WebSocket
-
-Use WebSocket for real-time public market data and authenticated user updates.
-
-## Authentication
-
-Private APIs require the credentials and signing method documented for the corresponding endpoint.
+<Card title="API" icon="sparkles" href="/en/event-markets/api/overview">
+  Integrate directly with the Prediction Markets REST API and WebSocket real-time streams.
+</Card>

@@ -51,8 +51,8 @@ curl -G "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
       "order_type": "GTC",
       "order_mode": "LIMIT",
       "status": "open",
-      "created_at": 1782753357,
-      "updated_at": 1782753357
+      "created_at": 1782753357000,
+      "updated_at": 1782753357000
     }
   ],
   "next_cursor": "eyJvZmZzZXQiOjIwfQ"
@@ -91,20 +91,26 @@ curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders/
 }
 ```
 
-## 按 Condition 取消订单
+## 批量取消订单
+
+在 JSON Body 中指定待撤销的订单 ID，去重后最多 100 个。每次请求须按最终的 Body 重新计算签名。
 
 ```bash cURL
-curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders?condition_id=<condition_id>" \
+curl -X DELETE "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
+  -H "Content-Type: application/json" \
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${WALLET}"
+  -H "X-User-Wallet-Address: ${WALLET}" \
+  --data '{"order_ids":"<order_id_1>,<order_id_2>"}'
 ```
 
 ```json
-{
-  "batch_id": "batch-123",
-  "status": "accepted",
-  "total_orders": 3
-}
+{"batch_id":"<batch_id>","status":"accepted","total_orders":2}
 ```
+
+`accepted` 表示撤单请求已受理，请继续查询订单状态确认最终结果。完整参数见[批量取消订单](/zh/event-contracts/rest/cancel-orders-by-condition)。
+
+## 同时查询多个状态
+
+订单列表支持 `status=processing,open` 这类逗号分隔的多状态查询。传入 `with_total=true` 可请求响应中的 `total`，默认不请求总数。详情见[查询订单列表](/zh/event-contracts/rest/query-orders)。查询终态订单（含未成交撤销单和过期单）使用[委托历史](/zh/event-contracts/rest/query-order-history)。

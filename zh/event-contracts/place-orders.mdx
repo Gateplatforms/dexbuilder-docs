@@ -79,7 +79,7 @@ curl -X POST "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
   "order_id": "order-123",
   "client_order_id": "client-order-001",
   "status": "processing",
-  "created_at": 1782753357
+  "created_at": 1782753357000
 }
 ```
 
@@ -93,3 +93,7 @@ curl -X POST "https://api.dexbuilder.com/api/v4/broker/event_contracts/orders" \
 - `price` 必须符合 `tick_size`；
 - 价格、数量、金额建议始终使用字符串，避免浮点精度误差；
 - 私有请求必须使用正式认证方案。
+
+## 限价买入门槛
+
+`side=BUY` 且 `order_mode=LIMIT` 时，买入价值 `price × size` 至少为 1.5 USDT，数量同时不得低于行情返回的 `limit_buy_min_shares`。最小买入份额以 Market 当前返回的 `limit_buy_min_shares` 为准，请勿在客户端固定该值。数量还需满足 `min_order_size`，价格需符合 `tick_size`。不满足买入门槛时返回 `INVALID_SIZE`。

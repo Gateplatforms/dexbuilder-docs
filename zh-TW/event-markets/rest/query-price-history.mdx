@@ -4,7 +4,7 @@ description: "查詢價格歷史"
 openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/prediction/tokens/{token_id}/price_history"
 ---
 
-查詢價格歷史。
+查詢指定 Token 的價格歷史。`from`、`to` 均使用 Unix 毫秒時間戳記，`to` 必須大於 `from`，單次查詢範圍最多 14 天。`interval` 支援 `5m`、`15m`、`1h`、`4h` 和 `1d`。沒有價格點時回傳 `history: []`。
 
 <Note>
 該介面為公開介面，不需要認證。

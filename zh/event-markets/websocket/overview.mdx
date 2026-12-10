@@ -12,11 +12,11 @@ description: "连接事件市场 WebSocket，接收实时公开行情和认证�
 wss://broker.dexbuilder.com/ws/dex-builder/prediction
 ```
 
-在同一产品的频道中复用一个连接。Prediction Markets 使用 `pred.*` 前缀，Event Contracts 使用 `ec.*` 前缀。
+此端点用于事件市场的 `pred.*` 频道。事件合约的 `ec.*` 频道使用独立端点：`wss://broker.dexbuilder.com/ws/dex-builder/event-contracts`。同时接入两类产品时，须分别建立连接，频道前缀必须与对应端点匹配。
 
 ## 频道分组
 
-- 公共频道：`pred.trades`、`pred.depth`、`pred.bbo`、`pred.status`、`pred.cpi`、`pred.candlestick`、`pred.oc_price`
+- 公共频道：`pred.trades`、`pred.depth`、`pred.bbo`、`pred.status`、`pred.cpi`、`pred.candlestick`、`pred.oc_price`、`pred.sports_live`
 - 私有频道：`pred.orders`、`pred.usertrades`、`pred.positions`、`pred.settlements`
 
-公共频道不需要认证，私有频道需要 API Key 签名。请参阅[WebSocket 协议](./protocol)、[公共频道](./public-channels)和[私有频道](./private-channels)。
+公共频道不需要认证，私有频道需要 API Key 签名。请参阅[WebSocket 协议](/zh/event-markets/websocket/protocol)、[公共频道](/zh/event-markets/websocket/public-channels)和[私有频道](/zh/event-markets/websocket/private-channels)。

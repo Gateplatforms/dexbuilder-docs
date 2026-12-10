@@ -4,8 +4,8 @@ description: "查詢手續費"
 openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/broker/prediction/fee"
 ---
 
-查詢手續費。
-
 <Note>
-該介面為私有介面，需要按照事件市場認證要求完成認證後呼叫。
+  使用 Broker API Key 代表使用者呼叫此介面。請求須攜帶 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，錢包須屬於目前 Broker。請使用本頁所列的完整請求路徑產生簽名，詳見[Broker API 認證與簽名](/zh-TW/api-reference/common/broker-authentication)。
 </Note>
+
+查詢手續費。

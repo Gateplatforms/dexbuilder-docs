@@ -1,0 +1,90 @@
+---
+title: "Order History"
+description: "Query terminal Event Contracts orders, including unfilled canceled and expired orders, with outcome, side, time-range filters, and cursor pagination."
+api: "GET https://api.dexbuilder.com/api/v4/broker/event_contracts/orders/history"
+---
+
+Order history returns all terminal orders, including unfilled canceled and expired orders. Use this endpoint for order history; continue using the user trades endpoint for execution details.
+
+## Authentication
+
+This endpoint is for Brokers only. Use a Broker API Key and sign the actual external path, query, and body. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication) for the complete rules.
+
+<ParamField header="KEY" type="string" required>
+  Broker API Key.
+</ParamField>
+
+<ParamField header="Timestamp" type="string" required>
+  Current Unix timestamp in seconds.
+</ParamField>
+
+<ParamField header="SIGN" type="string" required>
+  HMAC-SHA512 hexadecimal signature for the current request.
+</ParamField>
+
+<ParamField header="X-User-Wallet-Address" type="string" required>
+  Target user's wallet address under the current Broker.
+</ParamField>
+
+## Query Parameters
+
+<ParamField query="event_id" type="string">
+  Filter by Event ID.
+</ParamField>
+
+<ParamField query="outcome" type="string">
+  Filter by contract outcome.
+</ParamField>
+
+<ParamField query="side" type="string">
+  Filter by order side, such as BUY or SELL.
+</ParamField>
+
+<ParamField query="from" type="number">
+  Start time, Unix milliseconds.
+</ParamField>
+
+<ParamField query="to" type="number">
+  End time, Unix milliseconds.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Number of results per page.
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  The next_cursor returned by the previous page.
+</ParamField>
+
+<ParamField query="with_total" default="false" type="boolean">
+  Request the total count.
+</ParamField>
+
+## Response
+
+<ResponseField name="items" type="object[]" required>
+  Historical orders, including order-list fields and avg_fill_price.
+</ResponseField>
+
+<ResponseField name="next_cursor" type="string | null" required>
+  Cursor for the next page; an empty cursor ends pagination.
+</ResponseField>
+
+<ResponseField name="total" type="integer">
+  Optional total count.
+</ResponseField>
+
+`items[].avg_fill_price` is the average execution price including fees, as a decimal string; unfilled orders use `"0"`. See [List Orders](/en/event-contracts/rest/query-orders) for other order fields. Preserve filters when paginating.
+
+```http
+GET /api/v4/broker/event_contracts/orders/history?side=SELL&limit=20&with_total=true HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET>
+```
+
+Before sending a request, replace the example placeholders and generate the signature using the final path and query parameters that will be sent.
+
+Successful requests return HTTP 200. Errors contain `label` and `message`; see [Error Codes](/en/event-contracts/error-codes).

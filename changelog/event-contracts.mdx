@@ -5,6 +5,74 @@ description: "记录事件合约 API 的能力上线与接口更新。"
 
 这里记录事件合约 API 的能力上线与接口更新。具体接入方式和参数以链接的 API 文档为准。
 
+<Update label="1.6.0 · 发布日期待定" description="REST API 1.6.0：体育与电竞比赛时间">
+  ## REST API 1.6.0
+
+  发布日期：待定。本条目为拟发布内容。
+
+  - 事件列表、按 ID 和 slug 查询的事件详情新增 `game_start_time`、`game_end_time`，均为 Unix 秒。
+  - `game_start_time` 表示比赛计划开赛时间；`game_end_time` 表示已记录的实际完赛时间，已完赛事件也可能缺失该字段，不代表市场截止或关闭时间。
+  - 两个字段仅在体育 / 电竞事件中有对应时间数据时返回，现有筛选和分页规则保持不变。
+
+  详见[事件列表](/zh/event-contracts/rest/query-events)、[事件详情](/zh/event-contracts/rest/query-event)和[按 slug 查询事件](/zh/event-contracts/rest/query-event-by-slug)。
+</Update>
+
+<Update label="1.5.0 / 1.4.0 · 发布日期待定" description="REST API 1.5.0 / WebSocket 1.4.0：体育、电竞与行情更新">
+  ## REST API 1.5.0 / WebSocket 1.4.0
+
+  发布日期：待定。本条目为拟发布内容。
+
+  ### 新增能力
+
+  - **体育与电竞赛事数据**：事件列表与详情新增队伍、比赛 ID、比分、阶段、计时及比赛状态字段，便于构建赛事列表和详情页。赛事阶段使用 `match_status` 判断。详见[事件列表](/zh/event-contracts/rest/query-events)。
+  - **父子事件查询**：通过 `parent_event_id` 与 `include_children=true` 查询父事件及其直接子事件，并获取每个事件的完整盘口，便于集中展示同一赛事的不同玩法。事件仍使用 `limit` 和 `cursor` 分页。详见[事件列表](/zh/event-contracts/rest/query-events)。
+  - **完整市场列表**：`GET /api/v4/event_contracts/markets` 新增可选参数 `detail=true`，可在列表中直接读取交易限制等完整市场字段。体育盘口新增 `sports_market_type`、`game_id`、`group_item_title` 和 `line`。详见[市场列表](/zh/event-contracts/rest/query-markets)。
+  - **批量报价**：`GET /api/v4/event_contracts/tokens/prices` 新增 `best_bid`、`best_ask`。批量轮询时可设置 `supplement=false`，不额外查询缺少的成交价。详见[批量查询 Token 价格](/zh/event-contracts/rest/query-token-prices)。
+  - **体育直播订阅**：新增公共频道 `ec.sports_live`，按 `game_id` 订阅实时比分与比赛状态，也可通过 `payload.all=true` 接收所有比赛的后续更新。详见[公共频道](/zh/event-contracts/websocket/public-channels)。
+
+  ### 问题修复
+
+  - 修正部分赛事中队伍身份与比分对应关系，改善队伍排列顺序变化时的展示。
+  - 修复部分子事件及其市场无法查询详情的问题。
+  - 改善父子事件查询中盘口报价的更新，使重复查询能够获取最新可用报价。
+
+  ### 接入注意事项
+
+  - 默认事件列表仍返回根事件。查询需显式选择的体育或电竞分类时，请传入 `tag_slug` 或 `tag_id`；`/tags` 不用于枚举全部可查询分类。可查询范围见[发现市场](/zh/event-contracts/discover-markets)。
+  - `detail` 默认为 `false`，`supplement` 默认为 `true`。继续分页时保留筛选条件和 `detail` 值；更改参数后请从第一页重新查询。
+  - 体育字段按可用数据返回，请处理字段省略的情况。批量报价的 `best_bid`、`best_ask` 可为 `null`；无成交价时，`price` 可为空字符串。
+  - `sports_live` 全量订阅不提供所有比赛的初始快照，且 `all` 不能与 `items` 同传。需要初始状态时，先查询 REST 事件详情。按队伍展示比分时，使用同一 REST 响应中的 `teams` 和 `score`。
+</Update>
+
+<Update label="1.4.0 · 发布日期待定" description="REST API 1.4.0：订单历史、费率与持仓更新">
+  ## REST API 1.4.0
+
+  发布日期：待定。本条目为拟发布内容。
+
+  ### 新增能力
+
+  - **订单多状态查询**：订单列表支持逗号分隔的多个状态，例如 `status=processing,open`。订单与持仓列表可通过 `with_total=true` 请求符合筛选条件的总数。详见[订单列表](/zh/event-contracts/rest/query-orders)和[持仓列表](/zh/event-contracts/rest/query-positions)。
+  - **委托历史**：新增 `GET /api/v4/broker/event_contracts/orders/history`，查询终态订单，包含未成交的撤销单和过期单，并返回含费成交均价 `avg_fill_price`。详见[查询委托历史](/zh/event-contracts/rest/query-order-history)。
+  - **生效费率**：新增 `GET /api/v4/broker/event_contracts/fee/effective`，按事件或市场查询下单时生效的 Maker 与 Taker 平台费率。详见[查询生效费率](/zh/event-contracts/rest/query-effective-fee)。
+
+  ### 行为调整
+
+  - **限价买入校验**：限价买单须同时满足 `price × size ≥ 1.5 USDT` 和 `size ≥ limit_buy_min_shares`，并满足市场的数量与价格精度要求。不满足买入门槛时返回 `INVALID_SIZE`。详见[提交订单](/zh/event-contracts/rest/place-order)。
+  - **持仓估值**：未结算持仓的 `position_value` 按可用份额计算，卖出挂单冻结的份额不计入该值。展示持仓价值时，请结合 `available_size`、`locked_size` 与 `mark_price` 解析。详见[持仓列表](/zh/event-contracts/rest/query-positions)。
+
+  ### 问题修复
+
+  - 未开通事件合约子账户时，余额查询返回零值金额，避免返回空字符串。
+  - 改善部分事件合约 Token 的价格历史与最近成交价查询。
+  - 改善交易错误信息的语言一致性。
+
+  ### 接入注意事项
+
+  - 请在提交限价买单前校验金额与份额。最小买入份额以市场当前返回的 `limit_buy_min_shares` 为准，不要在客户端固定该值。
+  - `with_total` 默认关闭；启用后仍使用 `next_cursor` 翻页。
+  - 新增的委托历史和生效费率接口均需使用 Broker API Key，并提供目标用户的钱包地址。签名规则与现有 Broker 私有 REST 接口一致，详见[Broker API 认证与签名](/zh/event-contracts/api/broker-authentication)。
+</Update>
+
 <Update label="2026-11-10" description="Broker API 与 K 线接口更新">
   ## 事件合约 API 更新
 

@@ -1,11 +1,25 @@
 ---
-title: "按市場條件批量撤單"
-description: "按市場條件批量撤單"
+title: "批次取消訂單"
+description: "在 JSON 請求本文中指定訂單 ID，批次取消目前使用者的未完成訂單，並查詢後續撤單結果。"
 openapi: "/openapi/event-markets-zh-TW.yaml DELETE /api/v4/broker/prediction/orders"
 ---
 
-按市場條件批量撤單。
-
 <Note>
-該介面為私有介面，需要按照事件市場認證要求完成認證後呼叫。
+使用 Broker API Key 代表使用者呼叫此介面。請求須攜帶 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，錢包須屬於目前 Broker。請使用本頁所列的完整請求路徑產生簽名，詳見[Broker API 認證與簽名](/zh-TW/api-reference/common/broker-authentication)。
 </Note>
+
+按指定訂單 ID 批次請求撤單。請在 JSON Body 中傳入逗號分隔的 `order_ids`，去重後為 1 至 100 個 ID。
+
+```http
+DELETE /api/v4/broker/prediction/orders HTTP/1.1
+Host: api.dexbuilder.com
+Content-Type: application/json
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET>
+
+{"order_ids":"<order_id_1>,<order_id_2>"}
+```
+
+簽名須包含實際傳送的 JSON Body。回應中的 `batch_id` 識別受理批次，`total_orders` 表示該批次訂單數；請求受理不代表所有訂單已經撤銷。請透過訂單查詢或私有訂單頻道確認最終狀態。

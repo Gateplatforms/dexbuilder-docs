@@ -5,6 +5,45 @@ description: "Announcements about Prediction API capabilities and interface upda
 
 This page records Prediction API releases and interface updates. Refer to the linked API documentation for integration details.
 
+<Update label="1.6.0 · Release date pending" description="REST API 1.6.0: sports and esports match times">
+  ## REST API 1.6.0
+
+  Release date: pending. This entry describes a planned release.
+
+  - Event lists and event details by ID or slug add `game_start_time` and `game_end_time`, both in Unix seconds.
+  - `game_start_time` is the scheduled match start time. `game_end_time` is the recorded actual finish time; it may be absent even for a finished match. It does not represent a market's end or close time.
+  - The fields are returned only for sports / esports events when the corresponding time is available. Existing filters and pagination remain unchanged.
+
+  See [List Events](/en/event-markets/rest/query-events), [Get Event](/en/event-markets/rest/query-event), and [Get Event by Slug](/en/event-markets/rest/query-event-by-slug).
+</Update>
+
+<Update label="1.5.0 / 1.4.0 · Release date pending" description="REST API 1.5.0 / WebSocket 1.4.0: sports, esports, and market-data updates">
+  ## REST API 1.5.0 / WebSocket 1.4.0
+
+  Release date: pending. This entry describes a planned release.
+
+  ### New Capabilities
+
+  - **Sports and esports match data**: Event lists and details add teams, match IDs, scores, phases, clocks, and match state fields for match lists and detail views. Use `match_status` to determine the match phase. See [List Events](/en/event-markets/rest/query-events).
+  - **Parent and child event queries**: Use `parent_event_id` and `include_children=true` to retrieve a parent event and its direct children, including each event's complete markets, for displaying different markets for the same match together. Events remain paginated using `limit` and `cursor`. See [List Events](/en/event-markets/rest/query-events).
+  - **Full market lists**: `GET /api/v4/prediction/markets` adds optional `detail=true` to return full market fields, including trading constraints, directly in lists. Sports markets add `sports_market_type`, `game_id`, `group_item_title`, and `line`. See [List Markets](/en/event-markets/rest/query-markets).
+  - **Batch quotes**: `GET /api/v4/prediction/tokens/prices` adds `best_bid` and `best_ask`. For batch polling, set `supplement=false` to skip additional lookups for missing trade prices. See [Batch Token Prices](/en/event-markets/rest/query-token-prices).
+  - **Sports live subscriptions**: The new public `pred.sports_live` channel supports real-time scores and match state by `game_id`. Use `payload.all=true` to receive subsequent updates for all matches. See [Public Channels](/en/event-markets/websocket/public-channels).
+
+  ### Fixes
+
+  - Corrected team identity and score alignment for some matches, improving display when team ordering changes.
+  - Fixed detail queries for some child events and their markets.
+  - Improved market quote refreshes in parent and child event queries so repeated requests retrieve the latest available quotes.
+
+  ### Integration Notes
+
+  - The default event list still returns root events. Pass `tag_slug` or `tag_id` for sports or esports categories requiring explicit selection; `/tags` does not enumerate all queryable categories. See [Discover Markets](/en/event-markets/discover-markets) for query scope.
+  - `detail` defaults to `false`, and `supplement` defaults to `true`. Preserve filters and `detail` when paginating; restart from the first page after changing parameters.
+  - Sports fields are returned as available; handle omitted fields. Batch quote `best_bid` and `best_ask` may be `null`, and `price` may be an empty string when no trade price is available.
+  - All-match `sports_live` subscriptions do not provide an initial snapshot of every match, and `all` cannot be combined with `items`. Query REST event details first for initial state. To display scores by team, use `teams` and `score` from the same REST response.
+</Update>
+
 <Update label="2026-11-10" description="Broker API and candlestick update">
   ## Prediction API update
 

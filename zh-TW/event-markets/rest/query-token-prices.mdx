@@ -1,11 +1,33 @@
 ---
-title: "批量查詢 Token 價格"
-description: "批量查詢 Token 價格"
+title: "批次查詢 Token 價格"
+description: "批次查詢 Token 價格"
 openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/prediction/tokens/prices"
 ---
 
-批量查詢 Token 價格。
+批次查詢 Token 價格。
 
 <Note>
 該介面為公開介面，不需要認證。
 </Note>
+
+## 參數與回傳值
+
+`token_ids` 為逗號分隔的 Token ID，最多 100 個不同 ID；重複 ID 按首次出現去重，回傳順序與請求一致。不存在或不可見的 Token 不出現在 `items` 中。
+
+`supplement` 預設為 `true`。設定為 `false` 時，不再額外查詢缺少的成交價，適合批次輪詢。此時部分 Token 的 `price` 可能為空字串；`best_bid`、`best_ask` 仍按可用資料回傳。
+
+```bash
+curl -G "https://api.dexbuilder.com/api/v4/prediction/tokens/prices" \
+  --data-urlencode "token_ids=<token_id_1>,<token_id_2>" \
+  --data-urlencode "supplement=false"
+```
+
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `items[].token_id` | string | Token ID |
+| `items[].price` | string | 最近成交價；無可用成交價時為空字串 |
+| `items[].timestamp` | integer 或 null | 成交時間，Unix 毫秒；缺失為 null |
+| `items[].best_bid` | string 或 null | 最佳買價；缺失為 null |
+| `items[].best_ask` | string 或 null | 最佳賣價；缺失為 null |
+
+買賣價是成交價之外的參考資訊，不保證同時存在。最佳買賣價不可用時可回傳 null；批次成交行情整體不可用時回傳 503 `QUOTE_UNAVAILABLE`。

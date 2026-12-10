@@ -5,6 +5,74 @@ description: "記錄事件合約 API 的能力上線及介面更新。"
 
 此頁記錄事件合約 API 的能力上線及介面更新。具體接入方式及參數以連結的 API 文件為準。
 
+<Update label="1.6.0 · 發佈日期待定" description="REST API 1.6.0：體育與電競比賽時間">
+  ## REST API 1.6.0
+
+  發佈日期：待定。本項目為擬發佈內容。
+
+  - 事件清單、按 ID 和 slug 查詢的事件詳情新增 `game_start_time`、`game_end_time`，均為 Unix 秒。
+  - `game_start_time` 表示比賽計畫開賽時間；`game_end_time` 表示已記錄的實際完賽時間，已完賽事件也可能缺失該欄位，不代表市場截止或關閉時間。
+  - 兩個欄位僅在體育 / 電競事件中有對應時間資料時回傳，既有篩選和分頁規則保持不變。
+
+  詳見[事件清單](/zh-TW/event-contracts/rest/query-events)、[事件詳情](/zh-TW/event-contracts/rest/query-event)和[按 slug 查詢事件](/zh-TW/event-contracts/rest/query-event-by-slug)。
+</Update>
+
+<Update label="1.5.0 / 1.4.0 · 發佈日期待定" description="REST API 1.5.0 / WebSocket 1.4.0：體育、電競與行情更新">
+  ## REST API 1.5.0 / WebSocket 1.4.0
+
+  發佈日期：待定。本項目為擬發佈內容。
+
+  ### 新增能力
+
+  - **體育與電競賽事資料**：事件清單與詳情新增隊伍、比賽 ID、比分、階段、計時及比賽狀態欄位，便於建構賽事清單和詳情頁。賽事階段使用 `match_status` 判斷。詳見[事件清單](/zh-TW/event-contracts/rest/query-events)。
+  - **父子事件查詢**：透過 `parent_event_id` 與 `include_children=true` 查詢父事件及其直接子事件，並取得每個事件的完整盤口，便於集中展示同一賽事的不同玩法。事件仍使用 `limit` 和 `cursor` 分頁。詳見[事件清單](/zh-TW/event-contracts/rest/query-events)。
+  - **完整市場清單**：`GET /api/v4/event_contracts/markets` 新增選用參數 `detail=true`，可在清單中直接讀取交易限制等完整市場欄位。體育盤口新增 `sports_market_type`、`game_id`、`group_item_title` 和 `line`。詳見[市場清單](/zh-TW/event-contracts/rest/query-markets)。
+  - **批次報價**：`GET /api/v4/event_contracts/tokens/prices` 新增 `best_bid`、`best_ask`。批次輪詢時可設定 `supplement=false`，不額外查詢缺少的成交價。詳見[批次查詢 Token 價格](/zh-TW/event-contracts/rest/query-token-prices)。
+  - **體育直播訂閱**：新增公共頻道 `ec.sports_live`，按 `game_id` 訂閱即時比分與比賽狀態，也可透過 `payload.all=true` 接收所有比賽的後續更新。詳見[公共頻道](/zh-TW/event-contracts/websocket/public-channels)。
+
+  ### 問題修復
+
+  - 修正部分賽事中隊伍身分與比分對應關係，改善隊伍排列順序變化時的展示。
+  - 修復部分子事件及其市場無法查詢詳情的問題。
+  - 改善父子事件查詢中盤口報價的更新，使重複查詢能夠取得最新可用報價。
+
+  ### 串接注意事項
+
+  - 預設事件清單仍回傳根事件。查詢需明確選擇的體育或電競分類時，請傳入 `tag_slug` 或 `tag_id`；`/tags` 不用於列舉全部可查詢分類。可查詢範圍見[發現市場](/zh-TW/event-contracts/discover-markets)。
+  - `detail` 預設為 `false`，`supplement` 預設為 `true`。繼續分頁時保留篩選條件和 `detail` 值；更改參數後請從第一頁重新查詢。
+  - 體育欄位按可用資料回傳，請處理欄位省略的情況。批次報價的 `best_bid`、`best_ask` 可為 `null`；無成交價時，`price` 可為空字串。
+  - `sports_live` 全量訂閱不提供所有比賽的初始快照，且 `all` 不能與 `items` 同傳。需要初始狀態時，先查詢 REST 事件詳情。按隊伍展示比分時，使用同一 REST 回應中的 `teams` 和 `score`。
+</Update>
+
+<Update label="1.4.0 · 發佈日期待定" description="REST API 1.4.0：訂單歷史、費率與持倉更新">
+  ## REST API 1.4.0
+
+  發佈日期：待定。本項目為擬發佈內容。
+
+  ### 新增能力
+
+  - **訂單多狀態查詢**：訂單清單支援逗號分隔的多個狀態，例如 `status=processing,open`。訂單與持倉清單可透過 `with_total=true` 請求符合篩選條件的總數。詳見[訂單清單](/zh-TW/event-contracts/rest/query-orders)和[持倉清單](/zh-TW/event-contracts/rest/query-positions)。
+  - **委託歷史**：新增 `GET /api/v4/broker/event_contracts/orders/history`，查詢終態訂單，包含未成交的撤銷單和過期單，並回傳含費成交均價 `avg_fill_price`。詳見[查詢委託歷史](/zh-TW/event-contracts/rest/query-order-history)。
+  - **生效費率**：新增 `GET /api/v4/broker/event_contracts/fee/effective`，按事件或市場查詢下單時生效的 Maker 與 Taker 平台費率。詳見[查詢生效費率](/zh-TW/event-contracts/rest/query-effective-fee)。
+
+  ### 行為調整
+
+  - **限價買入驗證**：限價買單須同時滿足 `price × size ≥ 1.5 USDT` 和 `size ≥ limit_buy_min_shares`，並滿足市場的數量與價格精度要求。不滿足買入門檻時回傳 `INVALID_SIZE`。詳見[提交訂單](/zh-TW/event-contracts/rest/place-order)。
+  - **持倉估值**：未結算持倉的 `position_value` 按可用份額計算，賣出掛單凍結的份額不計入該值。展示持倉價值時，請結合 `available_size`、`locked_size` 與 `mark_price` 解析。詳見[持倉清單](/zh-TW/event-contracts/rest/query-positions)。
+
+  ### 問題修復
+
+  - 未開通事件合約子帳戶時，餘額查詢回傳零值金額，避免回傳空字串。
+  - 改善部分事件合約 Token 的價格歷史與最近成交價查詢。
+  - 改善交易錯誤資訊的語言一致性。
+
+  ### 串接注意事項
+
+  - 請在提交限價買單前驗證金額與份額。最小買入份額以市場目前回傳的 `limit_buy_min_shares` 為準，不要在用戶端固定該值。
+  - `with_total` 預設關閉；啟用後仍使用 `next_cursor` 翻頁。
+  - 新增的委託歷史和生效費率介面均需使用 Broker API Key，並提供目標使用者的錢包地址。簽名規則與現有 Broker 私有 REST 介面一致，詳見[Broker API 認證與簽名](/zh-TW/api-reference/common/broker-authentication)。
+</Update>
+
 <Update label="2026-11-10" description="Broker API 與 K 線介面更新">
   ## 事件合約 API 更新
 

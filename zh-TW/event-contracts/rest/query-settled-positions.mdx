@@ -4,8 +4,12 @@ description: "查詢已結算的事件合約持倉"
 openapi: "/openapi/event-contracts-zh-TW.yaml GET /api/v4/broker/event_contracts/positions/settled"
 ---
 
+<Note>
+  使用 Broker API Key 代表使用者呼叫此介面。請求須攜帶 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，錢包須屬於目前 Broker。請使用本頁所列的完整請求路徑產生簽名，詳見[Broker API 認證與簽名](/zh-TW/api-reference/common/broker-authentication)。
+</Note>
+
 查詢目前帳戶已結算的事件合約持倉。
 
-<Note>
-此介面為私有介面，需要按照事件合約認證要求完成認證後呼叫。
-</Note>
+## 可領取篩選與總數
+
+`claimable=true` 只回傳尚未領取的已結算持倉；`with_total=true` 請求總數。該介面固定查詢已結算狀態，無需傳入 `settlement_status`。

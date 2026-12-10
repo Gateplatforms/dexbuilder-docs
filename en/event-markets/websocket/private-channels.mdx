@@ -1,13 +1,14 @@
 ---
 title: "Private Channels"
-description: "Authenticated Prediction Markets API WebSocket channels."
+description: "Subscribe to order, trade, position, and settlement updates for the authenticated user."
+sidebarTitle: "Private Channels"
 ---
 
 Private channels use a Broker API Key and identify a user wallet in `auth.wallet_address`. Keep the API Secret local. See [Broker WebSocket authentication](/en/event-markets/websocket/authentication).
 
 ## Subscribe
 
-Use the channel prefix `pred`. A single item can be subscribed with `items`, or all private updates can be selected with `all: true`.
+Use the `pred` prefix. Subscribe to specific conditions using `items`, or to all private updates using `all: true`.
 
 ```json
 {
@@ -25,17 +26,17 @@ Use the channel prefix `pred`. A single item can be subscribed with `items`, or 
   "auth": {
     "method": "broker_api_key",
     "key": "YOUR_BROKER_API_KEY",
-    "sign": "HEX_SIGNATURE",
+    "sign": "SIGNATURE",
     "wallet_address": "<USER_WALLET>"
   }
 }
 ```
 
-Use the same payload shape with `op: "unsubscribe"`. If the connection has been authenticated with `server.sign`, later subscriptions and unsubscriptions can omit `auth`.
+To unsubscribe, use the same payload with `op` set to `unsubscribe`.
 
 ## `pred.orders`
 
-Order state changes for the authenticated account.
+Account order state changes. Returned fields include `order_id`, `client_order_id`, `event_id`, `condition_id`, `token_id`, `outcome`, `side`, `order_mode`, `order_type`, `px`, `qty`, `filled_qty`, `left_qty`, `status`, `created_ts`, and `updated_ts`.
 
 ```json
 {
@@ -44,30 +45,24 @@ Order state changes for the authenticated account.
   "err": null,
   "result": {
     "order_id": "order-1",
-    "client_order_id": "client-1",
-    "event_id": "event-1",
     "condition_id": "ge_condition-1",
     "token_id": "ge_token-yes",
-    "outcome": "Yes",
     "side": "BUY",
-    "order_mode": "LIMIT",
-    "order_type": "GTC",
     "px": "0.45",
     "qty": "10",
     "filled_qty": "4",
     "left_qty": "6",
     "status": "OPEN",
-    "created_ts": 1720000000123,
     "updated_ts": 1720000001123
   }
 }
 ```
 
-WebSocket `status` is an uppercase upstream UI state, separate from the five lowercase REST order states. Examples include `PROCESSING`, `OPEN`, `CANCELLING`, `MATCHED`, `CANCELED`, and `FAILED`.
+WebSocket order `status` uses uppercase values, unlike the lowercase REST order state enum. Common values include `PROCESSING`, `OPEN`, `CANCELLING`, `MATCHED`, `CANCELED`, and `FAILED`.
 
 ## `pred.usertrades`
 
-Trades belonging to the authenticated account.
+Account trade updates. Returned fields include `trade_id`, `order_id`, `condition_id`, `token_id`, `side`, `role`, `px`, `qty`, `fee_rate`, `status`, and `created_ts`.
 
 ```json
 {
@@ -77,11 +72,8 @@ Trades belonging to the authenticated account.
   "result": {
     "trade_id": "trade-1",
     "order_id": "order-1",
-    "client_order_id": "client-1",
     "condition_id": "ge_condition-1",
-    "event_id": "event-1",
     "token_id": "ge_token-yes",
-    "outcome": "Yes",
     "side": "BUY",
     "role": "MAKER",
     "px": "0.45",
@@ -97,7 +89,7 @@ Only confirmed account trades are delivered. Depending on configuration, matched
 
 ## `pred.positions`
 
-Position changes for the authenticated account.
+Account position changes. Returned fields include `position_id`, `event_id`, `token_id`, `outcome`, `qty`, `avg_px`, `settle_status`, `locked_qty`, `available_qty`, `claimable_amount`, and `updated_ts`.
 
 ```json
 {
@@ -119,8 +111,6 @@ Position changes for the authenticated account.
   }
 }
 ```
-
-For security and product-surface reasons, mark-price fields are not documented or exposed here.
 
 ## `pred.settlements`
 

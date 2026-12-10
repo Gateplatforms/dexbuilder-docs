@@ -1,6 +1,7 @@
 ---
 title: "WebSocket Overview"
-description: "Prediction Markets API real-time data overview."
+description: "Connect to Prediction Markets WebSocket for real-time public market data and authenticated account events."
+sidebarTitle: "Overview"
 ---
 
 The Prediction Markets WebSocket API provides public market data and authenticated account updates.
@@ -11,11 +12,11 @@ The Prediction Markets WebSocket API provides public market data and authenticat
 wss://broker.dexbuilder.com/ws/dex-builder/prediction
 ```
 
-Use one connection for the channels of the selected product. Prediction Markets uses `pred.*`; Event Contracts uses `ec.*`.
+This endpoint is for Prediction Markets channels (`pred.*`). Event Contracts channels (`ec.*`) use a separate endpoint: `wss://broker.dexbuilder.com/ws/dex-builder/event-contracts`. To access both products, establish a separate connection to each endpoint. The channel prefix must match the endpoint.
 
 ## Channel groups
 
-- Public channels: `pred.trades`, `pred.depth`, `pred.bbo`, `pred.status`, `pred.cpi`, `pred.candlestick`, and `pred.oc_price`
+- Public channels: `pred.trades`, `pred.depth`, `pred.bbo`, `pred.status`, `pred.cpi`, `pred.candlestick`, `pred.oc_price`, `pred.sports_live`
 - Private channels: `pred.orders`, `pred.usertrades`, `pred.positions`, and `pred.settlements`
 
-Public channels do not require authentication. Private channels require an API Key signature. See [WebSocket Protocol](./protocol), [Public Channels](./public-channels), and [Private Channels](./private-channels).
+Public channels do not require authentication. Private channels require an API Key signature. See [WebSocket Protocol](/en/event-markets/websocket/protocol), [Public Channels](/en/event-markets/websocket/public-channels), and [Private Channels](/en/event-markets/websocket/private-channels).

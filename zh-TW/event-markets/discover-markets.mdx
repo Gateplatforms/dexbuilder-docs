@@ -4,7 +4,7 @@ sidebarTitle: "發現市場"
 description: "透過 Prediction API 查詢公開 Event、Market 與 Tag，支援按 ID、slug、篩選條件和 cursor 分頁。"
 ---
 
-本頁介紹如何查找和篩選公開 Event 與 Market。市場發現和公開市場資料介面無需認證。
+本頁介紹如何尋找和篩選公開 Event 與 Market。市場發現和公開市場資料介面無需認證。
 
 生產環境 API Base URL：
 
@@ -12,7 +12,7 @@ description: "透過 Prediction API 查詢公開 Event、Market 與 Tag，支援
 https://api.dexbuilder.com
 ```
 
-除介面另有說明外，Event 和 Market 的時間欄位使用 Unix 秒級時間戳。Event 的 `title`、`description` 和 Tag `label` 可回傳多語言物件；Market 的 `question` 和 `outcomes[].outcome` 也使用多語言物件。Market 清單回傳摘要，按 ID 或 slug 查詢回傳詳情。
+除介面另有說明外，Event 和 Market 的時間欄位使用 Unix 秒級時間戳記。Event 的 `title`、`description` 和 Tag `label` 可回傳多語言物件；Market 的 `question` 和 `outcomes[].outcome` 也使用多語言物件。Market 清單回傳摘要，按 ID 或 slug 查詢回傳詳情。
 
 ## Events
 
@@ -34,10 +34,10 @@ Event 詳情常用欄位：
 
 | 欄位 | 說明 |
 | --- | --- |
-| `event_id` | Event 唯一標識 |
-| `slug` | URL 友好的 Event 標識 |
-| `title` | 多語言 Event 標題對象 |
-| `description` | 多語言 Event 描述對象 |
+| `event_id` | Event 唯一識別碼 |
+| `slug` | URL 友好的 Event 識別 |
+| `title` | 多語言 Event 標題物件 |
+| `description` | 多語言 Event 描述物件 |
 | `markets` | Event 下的 Market 摘要 |
 | `markets_has_more` | 內嵌 Market 是否還有更多資料 |
 | `active`, `closed` | Event 生命週期狀態 |
@@ -60,7 +60,7 @@ Event 詳情常用欄位：
 ### Event 清單
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true"
+curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports"
 ```
 
 支援的主要 Query 參數：
@@ -78,7 +78,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&c
 | `start_date_min`, `start_date_max` | 開始時間範圍，Unix 毫秒 |
 | `end_date_min`, `end_date_max` | 結束時間範圍，Unix 毫秒 |
 
-響應：
+回應：
 
 ```json Example
 {
@@ -102,7 +102,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&c
 當 `next_cursor` 非空時，將它原樣作為下一次請求的 `cursor`：
 
 ```bash cURL
-curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&cursor=<next_cursor>"
+curl "https://api.dexbuilder.com/api/v4/prediction/events?limit=20&active=true&closed=false&sort=start_date&ascending=true&tag_slug=sports&cursor=<next_cursor>"
 ```
 
 ## Markets
@@ -176,7 +176,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/markets?limit=20&active=true&
 
 ## Tags
 
-Tag 可用於構建分類篩選：
+Tag 可用於建構預設分類篩選。以下為空清單範例；需明確選擇的體育 / 電競分類可能不出現在此介面中：
 
 ```bash cURL
 curl "https://api.dexbuilder.com/api/v4/prediction/tags?limit=20&cursor=<cursor>"
@@ -184,13 +184,19 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tags?limit=20&cursor=<cursor>
 
 ```json
 {
-  "items": [
-    { "tag_id": "sports", "slug": "sports", "label": { "en": "Sports" } }
-  ],
-  "next_cursor": "eyJvZmZzZXQiOjIwfQ"
+  "items": [],
+  "next_cursor": null
 }
 ```
 
-## 目前 API 範圍
+## 介面範圍
 
-目前 Prediction API 提供 Event、Market、Tag、公開市場成交和 Token 市場資料等能力。未在 DexBuilder API 合同中定義的第三方專用介面不應作為正式集成依賴。
+公開行情介面覆蓋事件、市場、標籤、成交、價格和訂單簿。請使用本產品 API Reference 中列出的介面與欄位進行整合。
+
+## 體育與電競事件
+
+體育 / 電競分類可能需要明確傳入 `tag_slug` 或 `tag_id`，預設事件清單和 `/tags` 不包含這類明確選擇分類。
+
+需要查詢一場賽事的父子事件和全部盤口時，呼叫 `GET /api/v4/prediction/events?tag_slug=sports&parent_event_id=<parent_event_id>&include_children=true`。範例適用於已啟用 `sports` 分類的串接。回傳父事件與直接子事件，每個事件內嵌自己的 Market 詳情；繼續按 `next_cursor` 取得剩餘事件。
+
+事件詳情預覽仍最多包含 20 個 Market。市場清單支援 `detail=true`，可直接取得完整交易參數。更多參數與欄位見[事件清單](/zh-TW/event-markets/rest/query-events)和[市場清單](/zh-TW/event-markets/rest/query-markets)。

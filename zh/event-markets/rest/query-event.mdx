@@ -9,3 +9,32 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/events/{event_id}"
 <Note>
 该接口为公开接口，不需要认证。
 </Note>
+
+## 市场预览与子事件
+
+事件详情的 `markets` 最多预览 20 个 Market。若 `markets_has_more=true`，使用 `GET /api/v4/prediction/markets?event_id=<event_id>` 分页查询。需要同时读取父事件与直接子事件的全部盘口时，使用[事件列表](/zh/event-markets/rest/query-events)的 `parent_event_id` 与 `include_children=true`。
+
+子事件与父事件适用相同的数据访问范围。事件不存在或不在当前 Broker 可访问范围内时，返回 HTTP 404。已结束赛事仍可查询详情；下单前请检查市场的 `accepting_orders` 等交易状态。
+
+## 体育与电竞字段
+
+事件列表和详情会按可用数据返回以下字段。体育 / 电竞事件始终返回 `live`、`ended`、`match_status`；无赛况时分别为 `false`、`false`、`not_started`。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `parent_event_id` | string | 子事件所属的父事件 ID；根事件省略 |
+| `teams` | array | 按展示顺序返回的队伍信息，`score` 与该数组的队伍顺序对应 |
+| `teams[].id` | integer | 队伍 ID |
+| `teams[].name`、`teams[].alias`、`teams[].abbreviation` | object 或 null | 多语言名称、别名和缩写 |
+| `teams[].logo`、`teams[].color`、`teams[].league`、`teams[].record` | string | 可选的队标、颜色、联赛和战绩 |
+| `teams[].provider_id` | integer | 可选的外部队伍 ID |
+| `teams[].match_keys` | string[] | 可选的队伍身份匹配键；详情可能比列表更完整 |
+| `game_id` | string | 比赛 ID，原样用于体育直播订阅；不要替换为 Event ID |
+| `game_start_time` | integer (int64) | 比赛计划开赛时间，Unix 秒。优先取事件首个盘口的比赛时间（独赢盘口优先），缺失时回退事件的 `start_time`；仅体育 / 电竞事件且有可用时间时返回。 |
+| `game_end_time` | integer (int64) | 比赛实际完赛时间，Unix 秒。数据源未提供时省略，即使 `ended=true` 也可能缺失；不等同于 `end_date` 或 `closed_time`。 |
+| `score`、`period`、`elapsed` | string | 可展示的比分、阶段和计时信息；无数据时可能省略 |
+| `live`、`ended` | boolean | 是否进行中、是否已结束 |
+| `match_status` | string | `not_started`、`in_progress` 或 `finished`；结束状态优先 |
+| `game_status` | string | 可选的比赛状态描述，不限定取值；判断比赛阶段时使用 `match_status` |
+
+体育与电竞字段均应按实际返回情况解析。缺少队伍、比分或计时信息时，可省略对应展示内容。展示赛事详情时，以事件详情接口返回的队伍和比分为准。

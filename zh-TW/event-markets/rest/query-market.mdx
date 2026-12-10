@@ -9,3 +9,14 @@ openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/prediction/markets/{mark
 <Note>
 該介面為公開介面，不需要認證。
 </Note>
+
+## UMA 預言機狀態
+
+這些欄位屬於 Market，每個盤口分別回傳。`ended` 是賽事賽況標誌，不能據此判斷 UMA 是否已經確認結果。
+
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `uma_resolution_status` | string or null | UMA 預言機結果確認狀態，回傳同步後的上游文字，取值開放；無可用值時為 `null`。 |
+| `uma_resolution_statuses` | string or null | 上游 UMA 狀態清單的字串表示，例如 `["proposed"]`；此欄位不是 JSON 陣列，無可用值時為 `null`。 |
+
+回傳值是同步後的狀態快照，可能存在同步延遲，不保證代表預言機此刻的最新狀態。`null` 只表示未提供可用值，不能解釋為某個具體的 UMA 狀態。

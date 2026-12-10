@@ -6,24 +6,58 @@ openapi: "/openapi/event-markets-en.yaml GET /api/v4/prediction/events"
 
 Returns a cursor-paginated list of events.
 
-**Base URL:** `https://api.dexbuilder.com`
+<Note>
+  This is a public endpoint and does not require authentication.
+</Note>
 
-**Authentication:** This is a public market-data endpoint and does not require authentication.
+## Parent and Child Event Queries
 
-## Request
+The default list returns only root events. Enabled sports / esports categories may require an explicit `tag_slug` or `tag_id`; these categories are absent from default discovery lists and `/tags`. Available categories depend on the current integration scope.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `parent_event_id` | string | Omitted | A single parent event ID; cannot be combined with `event_id` or `slug` |
+| `include_children` | boolean | `false` | Requires `parent_event_id` when `true`; returns the parent and its direct children |
+
+With only `parent_event_id`, the query returns the parent itself. With `include_children=true`, each event can embed all its own Market details, without the 20-item detail-preview limit or `markets_has_more`. Events themselves remain paginated by `limit` / `cursor`; continue reading `next_cursor`.
 
 ```bash
-curl -G "https://api.dexbuilder.com/api/v4/prediction/events"
+curl -G "https://api.dexbuilder.com/api/v4/prediction/events" \
+  --data-urlencode "tag_slug=sports" \
+  --data-urlencode "parent_event_id=<parent_event_id>" \
+  --data-urlencode "include_children=true" \
+  --data-urlencode "limit=20"
 ```
 
-Use `limit` and `cursor` for pagination. Optional filters include event ID, slug, tag, active, and closed state.
+This example applies to integrations with the `sports` category enabled. Preserve all filters on subsequent pages and pass the previous page's `next_cursor`. Restart from the first page after changing filters.
 
-The OpenAPI panel below is the source of truth for required parameters, types, enum values, and request-body fields. Timestamps are Unix timestamps unless the field description states otherwise.
+## Sports and Esports Fields
 
-## Response
+Event lists and details return the following fields when data is available. Sports / esports events always return `live`, `ended`, and `match_status`; without match data, these are `false`, `false`, and `not_started`, respectively.
 
-The response contains `items` and `next_cursor`. Each event includes identifiers, title/description, lifecycle flags, dates, tags, volume, and (where available) a market summary.
+| Field | Type | Description |
+| --- | --- | --- |
+| `parent_event_id` | string | Parent event ID for a child event; omitted for root events |
+| `teams` | array | Teams in display order; `score` follows the same team order |
+| `teams[].id` | integer | Team ID |
+| `teams[].name`, `teams[].alias`, `teams[].abbreviation` | object or null | Multilingual name, alias, and abbreviation |
+| `teams[].logo`, `teams[].color`, `teams[].league`, `teams[].record` | string | Optional logo, color, league, and record |
+| `teams[].provider_id` | integer | Optional external team ID |
+| `teams[].match_keys` | string[] | Optional team identity matching keys; details may be more complete than lists |
+| `game_id` | string | Match ID; use unchanged for sports live subscriptions, not an Event ID |
+| `game_start_time` | integer (int64) | Scheduled match start time in Unix seconds. Uses the first market's match time, preferring moneyline markets, then falls back to the event's `start_time` when unavailable. Returned only for sports / esports events with an available time. |
+| `game_end_time` | integer (int64) | Recorded actual match finish time in Unix seconds. Omitted when the source has no finish time, even if `ended=true`. Distinct from `end_date` and `closed_time`. |
+| `score`, `period`, `elapsed` | string | Displayable score, phase, and clock information; may be omitted when unavailable |
+| `live`, `ended` | boolean | Whether the match is live or has ended |
+| `match_status` | string | `not_started`, `in_progress`, or `finished`; ended state takes precedence |
+| `game_status` | string | Optional match state description with unrestricted values; use `match_status` to determine the match phase |
 
-A successful response uses HTTP 200. Invalid parameters or request bodies return HTTP 400. Private endpoints can return HTTP 401 when authentication fails, and temporary upstream failures can return HTTP 503. The error response contains a machine-readable label and message.
+Parse sports and esports fields as returned. If team, score, or clock information is missing, omit that display element. For match details, use the teams and scores returned by the event detail endpoint.
 
-For order, position, claim, transfer, and account operations, treat the response as the current server result and query the resource again when the operation is asynchronous.
+## UMA oracle status
+
+The default event list does not include Market data or an aggregated event-level UMA status. To read oracle status, filter the [market list](/en/event-markets/rest/query-markets) by `event_id` and read each `items[].uma_resolution_status`. Follow `next_cursor` to retrieve the complete list. Event details also expose this field in `markets[]`, but that embedded preview may not contain every market.
+
+These fields belong to each Market. The event's `ended` flag describes match state and does not establish whether UMA has confirmed the outcome.
+
+Values are synchronized snapshots and may lag upstream changes. They are not guaranteed to represent the oracle's latest state at request time. `null` means no value was supplied, not a particular UMA state.

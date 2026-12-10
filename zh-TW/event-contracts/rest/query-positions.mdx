@@ -4,8 +4,14 @@ description: "查詢持倉清單"
 openapi: "/openapi/event-contracts-zh-TW.yaml GET /api/v4/broker/event_contracts/positions"
 ---
 
+<Note>
+  使用 Broker API Key 代表使用者呼叫此介面。請求須攜帶 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，錢包須屬於目前 Broker。請使用本頁所列的完整請求路徑產生簽名，詳見[Broker API 認證與簽名](/zh-TW/api-reference/common/broker-authentication)。
+</Note>
+
 查詢持倉清單。
 
-<Note>
-該介面為私有介面，需要按照事件合約認證要求完成認證後呼叫。
-</Note>
+## 篩選與估值
+
+使用 `market_id` 按公開行情回傳的市場 ID 篩選持倉。使用 `settlement_status` 篩選結算狀態，參數格式見下方介面定義。設定 `claimable=true` 可查詢已結算且尚未領取的記錄；設定 `with_total=true` 可請求符合篩選條件的總數 `total`。
+
+未結算持倉的 `mark_price` 為參考估值單價，`position_value` 按可用份額計算。賣出掛單凍結的份額不計入 `position_value`，因此該欄位不代表全部持倉份額的價值。估值僅供參考，實際成交金額以成交記錄為準。

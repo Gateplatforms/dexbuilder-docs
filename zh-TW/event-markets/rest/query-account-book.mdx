@@ -4,8 +4,10 @@ description: "查詢資金流水"
 openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/broker/prediction/account_book"
 ---
 
-查詢資金流水。
-
 <Note>
-該介面為私有介面，需要按照事件市場認證要求完成認證後呼叫。
+使用 Broker API Key 代表使用者呼叫此介面。請求須攜帶 `KEY`、`Timestamp`、`SIGN` 和 `X-User-Wallet-Address`，錢包須屬於目前 Broker。請使用本頁所列的完整請求路徑產生簽名，詳見[Broker API 認證與簽名](/zh-TW/api-reference/common/broker-authentication)。
 </Note>
+
+查詢目前使用者的帳戶帳單。`bill_types` 支援逗號分隔的 `Buy`、`Sell`、`Fee`、`Claim`、`Refund`、`Transfer`；未傳時不按類型篩選。`from`、`to` 使用 Unix 毫秒。
+
+展示流水時使用 `ui_type` 判斷記錄類型，使用 `direction` 區分流入與流出。交易相關記錄還可能包含 `outcome`、`order_mode`、`order_type` 和 `avg_open_price`，請處理這些欄位省略的情況。

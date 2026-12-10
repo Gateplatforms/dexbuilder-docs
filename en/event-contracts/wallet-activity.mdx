@@ -4,7 +4,11 @@ sidebarTitle: "Account Activity"
 description: "Query Event Contracts positions, trades, and related activity for the currently authenticated account."
 ---
 
-The Broker API returns positions and trades for the user identified by `X-User-Wallet-Address`. These private endpoints require a Broker API Key. See [Broker API Key and signing](/en/api-reference/common/broker-authentication).
+<Note>
+  The following private endpoint examples use a Broker API Key. Each request must include `KEY`, `Timestamp`, `SIGN`, and `X-User-Wallet-Address`. Sign the actual external request path, query string, and body. See [Broker API Authentication and Signing](/en/api-reference/common/broker-authentication).
+</Note>
+
+The Event Contracts API provides positions and trade records for the authenticated account. These are private endpoints and require authentication.
 
 Production Base URL:
 
@@ -19,10 +23,10 @@ curl -G "https://api.dexbuilder.com/api/v4/broker/event_contracts/positions" \
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}" \
+  -H "X-User-Wallet-Address: ${WALLET}" \
   --data-urlencode "event_id=<event_id>" \
-  --data-urlencode "condition_id=<condition_id>" \
-  --data-urlencode "settlement_status=OPEN" \
+  --data-urlencode "market_id=<market_id>" \
+  --data-urlencode "settlement_status=UNSETTLED" \
   --data-urlencode "limit=20"
 ```
 
@@ -35,7 +39,7 @@ curl -G "https://api.dexbuilder.com/api/v4/broker/event_contracts/positions/sett
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}"
+  -H "X-User-Wallet-Address: ${WALLET}"
 ```
 
 This endpoint returns settled Event Contracts positions.
@@ -47,13 +51,13 @@ curl -G "https://api.dexbuilder.com/api/v4/broker/event_contracts/usertrades" \
   -H "KEY: ${BROKER_API_KEY}" \
   -H "SIGN: ${SIGN}" \
   -H "Timestamp: ${TIMESTAMP}" \
-  -H "X-User-Wallet-Address: ${USER_WALLET}" \
+  -H "X-User-Wallet-Address: ${WALLET}" \
   --data-urlencode "condition_id=<condition_id>" \
   --data-urlencode "token_id=<token_id>" \
   --data-urlencode "limit=20"
 ```
 
-User trade records typically include `trade_id`, `order_id`, `condition_id`, `token_id`, `price`, `size`, `side`, `role`, and `fee_rate`.
+User trade records include `id`, `order_id`, `condition_id`, `token_id`, `price`, `size`, `side`, `role`, and `fee_rate`. Parse trade identifiers according to the relevant product's endpoint definition.
 
 <Note>
 Account endpoints query data for the currently authenticated user. They should not be interpreted as public on-chain query endpoints for arbitrary wallet addresses.

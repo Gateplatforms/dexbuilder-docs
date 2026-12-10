@@ -39,9 +39,9 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tokens/<token_id>/order_book?
 | --- | --- |
 | `token_id` | Outcome Token ID |
 | `condition_id` | Market Condition ID |
-| `bids`, `asks` | Bid and ask depth; each level has decimal-string `price` and `size` |
-| `timestamp` | Source-provided order-book snapshot time in Unix milliseconds; `null` when unavailable |
-| `hash` | Source-provided hash of the full snapshot; `null` when unavailable |
+| `bids`, `asks` | Bid and ask depth; each level contains decimal-string `price` and `size` |
+| `timestamp` | Source order-book snapshot time, Unix milliseconds; `null` without a reliable source |
+| `hash` | Source full-snapshot hash; `null` without a reliable source |
 | `min_order_size`, `tick_size`, `neg_risk` | Market trading parameters; `null` when unavailable |
 | `last_trade_price` | Latest trade price; `null` when unavailable |
 

@@ -4,7 +4,11 @@ sidebarTitle: "Real-Time Order Updates"
 description: "Receive real-time order, trade, position, and settlement-state changes through private WebSocket channels."
 ---
 
-Use private `pred.orders` and `pred.usertrades` channels to track the order lifecycle and fills, and use `pred.positions` and `pred.settlements` to track account state.
+<Note>
+  Use `broker_api_key` and a bound wallet address. The WebSocket signature includes the URL-encoded wallet address. See [WebSocket Authentication](/en/event-markets/websocket/authentication).
+</Note>
+
+Use private `pred.orders` and `pred.usertrades` to track order lifecycles and trades, and `pred.positions` and `pred.settlements` to track account state.
 
 ## Connection
 
@@ -14,7 +18,7 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
 
 ## Subscribe
 
-Use a Broker API Key and the target user's wallet address. See [Broker WebSocket authentication](/en/event-markets/websocket/authentication):
+Authenticate using an API Key signature:
 
 ```json
 {
@@ -46,4 +50,4 @@ WebSocket provides event updates and does not replace REST queries. After connec
 2. Query current orders, trades, positions, and account state through the corresponding REST endpoints.
 3. Apply subsequent WebSocket updates using identifiers and timestamps.
 
-Do not expose internal user Headers or broker account identifiers in client requests.
+Private subscriptions authenticate with a Broker API Key and the target user's wallet address. See the relevant product's WebSocket authentication documentation for the exact format.

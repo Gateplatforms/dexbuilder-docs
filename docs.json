@@ -656,10 +656,7 @@
                           "api-reference/perpdex/models/dexfuturesbboorder",
                           "api-reference/perpdex/models/batchamendorderreq"
                         ]
-                      },
-                      "zh/event-markets/api/broker-authentication",
-                      "zh/event-contracts/api/broker-authentication",
-                      "zh/event-markets/rest/query-event-reference-price"
+                      }
                     ]
                   }
                 ]
@@ -707,7 +704,8 @@
                           "zh/event-markets/rest/create-claim",
                           "zh/event-markets/rest/query-claim",
                           "zh/event-markets/rest/query-tags",
-                          "zh/event-markets/rest/query-server-time"
+                          "zh/event-markets/rest/query-server-time",
+                          "zh/event-markets/rest/query-event-reference-price"
                         ]
                       },
                       {
@@ -719,7 +717,8 @@
                           "zh/event-markets/websocket/private-channels",
                           "zh/event-markets/websocket/authentication"
                         ]
-                      }
+                      },
+                      "zh/event-markets/api/broker-authentication"
                     ]
                   }
                 ]
@@ -766,7 +765,9 @@
                           "zh/event-contracts/rest/query-account-book",
                           "zh/event-contracts/rest/query-fee",
                           "zh/event-contracts/rest/query-tags",
-                          "zh/event-contracts/rest/query-server-time"
+                          "zh/event-contracts/rest/query-server-time",
+                          "zh/event-contracts/rest/query-order-history",
+                          "zh/event-contracts/rest/query-effective-fee"
                         ]
                       },
                       {
@@ -778,7 +779,8 @@
                           "zh/event-contracts/websocket/private-channels",
                           "zh/event-contracts/websocket/authentication"
                         ]
-                      }
+                      },
+                      "zh/event-contracts/api/broker-authentication"
                     ]
                   }
                 ]
@@ -1206,7 +1208,8 @@
                           "en/event-markets/rest/create-claim",
                           "en/event-markets/rest/query-claim",
                           "en/event-markets/rest/query-tags",
-                          "en/event-markets/rest/query-server-time"
+                          "en/event-markets/rest/query-server-time",
+                          "en/event-markets/rest/query-event-reference-price"
                         ]
                       },
                       {
@@ -1265,7 +1268,9 @@
                           "en/event-contracts/rest/query-account-book",
                           "en/event-contracts/rest/query-fee",
                           "en/event-contracts/rest/query-tags",
-                          "en/event-contracts/rest/query-server-time"
+                          "en/event-contracts/rest/query-server-time",
+                          "en/event-contracts/rest/query-order-history",
+                          "en/event-contracts/rest/query-effective-fee"
                         ]
                       },
                       {
@@ -1705,7 +1710,8 @@
                           "zh-TW/event-markets/rest/create-claim",
                           "zh-TW/event-markets/rest/query-claim",
                           "zh-TW/event-markets/rest/query-tags",
-                          "zh-TW/event-markets/rest/query-server-time"
+                          "zh-TW/event-markets/rest/query-server-time",
+                          "zh-TW/event-markets/rest/query-event-reference-price"
                         ]
                       },
                       {
@@ -1764,7 +1770,9 @@
                           "zh-TW/event-contracts/rest/query-account-book",
                           "zh-TW/event-contracts/rest/query-fee",
                           "zh-TW/event-contracts/rest/query-tags",
-                          "zh-TW/event-contracts/rest/query-server-time"
+                          "zh-TW/event-contracts/rest/query-server-time",
+                          "zh-TW/event-contracts/rest/query-order-history",
+                          "zh-TW/event-contracts/rest/query-effective-fee"
                         ]
                       },
                       {

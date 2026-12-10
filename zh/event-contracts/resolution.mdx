@@ -19,7 +19,7 @@ description: "了解事件合约如何通过 UMA Optimistic Oracle 确认结果�
 - **Edge Cases**：异常、模糊或特殊情形如何处理。
 
 <Note>
-交易前应阅读完整结算规则。市场标题只是问题的简要表达，真正决定如何结算的是具体 Resolution Rules。
+  交易前应阅读完整结算规则。市场标题只是问题的简要表达，真正决定如何结算的是具体 Resolution Rules。
 </Note>
 
 <Steps>
@@ -29,10 +29,9 @@ description: "了解事件合约如何通过 UMA Optimistic Oracle 确认结果�
     如果结果正确且无人提出异议，提议者可取回保证金并获得相应奖励。
 
     <Warning>
-    若提交错误结果或过早提交，可能损失保证金。只有在确认结果并理解结算规则后再发起 Proposal。
+      若提交错误结果或过早提交，可能损失保证金。只有在确认结果并理解结算规则后再发起 Proposal。
     </Warning>
   </Step>
-
   <Step title="挑战期">
     Proposal 提交后进入挑战期，其他参与者可对该结果提出异议。
 
@@ -45,11 +44,9 @@ description: "了解事件合约如何通过 UMA Optimistic Oracle 确认结果�
     2. 一次争议：Proposal → Challenge → 第二次 Proposal → Resolve；
     3. 多次争议：进一步升级至 UMA 投票决定最终结果。
   </Step>
-
   <Step title="Dispute">
     发起异议通常需要提交与提议者对应的 Counter Bond。若争议升级，可进入证据与讨论阶段。
   </Step>
-
   <Step title="UMA 投票">
     当争议进入 DVM 后，由 UMA Token 持有人对最终结果进行投票。
 
