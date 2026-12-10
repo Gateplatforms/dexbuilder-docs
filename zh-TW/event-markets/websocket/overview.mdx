@@ -12,7 +12,7 @@ description: "連線事件市場 WebSocket，接收即時公開行情和認證�
 wss://broker.dexbuilder.com/ws/dex-builder/prediction
 ```
 
-在同一產品的頻道中重複使用一個連線。Prediction Markets 使用 `pred.*` 前綴，Event Contracts 使用 `ec.*` 前綴。
+此端點用於事件市場的 `pred.*` 頻道。事件合約的 `ec.*` 頻道使用獨立端點：`wss://broker.dexbuilder.com/ws/dex-builder/event-contracts`。同時接入兩類產品時，須分別建立連線，頻道前綴必須與對應端點相符。
 
 ## 頻道分組
 

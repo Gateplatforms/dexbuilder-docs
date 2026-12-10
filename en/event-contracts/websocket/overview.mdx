@@ -12,7 +12,7 @@ The Event Contracts WebSocket API provides public market data and authenticated 
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-Reuse one connection for channels within the same product. Event Contracts uses the `ec.*` prefix.
+This endpoint is for Event Contracts channels (`ec.*`). Prediction Markets channels (`pred.*`) use a separate endpoint: `wss://broker.dexbuilder.com/ws/dex-builder/prediction`. To access both products, establish a separate connection to each endpoint. The channel prefix must match the endpoint.
 
 ## Channel groups
 

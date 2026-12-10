@@ -20,7 +20,7 @@ For Event Contracts, use the separate product connection:
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-The examples below use the Prediction Markets `pred` prefix; Event Contracts uses the corresponding `ec` prefix.
+The examples below connect to `wss://broker.dexbuilder.com/ws/dex-builder/prediction` and subscribe to `pred.*` channels. Event Contracts uses its own endpoint, `wss://broker.dexbuilder.com/ws/dex-builder/event-contracts`, with `ec.*` channels. Accessing both products requires two separate connections.
 
 ## Subscribe to a Public Channel
 

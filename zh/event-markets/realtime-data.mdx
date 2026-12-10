@@ -20,7 +20,7 @@ Event Contracts 使用独立产品连接：
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-以下示例使用 Prediction Markets 的 `pred` 前缀；Event Contracts 使用对应的 `ec` 前缀。
+以下示例连接 `wss://broker.dexbuilder.com/ws/dex-builder/prediction` 并订阅 `pred.*` 频道。事件合约须连接独立端点 `wss://broker.dexbuilder.com/ws/dex-builder/event-contracts`，使用 `ec.*` 频道。同时接入两类产品时须分别建立连接。
 
 ## 订阅公开频道
 

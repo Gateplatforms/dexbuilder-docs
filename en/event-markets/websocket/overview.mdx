@@ -12,7 +12,7 @@ The Prediction Markets WebSocket API provides public market data and authenticat
 wss://broker.dexbuilder.com/ws/dex-builder/prediction
 ```
 
-Use one connection for the channels of the selected product. Prediction Markets uses `pred.*`; Event Contracts uses `ec.*`.
+This endpoint is for Prediction Markets channels (`pred.*`). Event Contracts channels (`ec.*`) use a separate endpoint: `wss://broker.dexbuilder.com/ws/dex-builder/event-contracts`. To access both products, establish a separate connection to each endpoint. The channel prefix must match the endpoint.
 
 ## Channel groups
 

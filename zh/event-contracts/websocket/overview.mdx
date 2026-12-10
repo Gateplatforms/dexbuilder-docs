@@ -12,7 +12,7 @@ description: "连接事件合约 WebSocket，接收实时公开行情和认证�
 wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 ```
 
-在同一产品的频道中复用一个连接。事件合约使用 `ec.*` 前缀。
+此端点用于事件合约的 `ec.*` 频道。事件市场的 `pred.*` 频道使用独立端点：`wss://broker.dexbuilder.com/ws/dex-builder/prediction`。同时接入两类产品时，须分别建立连接，频道前缀必须与对应端点匹配。
 
 ## 频道分组
 
