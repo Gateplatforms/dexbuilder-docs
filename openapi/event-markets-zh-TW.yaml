@@ -14,7 +14,7 @@
     "/api/v4/prediction/events": {
       "get": {
         "summary": "查詢事件列表",
-        "description": "查詢事件列表\n預設只回傳根事件。顯式選擇分類需傳 tag_id/tag_slug，不在預設列表與 /tags 中。翻頁須保留篩選條件。",
+        "description": "查詢事件列表\n預設只回傳根事件。顯式選擇分類需傳 tag_id/tag_slug，不在預設列表與 /tags 中。翻頁須保留篩選條件。\n設定 `include_markets=true`，每個事件回傳按 `market_id` 升冪排列的前 5 個精簡盤口，並始終包含 `markets` 和 `markets_has_more`。沒有盤口時為 `markets: []`、`markets_has_more: false`。 翻頁時保留 `include_markets` 和其他篩選條件；切換回傳模式後請從第一頁重新查詢。\n建議原樣使用回傳的標籤 slug。大小寫不同的寫法僅在能唯一匹配可用標籤時相容。標籤或標籤組合無法匹配可用查詢範圍時，回傳 HTTP 400、`INVALID_PARAM_VALUE`，訊息為 `No data found for the requested filters`；請調整篩選條件。合法查詢沒有匹配記錄時仍回傳空 `items`。",
         "operationId": "query_events",
         "responses": {
           "200": {
@@ -22,7 +22,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EventsPage"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/EventsPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EventsWithMarketPreviewsPage"
+                    }
+                  ]
                 }
               }
             }
@@ -211,7 +218,17 @@
             "name": "include_children",
             "in": "query",
             "required": false,
-            "description": "需與 parent_event_id 同傳，回傳父事件與直接子事件，並內嵌每個事件自己的完整盤口",
+            "description": "需與 parent_event_id 同傳，回傳父事件與直接子事件，並內嵌每個事件自己的完整盤口 `include_markets` 預設為 `false`，僅接受單個 `true` 或 `false`。與 `parent_event_id`、`include_children=true` 同傳時，仍查詢父事件和直接子事件，但 `markets` 按本節的精簡預覽回傳。只有 `include_markets=false` 時，父子事件模式才內嵌每個事件的全部 Market 詳情。",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "include_markets",
+            "in": "query",
+            "required": false,
+            "description": "設定 `include_markets=true`，每個事件回傳按 `market_id` 升冪排列的前 5 個精簡盤口，並始終包含 `markets` 和 `markets_has_more`。沒有盤口時為 `markets: []`、`markets_has_more: false`。 `include_markets` 預設為 `false`，僅接受單個 `true` 或 `false`。與 `parent_event_id`、`include_children=true` 同傳時，仍查詢父事件和直接子事件，但 `markets` 按本節的精簡預覽回傳。只有 `include_markets=false` 時，父子事件模式才內嵌每個事件的全部 Market 詳情。",
             "schema": {
               "type": "boolean",
               "default": false
@@ -323,7 +340,7 @@
     "/api/v4/prediction/markets": {
       "get": {
         "summary": "查詢市場列表",
-        "description": "查詢市場列表",
+        "description": "查詢市場列表\n\n建議原樣使用回傳的標籤 slug。大小寫不同的寫法僅在能唯一匹配可用標籤時相容。標籤或標籤組合無法匹配可用查詢範圍時，回傳 HTTP 400、`INVALID_PARAM_VALUE`，訊息為 `No data found for the requested filters`；請調整篩選條件。合法查詢沒有匹配記錄時仍回傳空 `items`。",
         "operationId": "query_markets",
         "responses": {
           "200": {
@@ -842,7 +859,7 @@
     "/api/v4/prediction/tokens/{token_id}/price_history": {
       "get": {
         "summary": "查詢價格歷史",
-        "description": "查詢指定 Token 的價格歷史；from、to 均為 Unix 毫秒，單次範圍最多 14 天。沒有資料時 history 為空陣列。",
+        "description": "查詢指定 Token 的價格歷史；from、to 均為 Unix 毫秒，單次範圍最多 14 天。沒有資料時 history 為空陣列。\n\n回應維持 `history: [{\"t\": ..., \"p\": \"...\"}]`，按時間升冪回傳；`t` 為 Unix 毫秒，`p` 為十進位字串。缺失、`null` 或非數字價格點不會被轉換為零價格；查詢範圍沒有有效點位時回傳 `history: []`。\n\n`interval` 選擇歷史取樣檔位，不是強制聚合柱寬。普通市場的參考取樣間隔為：`5m`、`15m`、`1h` 對應 1 分鐘，`4h` 對應 2 分鐘，`1d` 對應 30 分鐘。此介面回傳價格點，不回傳 OHLC，也不補點；不要將缺失點位視為零價格。",
         "operationId": "query_price_history",
         "responses": {
           "200": {
@@ -900,7 +917,7 @@
                 "1d"
               ]
             },
-            "description": "價格點間隔：5m、15m、1h、4h 或 1d。"
+            "description": "`interval` 選擇歷史取樣檔位，不是強制聚合柱寬。普通市場的參考取樣間隔為：`5m`、`15m`、`1h` 對應 1 分鐘，`4h` 對應 2 分鐘，`1d` 對應 30 分鐘。此介面回傳價格點，不回傳 OHLC，也不補點；不要將缺失點位視為零價格。"
           },
           {
             "name": "from",
@@ -3066,6 +3083,226 @@
           }
         }
       }
+    },
+    "/api/v4/prediction/crypto/index_price_history": {
+      "get": {
+        "summary": "查詢 CPI 指數價格歷史",
+        "description": "按 WebSocket CPI 訊息中的具體 `source` 查詢同源歷史取樣。此介面公開，無需認證，不會在不同價格來源之間自動回退。\n\nChainlink TWAP 回傳 `time_basis=valid_from`，時間可與 CPI 推送的 `valid_from_timestamp` 對照。Binance 和普通 Chainlink 回傳 `stored_sample`，按歷史取樣時間回傳，可能含回補點，不保證逐筆重現 WebSocket 訊息。\n\n若 `next_start_time_ms` 非空，將其原樣作為下一次 `start_time_ms`，保留原始 `end_time_ms`、`symbol`、`source` 和 `limit`。不要自行增加毫秒數，以免跳過點位。\n\n參數缺失、重複或無效，以及超過 24 小時的視窗，回傳 HTTP 400、`INVALID_PARAM_VALUE`。歷史資料來源不可用時回傳 HTTP 503、`QUOTE_UNAVAILABLE`。空 `points` 是正常成功回應。",
+        "operationId": "query_index_price_history",
+        "security": [],
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": true,
+            "description": "支援 `BTC`、`ETH`、`HYPE`、`XRP`、`SOL`、`DOGE`、`BNB`，也接受對應 USDT 交易對，如 `btcusdt`；Chainlink 系列還接受 USD 交易對別名，如 `BTC/USD`。不區分大小寫。",
+            "schema": {
+              "type": "string",
+              "example": "BTC"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": true,
+            "description": "`binance`、`chainlink`、`chainlink_twap_30s` 或 `chainlink_twap_60s`。應與需要對照的 CPI 資料來源一致。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "binance",
+                "chainlink",
+                "chainlink_twap_30s",
+                "chainlink_twap_60s"
+              ]
+            }
+          },
+          {
+            "name": "start_time_ms",
+            "in": "query",
+            "required": true,
+            "description": "13 位 Unix 毫秒，包含起點。",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1000000000000,
+              "maximum": 9999999999999
+            }
+          },
+          {
+            "name": "end_time_ms",
+            "in": "query",
+            "required": true,
+            "description": "13 位 Unix 毫秒，不包含終點；必須大於起點，單次視窗最多 24 小時。",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1000000000000,
+              "maximum": 9999999999999
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "每頁最多點數，1 至 1000，預設 1000。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "回應欄位",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CPIHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "請求參數錯誤",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "服務暫時不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v4/prediction/tokens/{currency}/candlesticks": {
+      "get": {
+        "summary": "查詢幣種 OHLC 陣列",
+        "description": "查詢 BTC、ETH 等基礎資產的 OHLC K 線，直接回傳陣列。路徑中的 `currency` 是幣種代碼，不是 Outcome Token ID。此介面公開，無需認證。\n\n未傳 `from` 時採用下表預設回看範圍。`all` 也有範圍上限，不表示無限歷史。若 `1h` 或 `1d` 已切換至 TWAP-60s，分別回傳 1 分鐘和 15 分鐘柱；其他情況下按實際可用資料來源回傳。請按回傳時間點繪圖，不要將檔位名稱當作柱寬。\n\n1m: 10 分鐘 / 1 天\n\n5m: 20 分鐘 / 7 天\n\n15m: 30 分鐘 / 7 天\n\n1h: 1 小時 / 7 天\n\n4h: 4 小時 / 30 天\n\n1d: 1 天 / 365 天\n\n1w: 7 天 / 365 天\n\n1mon: 31 天 / 365 天\n\n1y: 365 天 / 3650 天\n\nall: 3650 天 / 3650 天\n\n每項包含 `t`、`o`、`h`、`l`、`c`、`v`。`t` 是柱起始時間的 Unix 毫秒；OHLC 為十進位字串。此介面不提供成交量，`v` 固定為 `\"0\"`。無資料時回傳 `[]`，在合法時間視窗內不會因 `limit` 靜默截斷結果。\n\n不支援的幣種或檔位、無效時間邊界和超過上限的視窗回傳 HTTP 400。資料暫不可用時可回傳 HTTP 500 或 503，請檢查錯誤 `label` 和 `message`。",
+        "operationId": "query_currency_candlesticks",
+        "security": [],
+        "parameters": [
+          {
+            "name": "currency",
+            "in": "path",
+            "required": true,
+            "description": "幣種代碼，不區分大小寫；預設支援 `BTC`、`ETH`、`HYPE`、`XRP`、`SOL`、`DOGE`、`BNB`，以已開放幣種為準。",
+            "schema": {
+              "type": "string",
+              "example": "BTC"
+            }
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "required": true,
+            "description": "必填展示檔位，見下表。它選擇歷史資料檔位，不代表回傳柱寬。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "5m",
+                "15m",
+                "1h",
+                "4h",
+                "1d",
+                "1w",
+                "1mon",
+                "1y",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "起始 Unix 毫秒。省略時按對應檔位從終點回看預設範圍；明確的 `0` 表示 Unix epoch，不等同於省略。",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "結束 Unix 毫秒。省略時使用目前時間；須大於起點。查詢範圍為 `[from, to)`。",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "相容參數，目前忽略；不會截斷回傳結果。",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "每項包含 `t`、`o`、`h`、`l`、`c`、`v`。`t` 是柱起始時間的 Unix 毫秒；OHLC 為十進位字串。此介面不提供成交量，`v` 固定為 `\"0\"`。無資料時回傳 `[]`，在合法時間視窗內不會因 `limit` 靜默截斷結果。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CurrencyCandlestick"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "請求參數錯誤",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "不支援的幣種或檔位、無效時間邊界和超過上限的視窗回傳 HTTP 400。資料暫不可用時可回傳 HTTP 500 或 503，請檢查錯誤 `label` 和 `message`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "服務暫時不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3365,7 +3602,7 @@
             "items": {
               "$ref": "#/components/schemas/MarketDetail"
             },
-            "description": "僅 parent_event_id 與 include_children=true 同傳時內嵌本事件全部盤口；事件仍分頁"
+            "description": "僅 parent_event_id 與 include_children=true 同傳時內嵌本事件全部盤口；事件仍分頁 `include_markets` 預設為 `false`，僅接受單個 `true` 或 `false`。與 `parent_event_id`、`include_children=true` 同傳時，仍查詢父事件和直接子事件，但 `markets` 按本節的精簡預覽回傳。只有 `include_markets=false` 時，父子事件模式才內嵌每個事件的全部 Market 詳情。"
           },
           "game_start_time": {
             "type": "integer",
@@ -4980,6 +5217,340 @@
           }
         },
         "description": "API回應資料。"
+      },
+      "EventMarketPreview": {
+        "type": "object",
+        "description": "設定 `include_markets=true`，每個事件回傳按 `market_id` 升冪排列的前 5 個精簡盤口，並始終包含 `markets` 和 `markets_has_more`。沒有盤口時為 `markets: []`、`markets_has_more: false`。",
+        "required": [
+          "market_id",
+          "condition_id",
+          "outcomes",
+          "best_bid",
+          "best_ask",
+          "last_trade_price",
+          "volume",
+          "volume_24hr"
+        ],
+        "properties": {
+          "market_id": {
+            "type": "string",
+            "description": "市場 ID"
+          },
+          "condition_id": {
+            "type": "string",
+            "description": "條件 ID"
+          },
+          "outcomes": {
+            "type": "array",
+            "description": "結果與 Token ID 的對應清單，包含 `outcome` 多語言物件和 `token_id`",
+            "items": {
+              "$ref": "#/components/schemas/OutcomeRef"
+            }
+          },
+          "best_bid": {
+            "type": "string",
+            "description": "最佳買價、最佳賣價及最近成交價；缺失時可為空字串"
+          },
+          "best_ask": {
+            "type": "string",
+            "description": "最佳買價、最佳賣價及最近成交價；缺失時可為空字串"
+          },
+          "last_trade_price": {
+            "type": "string",
+            "description": "最佳買價、最佳賣價及最近成交價；缺失時可為空字串"
+          },
+          "volume": {
+            "type": "string",
+            "description": "累計成交量",
+            "nullable": true
+          },
+          "volume_24hr": {
+            "type": "string",
+            "description": "最近 24 小時成交量；缺失時可為空字串"
+          }
+        }
+      },
+      "EventSummaryWithMarketPreviews": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "是否處於活躍狀態。"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "description": "所屬分類。 無可用值時可為 null。"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "是否已經關閉。"
+          },
+          "closed_time": {
+            "type": "integer",
+            "nullable": true,
+            "description": "關閉時間，Unix 秒級時間戳記。 無可用值時可為 null。"
+          },
+          "end_date": {
+            "type": "integer",
+            "nullable": true,
+            "description": "結束日期，Unix 秒級時間戳記。 無可用值時可為 null。"
+          },
+          "event_id": {
+            "type": "string",
+            "description": "事件 ID；請原樣使用事件API回傳的字串。"
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "description": "圖標 URL。 無可用值時可為 null。"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "description": "圖片 URL。 無可用值時可為 null。"
+          },
+          "slug": {
+            "type": "string",
+            "description": "資源的可讀識別碼，可用於按 slug 查詢。"
+          },
+          "start_date": {
+            "type": "integer",
+            "nullable": true,
+            "description": "開始日期，Unix 秒級時間戳記。 無可用值時可為 null。"
+          },
+          "start_time": {
+            "type": "integer",
+            "nullable": true,
+            "description": "開始時間，Unix 秒級時間戳記。 無可用值時可為 null。"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagSummary"
+            },
+            "description": "關聯標籤列表。"
+          },
+          "title": {
+            "type": "object",
+            "nullable": true,
+            "description": "多語言標題對象，語言鍵包括 en、cn、tw；可用語言取決於資料。 無可用值時可為 null。"
+          },
+          "volume": {
+            "type": "string",
+            "nullable": true,
+            "description": "累計成交量，十進位字串。 無可用值時可為 null。"
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "父事件 ID；根事件省略"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "頁面左側隊伍在前；REST 比分按此順序顯示"
+          },
+          "game_id": {
+            "type": "string",
+            "description": "比賽 ID，用於 sports_live 頻道訂閱；請原樣使用回傳值"
+          },
+          "score": {
+            "type": "string",
+            "description": "比分；缺失時省略"
+          },
+          "period": {
+            "type": "string",
+            "description": "比賽階段；缺失時省略"
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "比賽計時；缺失時省略"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "體育/電競事件始終回傳，預設 false"
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "體育/電競事件始終回傳，預設 false"
+          },
+          "match_status": {
+            "type": "string",
+            "description": "體育/電競標準化狀態；結束狀態優先",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "比賽狀態描述，不限定取值；判斷比賽階段時使用 match_status"
+          },
+          "markets": {
+            "type": "array",
+            "maxItems": 5,
+            "description": "設定 `include_markets=true`，每個事件回傳按 `market_id` 升冪排列的前 5 個精簡盤口，並始終包含 `markets` 和 `markets_has_more`。沒有盤口時為 `markets: []`、`markets_has_more: false`。",
+            "items": {
+              "$ref": "#/components/schemas/EventMarketPreview"
+            }
+          },
+          "game_start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比賽計畫開賽時間，Unix 秒。優先取事件首個盤口的比賽時間（獨贏盤口優先），缺失時回退事件的 start_time；僅體育 / 電競事件且有可用時間時回傳。",
+            "example": 1796846400
+          },
+          "game_end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "比賽實際完賽時間，Unix 秒。資料來源未提供時省略，即使 ended=true 也可能缺失；不等同於 end_date 或 closed_time。",
+            "example": 1796853127
+          },
+          "markets_has_more": {
+            "type": "boolean",
+            "description": "此事件是否還有未回傳的盤口；完整盤口按 event_id 查詢市場清單。"
+          }
+        },
+        "description": "設定 `include_markets=true`，每個事件回傳按 `market_id` 升冪排列的前 5 個精簡盤口，並始終包含 `markets` 和 `markets_has_more`。沒有盤口時為 `markets: []`、`markets_has_more: false`。 `include_markets` 預設為 `false`，僅接受單個 `true` 或 `false`。與 `parent_event_id`、`include_children=true` 同傳時，仍查詢父事件和直接子事件，但 `markets` 按本節的精簡預覽回傳。只有 `include_markets=false` 時，父子事件模式才內嵌每個事件的全部 Market 詳情。",
+        "required": [
+          "markets",
+          "markets_has_more"
+        ]
+      },
+      "EventsWithMarketPreviewsPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "設定 `include_markets=true`，每個事件回傳按 `market_id` 升冪排列的前 5 個精簡盤口，並始終包含 `markets` 和 `markets_has_more`。沒有盤口時為 `markets: []`、`markets_has_more: false`。",
+            "items": {
+              "$ref": "#/components/schemas/EventSummaryWithMarketPreviews"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "翻頁時保留 `include_markets` 和其他篩選條件；切換回傳模式後請從第一頁重新查詢。"
+          }
+        }
+      },
+      "CPIHistoryPoint": {
+        "type": "object",
+        "required": [
+          "timestamp",
+          "price"
+        ],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "Unix 毫秒字串",
+            "pattern": "^[0-9]{13}$",
+            "example": "1796000000000"
+          },
+          "price": {
+            "type": "string",
+            "description": "價格，十進位字串",
+            "example": "93000.125"
+          }
+        }
+      },
+      "CPIHistoryPage": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "source",
+          "time_basis",
+          "points",
+          "next_start_time_ms"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "正規化交易對，如 `btcusdt`",
+            "example": "btcusdt"
+          },
+          "source": {
+            "type": "string",
+            "description": "本次查詢的資料來源",
+            "enum": [
+              "binance",
+              "chainlink",
+              "chainlink_twap_30s",
+              "chainlink_twap_60s"
+            ]
+          },
+          "time_basis": {
+            "type": "string",
+            "description": "Chainlink TWAP 回傳 `time_basis=valid_from`，時間可與 CPI 推送的 `valid_from_timestamp` 對照。Binance 和普通 Chainlink 回傳 `stored_sample`，按歷史取樣時間回傳，可能含回補點，不保證逐筆重現 WebSocket 訊息。",
+            "enum": [
+              "valid_from",
+              "stored_sample"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "description": "按時間升冪排列的歷史點；無資料時為 `[]`",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/CPIHistoryPoint"
+            }
+          },
+          "next_start_time_ms": {
+            "type": "integer",
+            "description": "若 `next_start_time_ms` 非空，將其原樣作為下一次 `start_time_ms`，保留原始 `end_time_ms`、`symbol`、`source` 和 `limit`。不要自行增加毫秒數，以免跳過點位。",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "CurrencyCandlestick": {
+        "type": "object",
+        "description": "每項包含 `t`、`o`、`h`、`l`、`c`、`v`。`t` 是柱起始時間的 Unix 毫秒；OHLC 為十進位字串。此介面不提供成交量，`v` 固定為 `\"0\"`。無資料時回傳 `[]`，在合法時間視窗內不會因 `limit` 靜默截斷結果。",
+        "required": [
+          "t",
+          "o",
+          "h",
+          "l",
+          "c",
+          "v"
+        ],
+        "properties": {
+          "t": {
+            "type": "integer",
+            "description": "K 線起始時間，Unix 毫秒",
+            "format": "int64"
+          },
+          "o": {
+            "type": "string",
+            "description": "開盤價"
+          },
+          "h": {
+            "type": "string",
+            "description": "最高價"
+          },
+          "l": {
+            "type": "string",
+            "description": "最低價"
+          },
+          "c": {
+            "type": "string",
+            "description": "收盤價"
+          },
+          "v": {
+            "type": "string",
+            "description": "固定為 `\"0\"`，不提供成交量",
+            "enum": [
+              "0"
+            ]
+          }
+        }
       }
     },
     "securitySchemes": {
