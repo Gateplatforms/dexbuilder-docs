@@ -6,6 +6,7 @@ description: "記錄事件市場 API 的能力上線及介面更新。"
 此頁記錄事件市場 API 的能力上線及介面更新。具體接入方式及參數以連結的 API 文件為準。
 
 <Update label="2026-12-11" description="事件清單盤口預覽與歷史行情更新">
+  - **CPI 推送欄位說明**：補充加密貨幣 CPI 的 `source` 和可選 `valid_from_timestamp`，明確價格時間、生效時間和歷史查詢的對照規則。 詳見[公共頻道](/zh-TW/event-markets/websocket/public-channels).
   - **事件清單盤口預覽**：新增 `include_markets=true`，每個事件回傳最多 5 個精簡盤口和 `markets_has_more`。需要完整盤口或 UMA 狀態時，按 `event_id` 查詢市場清單。此模式優先於父子事件的完整盤口回傳模式。詳見[事件清單](/zh-TW/event-markets/rest/query-events)。
   - **CPI 歷史價格**：新增按幣種與資料來源查詢的公開介面，支援最長 24 小時視窗、每頁最多 1000 個點和續查時間戳記。請依 `time_basis` 區分價格生效時間與歷史採樣時間。詳見[CPI 指數價格歷史](/zh-TW/event-markets/rest/query-index-price-history)。
   - **Token 價格歷史**：修復部分一般市場的歷史價格查詢；缺失或無效價格不會補成零價。參數和回應結構保持不變。詳見[價格歷史](/zh-TW/event-markets/rest/query-price-history)。

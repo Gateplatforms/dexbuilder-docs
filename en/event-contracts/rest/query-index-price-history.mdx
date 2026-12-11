@@ -4,7 +4,7 @@ description: "Query historical CPI samples by symbol and source, with millisecon
 openapi: "/openapi/event-contracts-en.yaml GET /api/v4/event_contracts/crypto/index_price_history"
 ---
 
-Query historical samples from the specific `source` used in WebSocket CPI messages. This public endpoint requires no authentication and does not fall back between sources.
+Query CPI history for a symbol and an explicit `source`. This public endpoint requires no authentication and does not fall back between sources.
 
 | Parameter | Required | Description |
 | --- | --- | --- |
@@ -55,3 +55,5 @@ Chainlink TWAP uses `time_basis=valid_from`, comparable to `valid_from_timestamp
 When `next_start_time_ms` is non-null, pass it unchanged as the next `start_time_ms`. Keep the original `end_time_ms`, `symbol`, `source`, and `limit`. Do not increment the returned timestamp, which could skip samples.
 
 Missing, repeated, or invalid parameters and windows longer than 24 hours return HTTP 400 with `INVALID_PARAM_VALUE`. An unavailable history source returns HTTP 503 with `QUOTE_UNAVAILABLE`. Empty `points` is a successful response.
+
+`ec.cpi` currently returns neither `source` nor `valid_from_timestamp`. Confirm the price source before comparing historical and live data. Do not infer the source from `interval` or treat history as a message-for-message replay.

@@ -4,7 +4,7 @@ description: "按 CPI 價格來源查詢指定幣種的歷史取樣，說明毫�
 openapi: "/openapi/event-contracts-zh-TW.yaml GET /api/v4/event_contracts/crypto/index_price_history"
 ---
 
-按 WebSocket CPI 訊息中的具體 `source` 查詢同源歷史取樣。此介面公開，無需認證，不會在不同價格來源之間自動回退。
+按幣種和明確指定的 `source` 查詢 CPI 歷史取樣。此介面公開，無需認證，不會在不同價格來源之間自動回退。
 
 | 參數 | 必填 | 說明 |
 | --- | --- | --- |
@@ -55,3 +55,5 @@ Chainlink TWAP 回傳 `time_basis=valid_from`，時間可與 CPI 推送的 `vali
 若 `next_start_time_ms` 非空，將其原樣作為下一次 `start_time_ms`，保留原始 `end_time_ms`、`symbol`、`source` 和 `limit`。不要自行增加毫秒數，以免跳過點位。
 
 參數缺失、重複或無效，以及超過 24 小時的視窗，回傳 HTTP 400、`INVALID_PARAM_VALUE`。歷史資料來源不可用時回傳 HTTP 503、`QUOTE_UNAVAILABLE`。空 `points` 是正常成功回應。
+
+`ec.cpi` 目前不回傳 `source` 或 `valid_from_timestamp`。與即時行情對照前，請確認所用價格來源；不要僅依 `interval` 推斷資料來源，也不要將歷史結果視為逐筆訊息重播。
