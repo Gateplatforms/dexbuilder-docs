@@ -39,6 +39,15 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/tokens/BTC/candlesticks?
 
 Each item contains `t`, `o`, `h`, `l`, `c`, and `v`. `t` is the candle start in Unix milliseconds; OHLC values are decimal strings. This endpoint provides no trade volume: `v` is always `"0"`. No data returns `[]`. The `limit` parameter does not silently truncate a valid window.
 
+| Field | Type | Description |
+| --- | --- | --- |
+| `t` | integer (int64) | Candle start in Unix milliseconds |
+| `o` | string | Open price |
+| `h` | string | High price |
+| `l` | string | Low price |
+| `c` | string | Close price |
+| `v` | string | Always `"0"`; no trade volume is provided |
+
 ```json
 [
   {

@@ -39,6 +39,15 @@ curl "https://api.dexbuilder.com/api/v4/prediction/tokens/BTC/candlesticks?inter
 
 每項包含 `t`、`o`、`h`、`l`、`c`、`v`。`t` 是柱起始時間的 Unix 毫秒；OHLC 為十進位字串。此介面不提供成交量，`v` 固定為 `"0"`。無資料時回傳 `[]`，在合法時間視窗內不會因 `limit` 靜默截斷結果。
 
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `t` | integer (int64) | K 線起始時間，Unix 毫秒 |
+| `o` | string | 開盤價 |
+| `h` | string | 最高價 |
+| `l` | string | 最低價 |
+| `c` | string | 收盤價 |
+| `v` | string | 固定為 `"0"`，不提供成交量 |
+
 ```json
 [
   {
