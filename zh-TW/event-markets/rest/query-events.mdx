@@ -18,8 +18,9 @@ openapi: "/openapi/event-markets-zh-TW.yaml GET /api/v4/prediction/events"
 | --- | --- | --- | --- |
 | `parent_event_id` | string | 不傳 | 單一父事件 ID；不能與 `event_id` 或 `slug` 同傳 |
 | `include_children` | boolean | `false` | 為 `true` 時必須提供 `parent_event_id`，回傳父事件及其直接子事件 |
+| `include_markets` | boolean | `false` | 每個事件回傳最多 5 個精簡盤口及 `markets_has_more` |
 
-只傳 `parent_event_id` 時查詢父事件本身。傳入 `include_children=true` 時，每個事件可內嵌自己的全部 Market 詳情，不使用詳情預覽的 20 條限制，也不回傳 `markets_has_more`。事件本身仍按 `limit` / `cursor` 分頁，需繼續讀取 `next_cursor`。
+只傳 `parent_event_id` 時查詢父事件本身。傳入 `include_children=true` 且 `include_markets=false` 時，每個事件內嵌自己的全部 Market 詳情，不使用詳情預覽的 20 條限制，也不回傳 `markets_has_more`。事件本身仍按 `limit` / `cursor` 分頁，須繼續讀取 `next_cursor`。
 
 ```bash
 curl -G "https://api.dexbuilder.com/api/v4/prediction/events" \
@@ -61,3 +62,30 @@ curl -G "https://api.dexbuilder.com/api/v4/prediction/events" \
 這些欄位屬於 Market，每個盤口分別回傳。`ended` 是賽事賽況標誌，不能據此判斷 UMA 是否已經確認結果。
 
 回傳值是同步後的狀態快照，可能存在同步延遲，不保證代表預言機此刻的最新狀態。`null` 只表示未提供可用值，不能解釋為某個具體的 UMA 狀態。
+
+## 精簡盤口預覽
+
+設定 `include_markets=true`，每個事件回傳按 `market_id` 升冪排列的前 5 個精簡盤口，並始終包含 `markets` 和 `markets_has_more`。沒有盤口時為 `markets: []`、`markets_has_more: false`。
+
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `market_id` | string | 市場 ID |
+| `condition_id` | string | 條件 ID |
+| `outcomes` | array | 結果與 Token ID 的對應清單，包含 `outcome` 多語言物件和 `token_id` |
+| `best_bid / best_ask / last_trade_price` | string | 最佳買價、最佳賣價及最近成交價；缺失時可為空字串 |
+| `volume` | string 或 null | 累計成交量 |
+| `volume_24hr` | string | 最近 24 小時成交量；缺失時可為空字串 |
+
+此模式只包含下表欄位，不包含完整市場詳情或 UMA 狀態。`markets_has_more=true` 表示該事件還有更多盤口，請按 `event_id` 查詢[市場清單](/zh-TW/event-markets/rest/query-markets)並處理分頁。頂層 `next_cursor` 仍用於事件翻頁，不用於盤口翻頁。
+
+`include_markets` 預設為 `false`，僅接受單個 `true` 或 `false`。與 `parent_event_id`、`include_children=true` 同傳時，仍查詢父事件和直接子事件，但 `markets` 按本節的精簡預覽回傳。只有 `include_markets=false` 時，父子事件模式才內嵌每個事件的全部 Market 詳情。
+
+```bash
+curl "https://api.dexbuilder.com/api/v4/prediction/events?include_markets=true&limit=20"
+```
+
+翻頁時保留 `include_markets` 和其他篩選條件；切換回傳模式後請從第一頁重新查詢。
+
+## 標籤篩選與無資料
+
+建議原樣使用回傳的標籤 slug。大小寫不同的寫法僅在能唯一匹配可用標籤時相容。標籤或標籤組合無法匹配可用查詢範圍時，回傳 HTTP 400、`INVALID_PARAM_VALUE`，訊息為 `No data found for the requested filters`；請調整篩選條件。合法查詢沒有匹配記錄時仍回傳空 `items`。

@@ -1,0 +1,57 @@
+---
+title: "Get CPI index price history"
+description: "Query historical CPI samples by symbol and source, with millisecond windows, explicit time bases, and continuation pagination."
+openapi: "/openapi/event-contracts-en.yaml GET /api/v4/event_contracts/crypto/index_price_history"
+---
+
+Query historical samples from the specific `source` used in WebSocket CPI messages. This public endpoint requires no authentication and does not fall back between sources.
+
+| Parameter | Required | Description |
+| --- | --- | --- |
+| `symbol` | Yes | Supports `BTC`, `ETH`, `HYPE`, `XRP`, `SOL`, `DOGE`, and `BNB`, plus their USDT pairs such as `btcusdt`. Chainlink sources also accept USD pair aliases such as `BTC/USD`. Case-insensitive. |
+| `source` | Yes | `binance`, `chainlink`, `chainlink_twap_30s`, or `chainlink_twap_60s`. Match the CPI source you want to compare. |
+| `start_time_ms` | Yes | 13-digit Unix milliseconds; inclusive. |
+| `end_time_ms` | Yes | 13-digit Unix milliseconds; exclusive. Must be later than the start; maximum window is 24 hours. |
+| `limit` | No | Maximum points per page, 1 to 1000; default 1000. |
+
+```bash
+curl -G "https://api.dexbuilder.com/api/v4/event_contracts/crypto/index_price_history" \
+  --data-urlencode "symbol=BTC" \
+  --data-urlencode "source=chainlink_twap_60s" \
+  --data-urlencode "start_time_ms=1796000000000" \
+  --data-urlencode "end_time_ms=1796000300000" \
+  --data-urlencode "limit=1000"
+```
+
+## Response fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `symbol` | string | Normalized pair, such as `btcusdt` |
+| `source` | string | Requested source |
+| `time_basis` | string | `valid_from` or `stored_sample` |
+| `points` | array | Points in ascending timestamp order; `[]` when empty |
+| `points[].timestamp` | string | Unix milliseconds as a string |
+| `points[].price` | string | Decimal price string |
+| `next_start_time_ms` | integer or null | Start time in Unix milliseconds for the next page; `null` at the end |
+
+```json
+{
+  "symbol": "btcusdt",
+  "source": "chainlink_twap_60s",
+  "time_basis": "valid_from",
+  "points": [
+    {
+      "timestamp": "1796000000000",
+      "price": "93000.125"
+    }
+  ],
+  "next_start_time_ms": null
+}
+```
+
+Chainlink TWAP uses `time_basis=valid_from`, comparable to `valid_from_timestamp` in CPI updates. Binance and regular Chainlink use `stored_sample`: historical sample time, potentially including backfilled points. These samples do not guarantee a message-for-message replay of WebSocket updates.
+
+When `next_start_time_ms` is non-null, pass it unchanged as the next `start_time_ms`. Keep the original `end_time_ms`, `symbol`, `source`, and `limit`. Do not increment the returned timestamp, which could skip samples.
+
+Missing, repeated, or invalid parameters and windows longer than 24 hours return HTTP 400 with `INVALID_PARAM_VALUE`. An unavailable history source returns HTTP 503 with `QUOTE_UNAVAILABLE`. Empty `points` is a successful response.

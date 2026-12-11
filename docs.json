@@ -705,7 +705,9 @@
                           "zh/event-markets/rest/query-claim",
                           "zh/event-markets/rest/query-tags",
                           "zh/event-markets/rest/query-server-time",
-                          "zh/event-markets/rest/query-event-reference-price"
+                          "zh/event-markets/rest/query-event-reference-price",
+                          "zh/event-markets/rest/query-index-price-history",
+                          "zh/event-markets/rest/query-currency-candlesticks"
                         ]
                       },
                       {
@@ -767,7 +769,9 @@
                           "zh/event-contracts/rest/query-tags",
                           "zh/event-contracts/rest/query-server-time",
                           "zh/event-contracts/rest/query-order-history",
-                          "zh/event-contracts/rest/query-effective-fee"
+                          "zh/event-contracts/rest/query-effective-fee",
+                          "zh/event-contracts/rest/query-index-price-history",
+                          "zh/event-contracts/rest/query-currency-candlesticks"
                         ]
                       },
                       {
@@ -1209,7 +1213,9 @@
                           "en/event-markets/rest/query-claim",
                           "en/event-markets/rest/query-tags",
                           "en/event-markets/rest/query-server-time",
-                          "en/event-markets/rest/query-event-reference-price"
+                          "en/event-markets/rest/query-event-reference-price",
+                          "en/event-markets/rest/query-index-price-history",
+                          "en/event-markets/rest/query-currency-candlesticks"
                         ]
                       },
                       {
@@ -1270,7 +1276,9 @@
                           "en/event-contracts/rest/query-tags",
                           "en/event-contracts/rest/query-server-time",
                           "en/event-contracts/rest/query-order-history",
-                          "en/event-contracts/rest/query-effective-fee"
+                          "en/event-contracts/rest/query-effective-fee",
+                          "en/event-contracts/rest/query-index-price-history",
+                          "en/event-contracts/rest/query-currency-candlesticks"
                         ]
                       },
                       {
@@ -1711,7 +1719,9 @@
                           "zh-TW/event-markets/rest/query-claim",
                           "zh-TW/event-markets/rest/query-tags",
                           "zh-TW/event-markets/rest/query-server-time",
-                          "zh-TW/event-markets/rest/query-event-reference-price"
+                          "zh-TW/event-markets/rest/query-event-reference-price",
+                          "zh-TW/event-markets/rest/query-index-price-history",
+                          "zh-TW/event-markets/rest/query-currency-candlesticks"
                         ]
                       },
                       {
@@ -1772,7 +1782,9 @@
                           "zh-TW/event-contracts/rest/query-tags",
                           "zh-TW/event-contracts/rest/query-server-time",
                           "zh-TW/event-contracts/rest/query-order-history",
-                          "zh-TW/event-contracts/rest/query-effective-fee"
+                          "zh-TW/event-contracts/rest/query-effective-fee",
+                          "zh-TW/event-contracts/rest/query-index-price-history",
+                          "zh-TW/event-contracts/rest/query-currency-candlesticks"
                         ]
                       },
                       {

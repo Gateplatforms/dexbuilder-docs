@@ -170,6 +170,8 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 }
 ```
 
+需要補充 CPI 歷史時，可呼叫[指數價格歷史](/zh-TW/event-contracts/rest/query-index-price-history)，指定相同的 `source`。此介面區分價格生效時間與歷史取樣時間，詳見 `time_basis`；歷史不保證逐筆重現推送訊息。
+
 ## `ec.candlestick`
 
 使用 `symbol` 和 `interval` 訂閱。

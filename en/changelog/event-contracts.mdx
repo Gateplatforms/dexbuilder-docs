@@ -5,22 +5,24 @@ description: "Announcements about Event Contracts API capabilities and interface
 
 This page records Event Contracts API releases and interface updates. Refer to the linked API documentation for integration details.
 
-<Update label="1.6.0 · 2026-12-10" description="REST API 1.6.0: sports and esports match times">
-  ## REST API 1.6.0
+<Update label="2026-12-11" description="Event market previews and historical prices">
+  - **Event market previews**: `include_markets=true` returns up to five compact markets per event and `markets_has_more`. Use the market list with `event_id` for full markets or UMA status. This mode takes precedence over full market embedding in family queries. See [List Events](/en/event-contracts/rest/query-events).
+  - **CPI price history**: A new public endpoint queries a symbol and source, with windows up to 24 hours, up to 1000 points per page, and continuation timestamps. Check `time_basis` for validity time versus historical sampling time. See [CPI index price history](/en/event-contracts/rest/query-index-price-history).
+  - **Token price history**: Fixed historical prices for some normal markets. Missing or invalid prices are not filled with zero. Parameters and response structure remain unchanged. See [Price history](/en/event-contracts/rest/query-price-history).
+  - **Currency OHLC arrays**: Added time units, response fields, tier-specific windows, and errors. Where TWAP-60s is enabled, `1h` / `1d` tiers return one-minute / 15-minute candles respectively. Daily-tier queries support the full valid window. See [Currency OHLC arrays](/en/event-contracts/rest/query-currency-candlesticks).
+  - **Tag filters**: Case aliases are accepted when they uniquely match an available tag. Documentation now explains errors for unavailable tag combinations.
+</Update>
 
-  Release date: 2026-12-10.
+<Update label="2026-12-10" description="Sports, market data, and trading updates">
+  ## Sports and esports match times
 
   - Event lists and event details by ID or slug add `game_start_time` and `game_end_time`, both in Unix seconds.
   - `game_start_time` is the scheduled match start time. `game_end_time` is the recorded actual finish time; it may be absent even for a finished match. It does not represent a market's end or close time.
   - The fields are returned only for sports / esports events when the corresponding time is available. Existing filters and pagination remain unchanged.
 
   See [List Events](/en/event-contracts/rest/query-events), [Get Event](/en/event-contracts/rest/query-event), and [Get Event by Slug](/en/event-contracts/rest/query-event-by-slug).
-</Update>
 
-<Update label="1.5.0 / 1.4.0 · 2026-12-10" description="REST API 1.5.0 / WebSocket 1.4.0: sports, esports, and market-data updates">
-  ## REST API 1.5.0 / WebSocket 1.4.0
-
-  Release date: 2026-12-10.
+  ## Sports data and market subscriptions
 
   ### New Capabilities
 
@@ -42,12 +44,8 @@ This page records Event Contracts API releases and interface updates. Refer to t
   - `detail` defaults to `false`, and `supplement` defaults to `true`. Preserve filters and `detail` when paginating; restart from the first page after changing parameters.
   - Sports fields are returned as available; handle omitted fields. Batch quote `best_bid` and `best_ask` may be `null`, and `price` may be an empty string when no trade price is available.
   - All-match `sports_live` subscriptions do not provide an initial snapshot of every match, and `all` cannot be combined with `items`. Query REST event details first for initial state. To display scores by team, use `teams` and `score` from the same REST response.
-</Update>
 
-<Update label="1.4.0 · 2026-12-10" description="REST API 1.4.0: order history, fee rates, and position updates">
-  ## REST API 1.4.0
-
-  Release date: 2026-12-10.
+  ## Orders, fees, and positions
 
   ### New Capabilities
 

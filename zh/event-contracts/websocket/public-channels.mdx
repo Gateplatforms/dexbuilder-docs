@@ -170,6 +170,8 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 }
 ```
 
+需要补充 CPI 历史时，可调用[指数价格历史](/zh/event-contracts/rest/query-index-price-history)，指定相同的 `source`。该接口区分价格生效时间与历史采样时间，详见 `time_basis`；历史不保证逐笔复现推送消息。
+
 ## `ec.candlestick`
 
 使用 `symbol` 和 `interval` 订阅。

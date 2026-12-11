@@ -9,3 +9,9 @@ openapi: "/openapi/event-contracts-zh-TW.yaml GET /api/v4/event_contracts/tokens
 <Note>
 該介面為公開介面，不需要認證。
 </Note>
+
+## 價格點與空資料
+
+回應維持 `history: [{"t": ..., "p": "..."}]`，按時間升冪回傳；`t` 為 Unix 毫秒，`p` 為十進位字串。缺失、`null` 或非數字價格點不會被轉換為零價格；查詢範圍沒有有效點位時回傳 `history: []`。
+
+`interval` 選擇歷史取樣檔位，不是強制聚合柱寬。普通市場的參考取樣間隔為：`5m`、`15m`、`1h` 對應 1 分鐘，`4h` 對應 2 分鐘，`1d` 對應 30 分鐘。此介面回傳價格點，不回傳 OHLC，也不補點；不要將缺失點位視為零價格。

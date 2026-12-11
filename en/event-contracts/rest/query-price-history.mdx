@@ -9,3 +9,9 @@ Query price history for a specific Token. `from` and `to` use Unix milliseconds;
 <Note>
   This is a public endpoint and does not require authentication.
 </Note>
+
+## Price points and empty results
+
+The response remains `history: [{"t": ..., "p": "..."}]`, ordered by time ascending. `t` is Unix milliseconds and `p` is a decimal string. Missing, `null`, or nonnumeric prices are not converted into zero-price points. A window with no valid points returns `history: []`.
+
+`interval` selects a sampling tier rather than forcing an aggregated candle width. Reference sampling for normal markets is one minute for `5m`, `15m`, and `1h`, two minutes for `4h`, and 30 minutes for `1d`. This endpoint returns price points, not OHLC, and does not fill gaps. Do not treat a missing point as a zero price.

@@ -5,22 +5,24 @@ description: "記錄事件市場 API 的能力上線及介面更新。"
 
 此頁記錄事件市場 API 的能力上線及介面更新。具體接入方式及參數以連結的 API 文件為準。
 
-<Update label="1.6.0 · 2026-12-10" description="REST API 1.6.0：體育與電競比賽時間">
-  ## REST API 1.6.0
+<Update label="2026-12-11" description="事件清單盤口預覽與歷史行情更新">
+  - **事件清單盤口預覽**：新增 `include_markets=true`，每個事件回傳最多 5 個精簡盤口和 `markets_has_more`。需要完整盤口或 UMA 狀態時，按 `event_id` 查詢市場清單。此模式優先於父子事件的完整盤口回傳模式。詳見[事件清單](/zh-TW/event-markets/rest/query-events)。
+  - **CPI 歷史價格**：新增按幣種與資料來源查詢的公開介面，支援最長 24 小時視窗、每頁最多 1000 個點和續查時間戳記。請依 `time_basis` 區分價格生效時間與歷史採樣時間。詳見[CPI 指數價格歷史](/zh-TW/event-markets/rest/query-index-price-history)。
+  - **Token 價格歷史**：修復部分一般市場的歷史價格查詢；缺失或無效價格不會補成零價。參數和回應結構保持不變。詳見[價格歷史](/zh-TW/event-markets/rest/query-price-history)。
+  - **幣種 K 線**：補全毫秒時間、陣列回應、各檔位查詢視窗及錯誤說明。使用 TWAP-60s 的 `1h` / `1d` 檔位分別回傳 1 分鐘 / 15 分鐘 K 線；啟用情況以可用資料來源為準。有效的日檔位查詢支援完整時間視窗。詳見[幣種 K 線陣列](/zh-TW/event-markets/rest/query-currency-candlesticks)。
+  - **標籤篩選**：相容能唯一匹配可用標籤的大小寫寫法，並補充不可用標籤組合的錯誤說明。
+</Update>
 
-  發佈日期：2026-12-10。
+<Update label="2026-12-10" description="賽事、行情與交易介面更新">
+  ## 體育與電競比賽時間
 
   - 事件清單、按 ID 和 slug 查詢的事件詳情新增 `game_start_time`、`game_end_time`，均為 Unix 秒。
   - `game_start_time` 表示比賽計畫開賽時間；`game_end_time` 表示已記錄的實際完賽時間，已完賽事件也可能缺失該欄位，不代表市場截止或關閉時間。
   - 兩個欄位僅在體育 / 電競事件中有對應時間資料時回傳，既有篩選和分頁規則保持不變。
 
   詳見[事件清單](/zh-TW/event-markets/rest/query-events)、[事件詳情](/zh-TW/event-markets/rest/query-event)和[按 slug 查詢事件](/zh-TW/event-markets/rest/query-event-by-slug)。
-</Update>
 
-<Update label="1.5.0 / 1.4.0 · 2026-12-10" description="REST API 1.5.0 / WebSocket 1.4.0：體育、電競與行情更新">
-  ## REST API 1.5.0 / WebSocket 1.4.0
-
-  發佈日期：2026-12-10。
+  ## 賽事資料與行情訂閱
 
   ### 新增能力
 

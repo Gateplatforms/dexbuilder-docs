@@ -176,6 +176,8 @@ Subscribe with `symbol` and `interval`.
 }
 ```
 
+For historical CPI samples, use [index price history](/en/event-markets/rest/query-index-price-history) with the same `source`. Check `time_basis` to distinguish price validity time from historical sampling time. History does not guarantee a message-for-message replay.
+
 ## `pred.candlestick`
 
 Subscribe with `symbol` and `interval`.
