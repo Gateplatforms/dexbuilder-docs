@@ -18,8 +18,9 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/events"
 | --- | --- | --- | --- |
 | `parent_event_id` | string | 不传 | 单个父事件 ID；不能与 `event_id` 或 `slug` 同传 |
 | `include_children` | boolean | `false` | 为 `true` 时必须提供 `parent_event_id`，返回父事件及其直接子事件 |
+| `include_markets` | boolean | `false` | 每个事件返回最多 5 个精简盘口及 `markets_has_more` |
 
-只传 `parent_event_id` 时查询父事件本身。传入 `include_children=true` 时，每个事件可内嵌自己的全部 Market 详情，不使用详情预览的 20 条限制，也不返回 `markets_has_more`。事件本身仍按 `limit` / `cursor` 分页，需继续读取 `next_cursor`。
+只传 `parent_event_id` 时查询父事件本身。传入 `include_children=true` 且 `include_markets=false` 时，每个事件内嵌自己的全部 Market 详情，不使用详情预览的 20 条限制，也不返回 `markets_has_more`。事件本身仍按 `limit` / `cursor` 分页，需继续读取 `next_cursor`。
 
 ```bash
 curl -G "https://api.dexbuilder.com/api/v4/prediction/events" \
@@ -61,3 +62,30 @@ curl -G "https://api.dexbuilder.com/api/v4/prediction/events" \
 这些字段属于 Market，每个盘口分别返回。`ended` 是赛事赛况标志，不能据此判断 UMA 是否已经确认结果。
 
 返回值是同步后的状态快照，可能存在同步延迟，不保证代表预言机此刻的最新状态。`null` 只表示未提供可用值，不能解释为某个具体的 UMA 状态。
+
+## 精简盘口预览
+
+设置 `include_markets=true`，每个事件返回按 `market_id` 升序排列的前 5 个精简盘口，并始终包含 `markets` 和 `markets_has_more`。没有盘口时 `markets: []`，`markets_has_more: false`。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `market_id` | string | 市场 ID |
+| `condition_id` | string | 条件 ID |
+| `outcomes` | array | 结果与 Token ID 的对应列表，包含 `outcome` 多语言对象和 `token_id` |
+| `best_bid / best_ask / last_trade_price` | string | 最佳买价、最佳卖价与最近成交价；缺失时可为空字符串 |
+| `volume` | string 或 null | 累计成交量 |
+| `volume_24hr` | string | 最近 24 小时成交量；缺失时可为空字符串 |
+
+该模式只包含上表字段，不包含完整市场详情或 UMA 状态。`markets_has_more=true` 表示该事件还有更多盘口，请按 `event_id` 查询[市场列表](/zh/event-markets/rest/query-markets)并处理分页。顶层 `next_cursor` 仍用于事件翻页，不用于盘口翻页。
+
+`include_markets` 默认为 `false`，仅接受单个 `true` 或 `false`。与 `parent_event_id`、`include_children=true` 同传时，仍查询父事件和直接子事件，但 `markets` 按本节的精简预览返回。只有 `include_markets=false` 时，父子事件模式才内嵌每个事件的全部 Market 详情。
+
+```bash
+curl "https://api.dexbuilder.com/api/v4/prediction/events?include_markets=true&limit=20"
+```
+
+翻页时保留 `include_markets` 和其他筛选条件；切换返回模式后请从第一页重新查询。
+
+## 标签筛选与无数据
+
+建议原样使用返回的标签 slug。大小写不同的写法仅在能唯一匹配可用标签时兼容。标签或标签组合无法匹配可用查询范围时，返回 HTTP 400、`INVALID_PARAM_VALUE`，消息为 `No data found for the requested filters`；请调整筛选条件。合法查询没有匹配记录时仍返回空 `items`。

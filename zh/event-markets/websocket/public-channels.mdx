@@ -171,10 +171,23 @@ wss://broker.dexbuilder.com/ws/dex-builder/prediction
     "interval": "1m",
     "price": "100000.10",
     "price_timestamp": "1720000000123",
+    "source": "binance",
     "ts": 1720000000123
   }
 }
 ```
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `symbol` | string | 规范化交易对，如 `btcusdt` |
+| `interval` | string | 订阅档位；不代表数据源或推送间隔 |
+| `price` | string | 十进制价格字符串 |
+| `price_timestamp` | string | 数据源价格时间，Unix 毫秒字符串；不一定等于价格生效时间 |
+| `source` | string | 加密货币 CPI 的实际数据源：`binance`、`chainlink`、`chainlink_twap_30s` 或 `chainlink_twap_60s` |
+| `valid_from_timestamp` | string | 可选的价格生效时间，Unix 毫秒字符串；数据源提供时才返回，不能假定始终存在 |
+| `ts` | integer | 行情消息时间，Unix 毫秒 |
+
+需要补充加密货币 CPI 历史时，可调用[指数价格历史](/zh/event-markets/rest/query-index-price-history)，使用推送中的 `source`。TWAP 历史的 `time_basis=valid_from` 可与可用的 `valid_from_timestamp` 对照；历史采样不保证逐笔复现推送消息。
 
 ## `pred.candlestick`
 

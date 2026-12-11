@@ -44,3 +44,7 @@ A successful response contains the currency pair, display interval, and candlest
 `history[].t` is a Unix timestamp in seconds. Open, high, low, close, and volume are decimal strings. `source` is a data source name and is omitted when unavailable. Sources without volume may return `"0"`; no data returns `history: []`.
 
 Invalid parameters return HTTP 400 with `label` set to `INVALID_PARAM_VALUE`. An unavailable quote source returns HTTP 503 with `label` set to `QUOTE_UNAVAILABLE`.
+
+## Compared with the currency OHLC array
+
+This endpoint uses `start_ts/end_ts` and returns an object containing `symbol`, `interval`, `source`, and `history`. Its `history[].t` is Unix seconds. The separate [currency OHLC array endpoint](/en/event-markets/rest/query-currency-candlesticks) uses `from/to` in Unix milliseconds and returns an array. Do not mix their response formats or time units.

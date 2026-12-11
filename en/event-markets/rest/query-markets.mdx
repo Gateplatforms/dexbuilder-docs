@@ -42,3 +42,7 @@ These fields belong to each Market. The event's `ended` flag describes match sta
 | `items[].uma_resolution_statuses` | string or null | String representation of the upstream UMA status list, for example `["proposed"]`. This field is not a JSON array; `null` when unavailable. |
 
 Values are synchronized snapshots and may lag upstream changes. They are not guaranteed to represent the oracle's latest state at request time. `null` means no value was supplied, not a particular UMA state.
+
+## Tag filters and unavailable queries
+
+Use returned tag slugs unchanged where possible. Case aliases are accepted only when they uniquely match an available tag. An unavailable tag or tag combination returns HTTP 400 with `INVALID_PARAM_VALUE` and `No data found for the requested filters`; adjust the filters. A valid query with no matching records still returns empty `items`.

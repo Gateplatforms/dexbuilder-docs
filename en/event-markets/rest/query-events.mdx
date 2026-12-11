@@ -18,8 +18,9 @@ The default list returns only root events. Enabled sports / esports categories m
 | --- | --- | --- | --- |
 | `parent_event_id` | string | Omitted | A single parent event ID; cannot be combined with `event_id` or `slug` |
 | `include_children` | boolean | `false` | Requires `parent_event_id` when `true`; returns the parent and its direct children |
+| `include_markets` | boolean | `false` | Return up to five compact markets and `markets_has_more` per event |
 
-With only `parent_event_id`, the query returns the parent itself. With `include_children=true`, each event can embed all its own Market details, without the 20-item detail-preview limit or `markets_has_more`. Events themselves remain paginated by `limit` / `cursor`; continue reading `next_cursor`.
+With only `parent_event_id`, query the parent itself. With `include_children=true` and `include_markets=false`, each event embeds all of its own full Market details, without the 20-market detail preview limit or `markets_has_more`. Events still use `limit` / `cursor` pagination; follow `next_cursor`.
 
 ```bash
 curl -G "https://api.dexbuilder.com/api/v4/prediction/events" \
@@ -61,3 +62,30 @@ The default event list does not include Market data or an aggregated event-level
 These fields belong to each Market. The event's `ended` flag describes match state and does not establish whether UMA has confirmed the outcome.
 
 Values are synchronized snapshots and may lag upstream changes. They are not guaranteed to represent the oracle's latest state at request time. `null` means no value was supplied, not a particular UMA state.
+
+## Compact market previews
+
+Set `include_markets=true` to return up to five compact markets per event, ordered by `market_id` ascending. Each event includes `markets` and `markets_has_more`; an event with no markets returns `markets: []` and `markets_has_more: false`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `market_id` | string | Market ID |
+| `condition_id` | string | Condition ID |
+| `outcomes` | array | Outcome-to-token pairs, with a multilingual `outcome` object and `token_id` |
+| `best_bid / best_ask / last_trade_price` | string | Best bid, best ask, and last trade price; unavailable values may be empty strings |
+| `volume` | string or null | Cumulative volume |
+| `volume_24hr` | string | 24-hour volume; may be an empty string when unavailable |
+
+This mode returns only the fields above, without full market details or UMA status. When `markets_has_more=true`, query the [market list](/en/event-markets/rest/query-markets) by `event_id` and follow its pagination. The top-level `next_cursor` still pages events, not markets.
+
+`include_markets` defaults to `false` and accepts one `true` or `false` value. With `parent_event_id` and `include_children=true`, the parent and direct children are still selected, but their `markets` use this compact preview. The family query embeds all full Market details only when `include_markets=false`.
+
+```bash
+curl "https://api.dexbuilder.com/api/v4/prediction/events?include_markets=true&limit=20"
+```
+
+Keep `include_markets` and all filters unchanged when paging. Start from the first page after changing the projection.
+
+## Tag filters and unavailable queries
+
+Use returned tag slugs unchanged where possible. Case aliases are accepted only when they uniquely match an available tag. An unavailable tag or tag combination returns HTTP 400 with `INVALID_PARAM_VALUE` and `No data found for the requested filters`; adjust the filters. A valid query with no matching records still returns empty `items`.

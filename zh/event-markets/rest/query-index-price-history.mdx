@@ -1,0 +1,57 @@
+---
+title: "查询 CPI 指数价格历史"
+description: "按 CPI 价格源查询指定币种的历史采样，说明毫秒时间窗口、时间基准和分页规则。"
+openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/crypto/index_price_history"
+---
+
+按币种和明确指定的 `source` 查询 CPI 历史采样。此接口公开，无需认证，不会在不同价格源之间自动回退。
+
+| 参数 | 必填 | 说明 |
+| --- | --- | --- |
+| `symbol` | 是 | 支持 `BTC`、`ETH`、`HYPE`、`XRP`、`SOL`、`DOGE`、`BNB`，也接受对应 USDT 交易对，如 `btcusdt`；Chainlink 系列还接受 USD 交易对别名，如 `BTC/USD`。不区分大小写。 |
+| `source` | 是 | `binance`、`chainlink`、`chainlink_twap_30s` 或 `chainlink_twap_60s`。应与需要对照的 CPI 数据源一致。 |
+| `start_time_ms` | 是 | 13 位 Unix 毫秒，包含起点。 |
+| `end_time_ms` | 是 | 13 位 Unix 毫秒，不包含终点；必须大于起点，单次窗口最多 24 小时。 |
+| `limit` | 否 | 每页最多点数，1 至 1000，默认 1000。 |
+
+```bash
+curl -G "https://api.dexbuilder.com/api/v4/prediction/crypto/index_price_history" \
+  --data-urlencode "symbol=BTC" \
+  --data-urlencode "source=chainlink_twap_60s" \
+  --data-urlencode "start_time_ms=1796000000000" \
+  --data-urlencode "end_time_ms=1796000300000" \
+  --data-urlencode "limit=1000"
+```
+
+## 响应字段
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `symbol` | string | 规范化交易对，如 `btcusdt` |
+| `source` | string | 本次查询的数据源 |
+| `time_basis` | string | `valid_from` 或 `stored_sample` |
+| `points` | array | 按时间升序排列的历史点；无数据时为 `[]` |
+| `points[].timestamp` | string | Unix 毫秒字符串 |
+| `points[].price` | string | 价格，十进制字符串 |
+| `next_start_time_ms` | integer 或 null | 下一页的起始 Unix 毫秒；无后续页时为 `null` |
+
+```json
+{
+  "symbol": "btcusdt",
+  "source": "chainlink_twap_60s",
+  "time_basis": "valid_from",
+  "points": [
+    {
+      "timestamp": "1796000000000",
+      "price": "93000.125"
+    }
+  ],
+  "next_start_time_ms": null
+}
+```
+
+Chainlink TWAP 返回 `time_basis=valid_from`，时间可与 CPI 推送的 `valid_from_timestamp` 对照。Binance 和普通 Chainlink 返回 `stored_sample`，按历史采样时间返回，可能含回补点，不保证逐笔复现 WebSocket 消息。
+
+若 `next_start_time_ms` 非空，将其原样作为下一次 `start_time_ms`，保留原始 `end_time_ms`、`symbol`、`source` 和 `limit`。不要自行增加毫秒数，以免跳过点位。
+
+参数缺失、重复或无效，以及超过 24 小时的窗口，返回 HTTP 400、`INVALID_PARAM_VALUE`。历史数据源不可用时返回 HTTP 503、`QUOTE_UNAVAILABLE`。空 `points` 是正常成功响应。

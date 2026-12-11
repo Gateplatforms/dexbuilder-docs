@@ -14,7 +14,7 @@
     "/api/v4/prediction/events": {
       "get": {
         "summary": "List Events",
-        "description": "List events.\nOnly root events are returned by default. To explicitly select categories excluded from the default list and /tags, pass tag_id/tag_slug. Retain the filters when paginating.",
+        "description": "List events.\nOnly root events are returned by default. To explicitly select categories excluded from the default list and /tags, pass tag_id/tag_slug. Retain the filters when paginating.\nSet `include_markets=true` to return up to five compact markets per event, ordered by `market_id` ascending. Each event includes `markets` and `markets_has_more`; an event with no markets returns `markets: []` and `markets_has_more: false`. Keep `include_markets` and all filters unchanged when paging. Start from the first page after changing the projection.\nUse returned tag slugs unchanged where possible. Case aliases are accepted only when they uniquely match an available tag. An unavailable tag or tag combination returns HTTP 400 with `INVALID_PARAM_VALUE` and `No data found for the requested filters`; adjust the filters. A valid query with no matching records still returns empty `items`.",
         "operationId": "query_events",
         "responses": {
           "200": {
@@ -22,7 +22,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EventsPage"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/EventsPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EventsWithMarketPreviewsPage"
+                    }
+                  ]
                 }
               }
             }
@@ -211,7 +218,17 @@
             "name": "include_children",
             "in": "query",
             "required": false,
-            "description": "Requires parent_event_id. Returns the parent event and its direct children, with each event's own complete markets embedded.",
+            "description": "Requires parent_event_id. Returns the parent event and its direct children, with each event's own complete markets embedded. `include_markets` defaults to `false` and accepts one `true` or `false` value. With `parent_event_id` and `include_children=true`, the parent and direct children are still selected, but their `markets` use this compact preview. The family query embeds all full Market details only when `include_markets=false`.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "include_markets",
+            "in": "query",
+            "required": false,
+            "description": "Set `include_markets=true` to return up to five compact markets per event, ordered by `market_id` ascending. Each event includes `markets` and `markets_has_more`; an event with no markets returns `markets: []` and `markets_has_more: false`. `include_markets` defaults to `false` and accepts one `true` or `false` value. With `parent_event_id` and `include_children=true`, the parent and direct children are still selected, but their `markets` use this compact preview. The family query embeds all full Market details only when `include_markets=false`.",
             "schema": {
               "type": "boolean",
               "default": false
@@ -323,7 +340,7 @@
     "/api/v4/prediction/markets": {
       "get": {
         "summary": "List Markets",
-        "description": "List Markets",
+        "description": "List Markets\n\nUse returned tag slugs unchanged where possible. Case aliases are accepted only when they uniquely match an available tag. An unavailable tag or tag combination returns HTTP 400 with `INVALID_PARAM_VALUE` and `No data found for the requested filters`; adjust the filters. A valid query with no matching records still returns empty `items`.",
         "operationId": "query_markets",
         "responses": {
           "200": {
@@ -842,7 +859,7 @@
     "/api/v4/prediction/tokens/{token_id}/price_history": {
       "get": {
         "summary": "Get Price History",
-        "description": "Get price history for a token. Both from and to are Unix timestamps in milliseconds; each request can cover at most 14 days. history is an empty array when no data is available.",
+        "description": "Get price history for a token. Both from and to are Unix timestamps in milliseconds; each request can cover at most 14 days. history is an empty array when no data is available.\n\nThe response remains `history: [{\"t\": ..., \"p\": \"...\"}]`, ordered by time ascending. `t` is Unix milliseconds and `p` is a decimal string. Missing, `null`, or nonnumeric prices are not converted into zero-price points. A window with no valid points returns `history: []`.\n\n`interval` selects a sampling tier rather than forcing an aggregated candle width. Reference sampling for normal markets is one minute for `5m`, `15m`, and `1h`, two minutes for `4h`, and 30 minutes for `1d`. This endpoint returns price points, not OHLC, and does not fill gaps. Do not treat a missing point as a zero price.",
         "operationId": "query_price_history",
         "responses": {
           "200": {
@@ -900,7 +917,7 @@
                 "1d"
               ]
             },
-            "description": "Price point interval: 5m, 15m, 1h, 4h, or 1d."
+            "description": "`interval` selects a sampling tier rather than forcing an aggregated candle width. Reference sampling for normal markets is one minute for `5m`, `15m`, and `1h`, two minutes for `4h`, and 30 minutes for `1d`. This endpoint returns price points, not OHLC, and does not fill gaps. Do not treat a missing point as a zero price."
           },
           {
             "name": "from",
@@ -3066,6 +3083,226 @@
           }
         }
       }
+    },
+    "/api/v4/prediction/crypto/index_price_history": {
+      "get": {
+        "summary": "Get CPI index price history",
+        "description": "Query historical samples from the specific `source` used in WebSocket CPI messages. This public endpoint requires no authentication and does not fall back between sources.\n\nChainlink TWAP uses `time_basis=valid_from`, comparable to `valid_from_timestamp` in CPI updates. Binance and regular Chainlink use `stored_sample`: historical sample time, potentially including backfilled points. These samples do not guarantee a message-for-message replay of WebSocket updates.\n\nWhen `next_start_time_ms` is non-null, pass it unchanged as the next `start_time_ms`. Keep the original `end_time_ms`, `symbol`, `source`, and `limit`. Do not increment the returned timestamp, which could skip samples.\n\nMissing, repeated, or invalid parameters and windows longer than 24 hours return HTTP 400 with `INVALID_PARAM_VALUE`. An unavailable history source returns HTTP 503 with `QUOTE_UNAVAILABLE`. Empty `points` is a successful response.",
+        "operationId": "query_index_price_history",
+        "security": [],
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": true,
+            "description": "Supports `BTC`, `ETH`, `HYPE`, `XRP`, `SOL`, `DOGE`, and `BNB`, plus their USDT pairs such as `btcusdt`. Chainlink sources also accept USD pair aliases such as `BTC/USD`. Case-insensitive.",
+            "schema": {
+              "type": "string",
+              "example": "BTC"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": true,
+            "description": "`binance`, `chainlink`, `chainlink_twap_30s`, or `chainlink_twap_60s`. Match the CPI source you want to compare.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "binance",
+                "chainlink",
+                "chainlink_twap_30s",
+                "chainlink_twap_60s"
+              ]
+            }
+          },
+          {
+            "name": "start_time_ms",
+            "in": "query",
+            "required": true,
+            "description": "13-digit Unix milliseconds; inclusive.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1000000000000,
+              "maximum": 9999999999999
+            }
+          },
+          {
+            "name": "end_time_ms",
+            "in": "query",
+            "required": true,
+            "description": "13-digit Unix milliseconds; exclusive. Must be later than the start; maximum window is 24 hours.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1000000000000,
+              "maximum": 9999999999999
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum points per page, 1 to 1000; default 1000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CPIHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v4/prediction/tokens/{currency}/candlesticks": {
+      "get": {
+        "summary": "Get currency OHLC arrays",
+        "description": "Query OHLC candles for underlying assets such as BTC and ETH. The response is an array. The path `currency` is a currency code, not an Outcome Token ID. This public endpoint requires no authentication.\n\nWithout `from`, use the default lookback below. `all` also has a maximum window and does not mean unlimited history. If `1h` or `1d` has switched to TWAP-60s, the returned candle widths are one minute and 15 minutes respectively. Otherwise, widths follow the available source. Plot using returned timestamps instead of assuming the tier name is the candle width.\n\n1m: 10 minutes / 1 day\n\n5m: 20 minutes / 7 days\n\n15m: 30 minutes / 7 days\n\n1h: 1 hour / 7 days\n\n4h: 4 hours / 30 days\n\n1d: 1 day / 365 days\n\n1w: 7 days / 365 days\n\n1mon: 31 days / 365 days\n\n1y: 365 days / 3650 days\n\nall: 3650 days / 3650 days\n\nEach item contains `t`, `o`, `h`, `l`, `c`, and `v`. `t` is the candle start in Unix milliseconds; OHLC values are decimal strings. This endpoint provides no trade volume: `v` is always `\"0\"`. No data returns `[]`. The `limit` parameter does not silently truncate a valid window.\n\nUnsupported currencies or tiers, invalid boundaries, and oversized windows return HTTP 400. Temporary data failures may return HTTP 500 or 503; inspect the error `label` and `message`.",
+        "operationId": "query_currency_candlesticks",
+        "security": [],
+        "parameters": [
+          {
+            "name": "currency",
+            "in": "path",
+            "required": true,
+            "description": "Case-insensitive currency code. Defaults support `BTC`, `ETH`, `HYPE`, `XRP`, `SOL`, `DOGE`, and `BNB`; availability follows the currencies enabled for access.",
+            "schema": {
+              "type": "string",
+              "example": "BTC"
+            }
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "required": true,
+            "description": "Required display tier, listed below. It selects a history tier, not a guaranteed candle width.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "5m",
+                "15m",
+                "1h",
+                "4h",
+                "1d",
+                "1w",
+                "1mon",
+                "1y",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Start time in Unix milliseconds. When omitted, use the tier's default lookback from the end time. Explicit `0` means Unix epoch and is not omission.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "End time in Unix milliseconds. Defaults to the current time and must be later than the start. The window is `[from, to)`.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Compatibility parameter, currently ignored; does not truncate the response.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Each item contains `t`, `o`, `h`, `l`, `c`, and `v`. `t` is the candle start in Unix milliseconds; OHLC values are decimal strings. This endpoint provides no trade volume: `v` is always `\"0\"`. No data returns `[]`. The `limit` parameter does not silently truncate a valid window.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CurrencyCandlestick"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unsupported currencies or tiers, invalid boundaries, and oversized windows return HTTP 400. Temporary data failures may return HTTP 500 or 503; inspect the error `label` and `message`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3365,7 +3602,7 @@
             "items": {
               "$ref": "#/components/schemas/MarketDetail"
             },
-            "description": "Embeds all markets belonging to this event only when parent_event_id and include_children=true are both provided. Events remain paginated."
+            "description": "Embeds all markets belonging to this event only when parent_event_id and include_children=true are both provided. Events remain paginated. `include_markets` defaults to `false` and accepts one `true` or `false` value. With `parent_event_id` and `include_children=true`, the parent and direct children are still selected, but their `markets` use this compact preview. The family query embeds all full Market details only when `include_markets=false`."
           },
           "game_start_time": {
             "type": "integer",
@@ -4980,6 +5217,340 @@
           }
         },
         "description": "API response data."
+      },
+      "EventMarketPreview": {
+        "type": "object",
+        "description": "Set `include_markets=true` to return up to five compact markets per event, ordered by `market_id` ascending. Each event includes `markets` and `markets_has_more`; an event with no markets returns `markets: []` and `markets_has_more: false`.",
+        "required": [
+          "market_id",
+          "condition_id",
+          "outcomes",
+          "best_bid",
+          "best_ask",
+          "last_trade_price",
+          "volume",
+          "volume_24hr"
+        ],
+        "properties": {
+          "market_id": {
+            "type": "string",
+            "description": "Market ID"
+          },
+          "condition_id": {
+            "type": "string",
+            "description": "Condition ID"
+          },
+          "outcomes": {
+            "type": "array",
+            "description": "Outcome-to-token pairs, with a multilingual `outcome` object and `token_id",
+            "items": {
+              "$ref": "#/components/schemas/OutcomeRef"
+            }
+          },
+          "best_bid": {
+            "type": "string",
+            "description": "Best bid, best ask, and last trade price; unavailable values may be empty strings"
+          },
+          "best_ask": {
+            "type": "string",
+            "description": "Best bid, best ask, and last trade price; unavailable values may be empty strings"
+          },
+          "last_trade_price": {
+            "type": "string",
+            "description": "Best bid, best ask, and last trade price; unavailable values may be empty strings"
+          },
+          "volume": {
+            "type": "string",
+            "description": "Cumulative volume",
+            "nullable": true
+          },
+          "volume_24hr": {
+            "type": "string",
+            "description": "24-hour volume; may be an empty string when unavailable"
+          }
+        }
+      },
+      "EventSummaryWithMarketPreviews": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "Whether the resource is active."
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "description": "Category. May be null when no value is available."
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Whether the resource is closed."
+          },
+          "closed_time": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Close time as a Unix timestamp in seconds. May be null when no value is available."
+          },
+          "end_date": {
+            "type": "integer",
+            "nullable": true,
+            "description": "End date as a Unix timestamp in seconds. May be null when no value is available."
+          },
+          "event_id": {
+            "type": "string",
+            "description": "Event ID. Use the string returned by the events API unchanged."
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "description": "Icon URL. May be null when no value is available."
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "description": "Image URL. May be null when no value is available."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Human-readable resource identifier for querying by slug."
+          },
+          "start_date": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Start date as a Unix timestamp in seconds. May be null when no value is available."
+          },
+          "start_time": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Start time as a Unix timestamp in seconds. May be null when no value is available."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagSummary"
+            },
+            "description": "List of associated tags."
+          },
+          "title": {
+            "type": "object",
+            "nullable": true,
+            "description": "Multilingual title object with language keys en, cn, tw. Available languages depend on the data. May be null when no value is available."
+          },
+          "volume": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cumulative trading volume as a decimal string. May be null when no value is available."
+          },
+          "parent_event_id": {
+            "type": "string",
+            "description": "Parent event ID. Omitted for root events."
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "description": "The team shown on the left of the page comes first. REST scores follow this order."
+          },
+          "game_id": {
+            "type": "string",
+            "description": "Match ID for sports_live channel subscriptions. Use the returned value unchanged."
+          },
+          "score": {
+            "type": "string",
+            "description": "Score. Omitted when unavailable."
+          },
+          "period": {
+            "type": "string",
+            "description": "Match phase. Omitted when unavailable."
+          },
+          "elapsed": {
+            "type": "string",
+            "description": "Match clock. Omitted when unavailable."
+          },
+          "live": {
+            "type": "boolean",
+            "description": "Always returned for sports/esports events. Defaults to false."
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "Always returned for sports/esports events. Defaults to false."
+          },
+          "match_status": {
+            "type": "string",
+            "description": "Normalized sports/esports status. Final status takes precedence.",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "finished"
+            ]
+          },
+          "game_status": {
+            "type": "string",
+            "description": "Match status description with unrestricted values. Use match_status to determine the match phase."
+          },
+          "markets": {
+            "type": "array",
+            "maxItems": 5,
+            "description": "Set `include_markets=true` to return up to five compact markets per event, ordered by `market_id` ascending. Each event includes `markets` and `markets_has_more`; an event with no markets returns `markets: []` and `markets_has_more: false`.",
+            "items": {
+              "$ref": "#/components/schemas/EventMarketPreview"
+            }
+          },
+          "game_start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Scheduled match start time in Unix seconds. Uses the first market's match time, preferring moneyline markets, then falls back to the event's start_time when unavailable. Returned only for sports / esports events with an available time.",
+            "example": 1796846400
+          },
+          "game_end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Recorded actual match finish time in Unix seconds. Omitted when the source has no finish time, even if ended=true. Distinct from end_date and closed_time.",
+            "example": 1796853127
+          },
+          "markets_has_more": {
+            "type": "boolean",
+            "description": "Whether this event has more than five markets. Query the market list by event_id for all markets."
+          }
+        },
+        "description": "Set `include_markets=true` to return up to five compact markets per event, ordered by `market_id` ascending. Each event includes `markets` and `markets_has_more`; an event with no markets returns `markets: []` and `markets_has_more: false`. `include_markets` defaults to `false` and accepts one `true` or `false` value. With `parent_event_id` and `include_children=true`, the parent and direct children are still selected, but their `markets` use this compact preview. The family query embeds all full Market details only when `include_markets=false`.",
+        "required": [
+          "markets",
+          "markets_has_more"
+        ]
+      },
+      "EventsWithMarketPreviewsPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "Set `include_markets=true` to return up to five compact markets per event, ordered by `market_id` ascending. Each event includes `markets` and `markets_has_more`; an event with no markets returns `markets: []` and `markets_has_more: false`.",
+            "items": {
+              "$ref": "#/components/schemas/EventSummaryWithMarketPreviews"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Keep `include_markets` and all filters unchanged when paging. Start from the first page after changing the projection."
+          }
+        }
+      },
+      "CPIHistoryPoint": {
+        "type": "object",
+        "required": [
+          "timestamp",
+          "price"
+        ],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "Unix milliseconds as a string",
+            "pattern": "^[0-9]{13}$",
+            "example": "1796000000000"
+          },
+          "price": {
+            "type": "string",
+            "description": "Decimal price string",
+            "example": "93000.125"
+          }
+        }
+      },
+      "CPIHistoryPage": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "source",
+          "time_basis",
+          "points",
+          "next_start_time_ms"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Normalized pair, such as `btcusdt`",
+            "example": "btcusdt"
+          },
+          "source": {
+            "type": "string",
+            "description": "Requested source",
+            "enum": [
+              "binance",
+              "chainlink",
+              "chainlink_twap_30s",
+              "chainlink_twap_60s"
+            ]
+          },
+          "time_basis": {
+            "type": "string",
+            "description": "Chainlink TWAP uses `time_basis=valid_from`, comparable to `valid_from_timestamp` in CPI updates. Binance and regular Chainlink use `stored_sample`: historical sample time, potentially including backfilled points. These samples do not guarantee a message-for-message replay of WebSocket updates.",
+            "enum": [
+              "valid_from",
+              "stored_sample"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "description": "Points in ascending timestamp order; `[]` when empty",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/CPIHistoryPoint"
+            }
+          },
+          "next_start_time_ms": {
+            "type": "integer",
+            "description": "When `next_start_time_ms` is non-null, pass it unchanged as the next `start_time_ms`. Keep the original `end_time_ms`, `symbol`, `source`, and `limit`. Do not increment the returned timestamp, which could skip samples.",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "CurrencyCandlestick": {
+        "type": "object",
+        "description": "Each item contains `t`, `o`, `h`, `l`, `c`, and `v`. `t` is the candle start in Unix milliseconds; OHLC values are decimal strings. This endpoint provides no trade volume: `v` is always `\"0\"`. No data returns `[]`. The `limit` parameter does not silently truncate a valid window.",
+        "required": [
+          "t",
+          "o",
+          "h",
+          "l",
+          "c",
+          "v"
+        ],
+        "properties": {
+          "t": {
+            "type": "integer",
+            "description": "Candle start in Unix milliseconds",
+            "format": "int64"
+          },
+          "o": {
+            "type": "string",
+            "description": "Open price"
+          },
+          "h": {
+            "type": "string",
+            "description": "High price"
+          },
+          "l": {
+            "type": "string",
+            "description": "Low price"
+          },
+          "c": {
+            "type": "string",
+            "description": "Close price"
+          },
+          "v": {
+            "type": "string",
+            "description": "Always `\"0\"`; no trade volume is provided",
+            "enum": [
+              "0"
+            ]
+          }
+        }
       }
     },
     "securitySchemes": {

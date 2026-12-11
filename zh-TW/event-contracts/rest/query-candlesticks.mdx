@@ -44,3 +44,7 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/crypto/candlesticks?symb
 `history[].t` 為 Unix 秒；開、高、低、收和成交量均為十進位字串。`source` 為資料源名稱，未提供時該欄位省略。某些資料源沒有成交量，可回傳 `"0"`；無資料時 `history` 為 `[]`。
 
 參數無效回傳 HTTP 400，錯誤 `label` 為 `INVALID_PARAM_VALUE`；行情來源不可用回傳 HTTP 503，錯誤 `label` 為 `QUOTE_UNAVAILABLE`。
+
+## 與幣種 OHLC 陣列介面的區別
+
+本頁介面使用 `start_ts/end_ts`，回應為包含 `symbol`、`interval`、`source` 和 `history` 的物件，`history[].t` 使用 Unix 秒。另一個[幣種 OHLC 陣列介面](/zh-TW/event-contracts/rest/query-currency-candlesticks)使用 `from/to` 和 Unix 毫秒，直接回傳陣列。兩種回應與時間單位不能混用。

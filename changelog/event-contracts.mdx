@@ -5,22 +5,24 @@ description: "记录事件合约 API 的能力上线与接口更新。"
 
 这里记录事件合约 API 的能力上线与接口更新。具体接入方式和参数以链接的 API 文档为准。
 
-<Update label="1.6.0 · 2026-12-10" description="REST API 1.6.0：体育与电竞比赛时间">
-  ## REST API 1.6.0
+<Update label="2026-12-11" description="事件列表盘口预览与历史行情更新">
+  - **事件列表盘口预览**：新增 `include_markets=true`，每个事件返回最多 5 个精简盘口和 `markets_has_more`。需要完整盘口或 UMA 状态时，按 `event_id` 查询市场列表。该模式优先于父子事件的完整盘口返回模式。详见[事件列表](/zh/event-contracts/rest/query-events)。
+  - **CPI 历史价格**：新增按币种与数据源查询的公开接口，支持最长 24 小时窗口、每页最多 1000 个点和续查时间戳。请根据 `time_basis` 区分价格生效时间与历史采样时间。详见[CPI 指数价格历史](/zh/event-contracts/rest/query-index-price-history)。
+  - **Token 价格历史**：修复部分普通市场的历史价格查询；缺失或无效价格不会补成零价。参数和响应结构保持不变。详见[价格历史](/zh/event-contracts/rest/query-price-history)。
+  - **币种 K 线**：补全毫秒时间、数组响应、各档位查询窗口及错误说明。使用 TWAP-60s 的 `1h` / `1d` 档位分别返回 1 分钟 / 15 分钟 K 线；启用情况以可用数据源为准。有效的日档位查询支持完整时间窗口。详见[币种 K 线数组](/zh/event-contracts/rest/query-currency-candlesticks)。
+  - **标签筛选**：兼容能唯一匹配可用标签的大小写写法，并补充不可用标签组合的错误说明。
+</Update>
 
-  发布日期：2026-12-10。
+<Update label="2026-12-10" description="赛事、行情与交易接口更新">
+  ## 体育与电竞比赛时间
 
   - 事件列表、按 ID 和 slug 查询的事件详情新增 `game_start_time`、`game_end_time`，均为 Unix 秒。
   - `game_start_time` 表示比赛计划开赛时间；`game_end_time` 表示已记录的实际完赛时间，已完赛事件也可能缺失该字段，不代表市场截止或关闭时间。
   - 两个字段仅在体育 / 电竞事件中有对应时间数据时返回，现有筛选和分页规则保持不变。
 
   详见[事件列表](/zh/event-contracts/rest/query-events)、[事件详情](/zh/event-contracts/rest/query-event)和[按 slug 查询事件](/zh/event-contracts/rest/query-event-by-slug)。
-</Update>
 
-<Update label="1.5.0 / 1.4.0 · 2026-12-10" description="REST API 1.5.0 / WebSocket 1.4.0：体育、电竞与行情更新">
-  ## REST API 1.5.0 / WebSocket 1.4.0
-
-  发布日期：2026-12-10。
+  ## 赛事数据与行情订阅
 
   ### 新增能力
 
@@ -42,12 +44,8 @@ description: "记录事件合约 API 的能力上线与接口更新。"
   - `detail` 默认为 `false`，`supplement` 默认为 `true`。继续分页时保留筛选条件和 `detail` 值；更改参数后请从第一页重新查询。
   - 体育字段按可用数据返回，请处理字段省略的情况。批量报价的 `best_bid`、`best_ask` 可为 `null`；无成交价时，`price` 可为空字符串。
   - `sports_live` 全量订阅不提供所有比赛的初始快照，且 `all` 不能与 `items` 同传。需要初始状态时，先查询 REST 事件详情。按队伍展示比分时，使用同一 REST 响应中的 `teams` 和 `score`。
-</Update>
 
-<Update label="1.4.0 · 2026-12-10" description="REST API 1.4.0：订单历史、费率与持仓更新">
-  ## REST API 1.4.0
-
-  发布日期：2026-12-10。
+  ## 订单、费率与持仓
 
   ### 新增能力
 

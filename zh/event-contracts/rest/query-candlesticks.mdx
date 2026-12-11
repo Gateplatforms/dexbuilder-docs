@@ -44,3 +44,7 @@ curl "https://api.dexbuilder.com/api/v4/event_contracts/crypto/candlesticks?symb
 `history[].t` 为 Unix 秒；开、高、低、收和成交量均为十进制字符串。`source` 为数据源名称，未提供时该字段省略。某些数据源没有成交量，可返回 `"0"`；无数据时 `history` 为 `[]`。
 
 参数无效返回 HTTP 400，错误 `label` 为 `INVALID_PARAM_VALUE`；行情源不可用返回 HTTP 503，错误 `label` 为 `QUOTE_UNAVAILABLE`。
+
+## 与币种 OHLC 数组接口的区别
+
+本页接口使用 `start_ts/end_ts`，响应为包含 `symbol`、`interval`、`source` 和 `history` 的对象，`history[].t` 使用 Unix 秒。另一个[币种 OHLC 数组接口](/zh/event-contracts/rest/query-currency-candlesticks)使用 `from/to` 和 Unix 毫秒，直接返回数组。两种响应与时间单位不能混用。

@@ -9,3 +9,9 @@ openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/tokens/{token_id}/p
 <Note>
 该接口为公开接口，不需要认证。
 </Note>
+
+## 价格点与空数据
+
+响应保持 `history: [{"t": ..., "p": "..."}]`，按时间升序返回；`t` 为 Unix 毫秒，`p` 为十进制字符串。缺失、`null` 或非数字价格点不会被转换为零价格；查询范围没有有效点位时返回 `history: []`。
+
+`interval` 选择历史采样档位，不是强制聚合柱宽。普通市场的参考采样间隔为：`5m`、`15m`、`1h` 对应 1 分钟，`4h` 对应 2 分钟，`1d` 对应 30 分钟。该接口返回价格点，不返回 OHLC，也不补点；不要将缺失点位视为零价格。

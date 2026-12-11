@@ -42,3 +42,7 @@ curl "https://api.dexbuilder.com/api/v4/prediction/markets?event_id=<event_id>&d
 | `items[].uma_resolution_statuses` | string or null | 上游 UMA 状态列表的字符串表示，例如 `["proposed"]`；该字段不是 JSON 数组，无可用值时为 `null`。 |
 
 返回值是同步后的状态快照，可能存在同步延迟，不保证代表预言机此刻的最新状态。`null` 只表示未提供可用值，不能解释为某个具体的 UMA 状态。
+
+## 标签筛选与无数据
+
+建议原样使用返回的标签 slug。大小写不同的写法仅在能唯一匹配可用标签时兼容。标签或标签组合无法匹配可用查询范围时，返回 HTTP 400、`INVALID_PARAM_VALUE`，消息为 `No data found for the requested filters`；请调整筛选条件。合法查询没有匹配记录时仍返回空 `items`。
