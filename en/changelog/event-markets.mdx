@@ -6,6 +6,7 @@ description: "Announcements about Prediction API capabilities and interface upda
 This page records Prediction API releases and interface updates. Refer to the linked API documentation for integration details.
 
 <Update label="2026-12-11" description="Event market previews and historical prices">
+  - **CPI update fields**: Documented crypto CPI `source` and optional `valid_from_timestamp`, distinguishing source price time, validity time, and historical comparisons. See [Public Channels](/en/event-markets/websocket/public-channels).
   - **Event market previews**: `include_markets=true` returns up to five compact markets per event and `markets_has_more`. Use the market list with `event_id` for full markets or UMA status. This mode takes precedence over full market embedding in family queries. See [List Events](/en/event-markets/rest/query-events).
   - **CPI price history**: A new public endpoint queries a symbol and source, with windows up to 24 hours, up to 1000 points per page, and continuation timestamps. Check `time_basis` for validity time versus historical sampling time. See [CPI index price history](/en/event-markets/rest/query-index-price-history).
   - **Token price history**: Fixed historical prices for some normal markets. Missing or invalid prices are not filled with zero. Parameters and response structure remain unchanged. See [Price history](/en/event-markets/rest/query-price-history).

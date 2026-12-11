@@ -76,7 +76,7 @@ Set `include_markets=true` to return up to five compact markets per event, order
 | `volume` | string or null | Cumulative volume |
 | `volume_24hr` | string | 24-hour volume; may be an empty string when unavailable |
 
-This mode returns only the fields below, without full market details or UMA status. When `markets_has_more=true`, query the [market list](/en/event-markets/rest/query-markets) by `event_id` and follow its pagination. The top-level `next_cursor` still pages events, not markets.
+This mode returns only the fields above, without full market details or UMA status. When `markets_has_more=true`, query the [market list](/en/event-markets/rest/query-markets) by `event_id` and follow its pagination. The top-level `next_cursor` still pages events, not markets.
 
 `include_markets` defaults to `false` and accepts one `true` or `false` value. With `parent_event_id` and `include_children=true`, the parent and direct children are still selected, but their `markets` use this compact preview. The family query embeds all full Market details only when `include_markets=false`.
 

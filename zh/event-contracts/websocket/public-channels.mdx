@@ -170,7 +170,17 @@ wss://broker.dexbuilder.com/ws/dex-builder/event-contracts
 }
 ```
 
-需要补充 CPI 历史时，可调用[指数价格历史](/zh/event-contracts/rest/query-index-price-history)，指定相同的 `source`。该接口区分价格生效时间与历史采样时间，详见 `time_basis`；历史不保证逐笔复现推送消息。
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `symbol` | string | 规范化交易对，如 `btcusdt` |
+| `interval` | string | 订阅档位；不代表数据源或推送间隔 |
+| `price` | string | 十进制价格字符串 |
+| `price_timestamp` | string | 数据源价格时间，Unix 毫秒字符串 |
+| `ts` | integer | 行情消息时间，Unix 毫秒 |
+
+需要补充加密货币 CPI 历史时，可调用[指数价格历史](/zh/event-contracts/rest/query-index-price-history)，显式指定 `source`。该接口以 `time_basis` 标明价格生效时间或历史采样时间。
+
+`ec.cpi` 当前不返回 `source` 或 `valid_from_timestamp`。与实时行情对照前，请确认所用价格源；不要仅根据 `interval` 推断数据源，也不要将历史结果视为逐笔消息回放。
 
 ## `ec.candlestick`
 

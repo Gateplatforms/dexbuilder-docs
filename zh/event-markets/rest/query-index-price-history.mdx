@@ -4,7 +4,7 @@ description: "按 CPI 价格源查询指定币种的历史采样，说明毫秒�
 openapi: "/openapi/event-markets.yaml GET /api/v4/prediction/crypto/index_price_history"
 ---
 
-按 WebSocket CPI 消息中的具体 `source` 查询同源历史采样。此接口公开，无需认证，不会在不同价格源之间自动回退。
+按币种和明确指定的 `source` 查询 CPI 历史采样。此接口公开，无需认证，不会在不同价格源之间自动回退。
 
 | 参数 | 必填 | 说明 |
 | --- | --- | --- |
