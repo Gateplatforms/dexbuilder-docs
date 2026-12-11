@@ -170,7 +170,17 @@ Subscribe with `symbol` and `interval`.
 }
 ```
 
-For historical CPI samples, use [index price history](/en/event-contracts/rest/query-index-price-history) with the same `source`. Check `time_basis` to distinguish price validity time from historical sampling time. History does not guarantee a message-for-message replay.
+| Field | Type | Description |
+| --- | --- | --- |
+| `symbol` | string | Normalized pair, such as `btcusdt` |
+| `interval` | string | Subscription tier; does not identify the source or push frequency |
+| `price` | string | Decimal price string |
+| `price_timestamp` | string | Source price time in Unix milliseconds as a string |
+| `ts` | integer | Market data message time in Unix milliseconds |
+
+For historical crypto CPI samples, use [index price history](/en/event-contracts/rest/query-index-price-history) with an explicit `source`. Its `time_basis` distinguishes price validity time from historical sampling time.
+
+`ec.cpi` currently returns neither `source` nor `valid_from_timestamp`. Confirm the price source before comparing historical and live data. Do not infer the source from `interval` or treat history as a message-for-message replay.
 
 ## `ec.candlestick`
 
