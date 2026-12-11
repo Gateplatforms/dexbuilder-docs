@@ -6,7 +6,7 @@ description: "记录事件市场 API 的能力上线与接口更新。"
 这里记录事件市场 API 的能力上线与接口更新。具体接入方式和参数以链接的 API 文档为准。
 
 <Update label="2026-12-11" description="事件列表盘口预览与历史行情更新">
-  - **CPI 推送字段说明**：补充加密货币 CPI 的 `source` 和可选 `valid_from_timestamp`，明确价格时间、生效时间和历史查询的对照规则。 详见[公共频道](/zh/event-markets/websocket/public-channels).
+  - **CPI 推送字段说明**：补充加密货币 CPI 的 `source` 和可选 `valid_from_timestamp`，明确价格时间、生效时间和历史查询的对照规则。详见[公共频道](/zh/event-markets/websocket/public-channels)。
   - **事件列表盘口预览**：新增 `include_markets=true`，每个事件返回最多 5 个精简盘口和 `markets_has_more`。需要完整盘口或 UMA 状态时，按 `event_id` 查询市场列表。该模式优先于父子事件的完整盘口返回模式。详见[事件列表](/zh/event-markets/rest/query-events)。
   - **CPI 历史价格**：新增按币种与数据源查询的公开接口，支持最长 24 小时窗口、每页最多 1000 个点和续查时间戳。请根据 `time_basis` 区分价格生效时间与历史采样时间。详见[CPI 指数价格历史](/zh/event-markets/rest/query-index-price-history)。
   - **Token 价格历史**：修复部分普通市场的历史价格查询；缺失或无效价格不会补成零价。参数和响应结构保持不变。详见[价格历史](/zh/event-markets/rest/query-price-history)。
