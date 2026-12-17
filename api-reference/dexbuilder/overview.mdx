@@ -1,9 +1,9 @@
 ---
 title: "DexBuilder 平台 API 概览"
-description: "面向 Broker 的 DexBuilder 平台 REST API，涵盖资产配置、用户、充值与提现能力。"
+description: "面向 Broker 的 DexBuilder 平台 REST API，涵盖资产配置、用户、充值、提现与划转能力。"
 ---
 
-DexBuilder 平台 API 提供资产配置、终端用户开户与查询、Perp 绑定、Vault 余额，以及链上充值与提现能力。入驻申请接口不在本节范围内。
+DexBuilder 平台 API 提供资产配置、终端用户开户与查询、Perp 绑定、Vault 余额，以及链上充提和现货与永续账户间的划转能力。入驻申请接口不在本节范围内。
 
 ## 接入地址
 
@@ -26,8 +26,9 @@ https://api.dexbuilder.com
 | 用户 | 查询用户信息、已绑定钱包、Vault 可用余额和资金统计 |
 | 充值 | 估算手续费、获取签名数据、查询状态与历史 |
 | 提现 | 获取签名数据、提交提现、查询状态与历史、处理 Solana ATA |
+| 资金划转 | [查询可划转余额](/api-reference/dexbuilder/transferable-balance) → [提交划转](/api-reference/dexbuilder/transfer-submit) → [查询划转结果](/api-reference/dexbuilder/transfer-status) |
 
-资产配置和 `/users` 用户管理接口使用项目方 Broker API Key。用户管理接口通过 Query 或 Body 中的 `chain`、`address` 指定钱包。现有用户查询、充值和提现接口需要 `X-User-Wallet-Address`。部分接口还需要 `x-perp-device-type` 或 `Idempotency-Key`，以对应接口的参数表为准。
+资产配置和 `/users` 用户管理接口使用项目方 Broker API Key。用户管理接口通过 Query 或 Body 中的 `chain`、`address` 指定钱包。现有用户查询、充值、提现和划转接口需要 `X-User-Wallet-Address`。部分接口还需要 `x-perp-device-type` 或 `Idempotency-Key`，以对应接口的参数表为准。
 
 ## 用户开户
 
@@ -47,4 +48,4 @@ https://api.dexbuilder.com
 | 403 | `PROJECT_ACCESS_DENIED`、`PRODUCT_DISABLED` | 项目访问或产品权限被拒绝 |
 | 200 | `BUSINESS_ERROR`、`RISK_CONTROL_REJECTED` | 下游业务处理或风控拒绝；查看 `message` |
 
-提交提现接口返回“已受理”不代表链上终态。充值和提现的最终结果请使用相应状态查询接口确认。
+提交提现接口返回“已受理”不代表链上终态。充值、提现和划转的最终结果请使用相应状态查询接口确认。

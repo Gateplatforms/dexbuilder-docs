@@ -1,0 +1,39 @@
+---
+title: "Get transfer status"
+description: "Look up a transfer for the current user by platform ID or client ID."
+openapi: "/openapi/dexbuilder-en.yaml GET /api/v4/dexbuilder/transfers"
+---
+
+Sign with a [Broker API key](/en/api-reference/common/broker-authentication) that has `dex_builder` read or read/write access. Set `X-User-Wallet-Address` to the user’s bound wallet address.
+
+Supply at least one of `transfer_id` and `client_transfer_id`. If supplied together, both must identify the same transfer or the request returns `INVALID_ARGUMENT`. Use the same user wallet as the original submission.
+
+| `data.status` | Next step |
+| --- | --- |
+| `PROCESSING` | Check again later using the original ID. |
+| `SUCCESS` | The transfer is complete. |
+| `FAILED` | Read `fail_code` and `fail_reason` for details. |
+
+## Request example
+
+```http
+GET /api/v4/dexbuilder/transfers?client_transfer_id=transfer-20261210-001 HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET_ADDRESS>
+```
+
+## Errors
+
+| HTTP | `code` | `label` | Meaning |
+| --- | --- | --- | --- |
+| 400 | 40000300 | `INVALID_ARGUMENT` | Missing or invalid parameters |
+| 400 | 40000301 | `MISSING_REQUIRED_HEADER` | Missing or invalid required header |
+| 400 | 407009 | `INVALID_USER` | Unknown user or user outside this Broker |
+| 401 | — | `INVALID_CREDENTIALS` | Check the API key, timestamp, and signature |
+| 403 | 40300700 | `PERMISSION_DENIED` | Insufficient API key permissions |
+| 403 | 40300801 | `PROJECT_ACCESS_DENIED` | No active project for this Broker |
+| 404 | 410008 | `TRANSFER_NOT_FOUND` | No matching transfer for this user |
+| 503 | 410009 | `TRANSFER_DISABLED` | Transfers temporarily unavailable |

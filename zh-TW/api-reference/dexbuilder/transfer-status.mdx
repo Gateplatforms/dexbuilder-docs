@@ -1,0 +1,39 @@
+---
+title: "查詢劃轉結果"
+description: "按平台單號或呼叫方單號查詢當前使用者的一筆劃轉。"
+openapi: "/openapi/dexbuilder-zh-TW.yaml GET /api/v4/dexbuilder/transfers"
+---
+
+使用具有 `dex_builder` 只讀或讀寫權限的 [Broker API Key](/zh-TW/api-reference/common/broker-authentication) 簽名，透過 `X-User-Wallet-Address` 指定已綁定的使用者錢包。
+
+`transfer_id` 和 `client_transfer_id` 至少提供一個。若同時提供，兩者必須指向同一筆劃轉，否則回傳 `INVALID_ARGUMENT`。使用提交劃轉時的使用者錢包地址。
+
+| `data.status` | 處理方式 |
+| --- | --- |
+| `PROCESSING` | 處理中的劃轉請稍後用原單號再次查詢。 |
+| `SUCCESS` | 劃轉已完成。 |
+| `FAILED` | 檢視 `fail_code` 和 `fail_reason` 確認失敗原因。 |
+
+## 請求示例
+
+```http
+GET /api/v4/dexbuilder/transfers?client_transfer_id=transfer-20261210-001 HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET_ADDRESS>
+```
+
+## 錯誤碼
+
+| HTTP | `code` | `label` | 說明 |
+| --- | --- | --- | --- |
+| 400 | 40000300 | `INVALID_ARGUMENT` | 參數缺失或格式錯誤 |
+| 400 | 40000301 | `MISSING_REQUIRED_HEADER` | 必填請求頭缺失或無效 |
+| 400 | 407009 | `INVALID_USER` | 使用者不存在或不屬於當前 Broker |
+| 401 | — | `INVALID_CREDENTIALS` | 檢查 API Key、時間戳和簽名 |
+| 403 | 40300700 | `PERMISSION_DENIED` | API Key 權限不足 |
+| 403 | 40300801 | `PROJECT_ACCESS_DENIED` | Broker 未綁定有效專案 |
+| 404 | 410008 | `TRANSFER_NOT_FOUND` | 當前使用者下查無此單 |
+| 503 | 410009 | `TRANSFER_DISABLED` | 劃轉服務暫不可用 |
