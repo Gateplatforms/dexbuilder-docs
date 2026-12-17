@@ -1,0 +1,54 @@
+---
+title: "提交划转"
+description: "在同一用户的现货账户与永续账户之间双向划转 USDT。"
+openapi: "/openapi/dexbuilder.yaml POST /api/v4/dexbuilder/transfers"
+---
+
+使用具有 `dex_builder` 读写权限的 [Broker API Key](/api-reference/common/broker-authentication) 签名，通过 `X-User-Wallet-Address` 指定已绑定的用户钱包。
+
+先[查询可划转余额](/api-reference/dexbuilder/transferable-balance)。仅支持 `SPOT` 与 `PERPETUAL` 之间的划转。金额使用正十进制字符串，去掉末尾零后最多 8 位小数。例如 `"1.123456780"` 有效，`".5"`、`"1e2"` 和 `"0"` 无效。
+
+## 幂等与重试
+
+每笔新划转使用唯一的 `client_transfer_id`。同一用户以原单号和相同参数重试时，返回原 `transfer_id` 和当前状态。`"20"` 和 `"20.00"` 视为相同金额。更改方向、币种或金额会返回 HTTP 409。
+
+HTTP 200 时检查 `data.status`。若为 `PROCESSING`，或请求超时（包括 HTTP 504），请用原 `client_transfer_id` [查询划转结果](/api-reference/dexbuilder/transfer-status)，避免换单号重复提交。默认每位用户每秒最多提交 5 次。
+
+## 请求示例
+
+```http
+POST /api/v4/dexbuilder/transfers HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET_ADDRESS>
+Content-Type: application/json
+
+{
+  "from_account": "PERPETUAL",
+  "to_account": "SPOT",
+  "asset": "USDT",
+  "amount": "20",
+  "client_transfer_id": "transfer-20261210-001"
+}
+```
+
+## 错误码
+
+| HTTP | `code` | `label` | 说明 |
+| --- | --- | --- | --- |
+| 400 | 40000300 | `INVALID_ARGUMENT` | 参数缺失或格式错误 |
+| 400 | 40000301 | `MISSING_REQUIRED_HEADER` | 必填请求头缺失或无效 |
+| 400 | 407009 | `INVALID_USER` | 用户不存在或不属于当前 Broker |
+| 400 | 410001 | `TRANSFER_DIRECTION_UNSUPPORTED` | 账户相同或不支持该方向 |
+| 400 | 410002 | `TRANSFER_ASSET_UNSUPPORTED` | 仅支持 USDT |
+| 400 | 410003 | `TRANSFER_AMOUNT_INVALID` | 金额或精度无效 |
+| 400 | 410005 | `TRANSFER_INSUFFICIENT_BALANCE` | 可划转余额不足 |
+| 400 | 410006 | `TRANSFER_PERP_RISK_REJECTED` | 永续账户保证金或风控校验失败 |
+| 401 | — | `INVALID_CREDENTIALS` | 检查 API Key、时间戳和签名 |
+| 403 | 40300700 | `PERMISSION_DENIED` | API Key 权限不足 |
+| 403 | 40300801 | `PROJECT_ACCESS_DENIED` | Broker 未绑定有效项目 |
+| 409 | 410007 | `TRANSFER_IDEMPOTENCY_CONFLICT` | 同一单号的方向、币种或金额不同 |
+| 429 | 42900900 | `TOO_MANY_REQUESTS` | 请求过于频繁或同一用户有并发划转 |
+| 503 | 410009 | `TRANSFER_DISABLED` | 划转服务暂不可用 |

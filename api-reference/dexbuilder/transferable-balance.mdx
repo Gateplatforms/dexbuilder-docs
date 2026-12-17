@@ -1,0 +1,36 @@
+---
+title: "查询可划转余额"
+description: "查询同一用户在现货和永续账户之间可划转的 USDT 金额。"
+openapi: "/openapi/dexbuilder.yaml GET /api/v4/dexbuilder/transfers/transferable-balance"
+---
+
+使用具有 `dex_builder` 只读或读写权限的 [Broker API Key](/api-reference/common/broker-authentication) 签名，通过 `X-User-Wallet-Address` 指定已绑定的用户钱包。
+
+将 `from_account` 和 `to_account` 分别设为 `SPOT`（现货）和 `PERPETUAL`（永续），反向划转时交换两者。事件合约账户不支持此接口。
+
+返回的 `transferable_amount` 已扣除体验金和占用的保证金。余额可能在[提交划转](/api-reference/dexbuilder/transfer-submit)前发生变化，请以划转结果为准。
+
+## 请求示例
+
+```http
+GET /api/v4/dexbuilder/transfers/transferable-balance?from_account=PERPETUAL&to_account=SPOT&asset=USDT HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET_ADDRESS>
+```
+
+## 错误码
+
+| HTTP | `code` | `label` | 说明 |
+| --- | --- | --- | --- |
+| 400 | 40000300 | `INVALID_ARGUMENT` | 参数缺失或格式错误 |
+| 400 | 40000301 | `MISSING_REQUIRED_HEADER` | 必填请求头缺失或无效 |
+| 400 | 407009 | `INVALID_USER` | 用户不存在或不属于当前 Broker |
+| 400 | 410001 | `TRANSFER_DIRECTION_UNSUPPORTED` | 账户相同或不支持该方向 |
+| 400 | 410002 | `TRANSFER_ASSET_UNSUPPORTED` | 仅支持 USDT |
+| 401 | — | `INVALID_CREDENTIALS` | 检查 API Key、时间戳和签名 |
+| 403 | 40300700 | `PERMISSION_DENIED` | API Key 权限不足 |
+| 403 | 40300801 | `PROJECT_ACCESS_DENIED` | Broker 未绑定有效项目 |
+| 503 | 410009 | `TRANSFER_DISABLED` | 划转服务暂不可用 |

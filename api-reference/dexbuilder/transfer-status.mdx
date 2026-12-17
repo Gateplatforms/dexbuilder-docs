@@ -1,0 +1,39 @@
+---
+title: "查询划转结果"
+description: "按平台单号或调用方单号查询当前用户的一笔划转。"
+openapi: "/openapi/dexbuilder.yaml GET /api/v4/dexbuilder/transfers"
+---
+
+使用具有 `dex_builder` 只读或读写权限的 [Broker API Key](/api-reference/common/broker-authentication) 签名，通过 `X-User-Wallet-Address` 指定已绑定的用户钱包。
+
+`transfer_id` 和 `client_transfer_id` 至少提供一个。若同时提供，两者必须指向同一笔划转，否则返回 `INVALID_ARGUMENT`。使用提交划转时的用户钱包地址。
+
+| `data.status` | 处理方式 |
+| --- | --- |
+| `PROCESSING` | 处理中的划转请稍后用原单号再次查询。 |
+| `SUCCESS` | 划转已完成。 |
+| `FAILED` | 查看 `fail_code` 和 `fail_reason` 确认失败原因。 |
+
+## 请求示例
+
+```http
+GET /api/v4/dexbuilder/transfers?client_transfer_id=transfer-20261210-001 HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET_ADDRESS>
+```
+
+## 错误码
+
+| HTTP | `code` | `label` | 说明 |
+| --- | --- | --- | --- |
+| 400 | 40000300 | `INVALID_ARGUMENT` | 参数缺失或格式错误 |
+| 400 | 40000301 | `MISSING_REQUIRED_HEADER` | 必填请求头缺失或无效 |
+| 400 | 407009 | `INVALID_USER` | 用户不存在或不属于当前 Broker |
+| 401 | — | `INVALID_CREDENTIALS` | 检查 API Key、时间戳和签名 |
+| 403 | 40300700 | `PERMISSION_DENIED` | API Key 权限不足 |
+| 403 | 40300801 | `PROJECT_ACCESS_DENIED` | Broker 未绑定有效项目 |
+| 404 | 410008 | `TRANSFER_NOT_FOUND` | 当前用户下查无此单 |
+| 503 | 410009 | `TRANSFER_DISABLED` | 划转服务暂不可用 |

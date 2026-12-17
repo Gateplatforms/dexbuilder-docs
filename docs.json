@@ -556,6 +556,14 @@
                           "api-reference/dexbuilder/withdraw-history",
                           "api-reference/dexbuilder/withdraw-ata-check-and-build"
                         ]
+                      },
+                      {
+                        "group": "资金划转",
+                        "pages": [
+                          "api-reference/dexbuilder/transferable-balance",
+                          "api-reference/dexbuilder/transfer-submit",
+                          "api-reference/dexbuilder/transfer-status"
+                        ]
                       }
                     ]
                   }
