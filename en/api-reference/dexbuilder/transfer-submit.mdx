@@ -1,0 +1,54 @@
+---
+title: "Submit a transfer"
+description: "Move USDT between the same user’s spot and perpetual accounts in either direction."
+openapi: "/openapi/dexbuilder-en.yaml POST /api/v4/dexbuilder/transfers"
+---
+
+Sign with a [Broker API key](/en/api-reference/common/broker-authentication) that has `dex_builder` read/write access. Set `X-User-Wallet-Address` to the user’s bound wallet address.
+
+Check the balance first with [Get transferable balance](/en/api-reference/dexbuilder/transferable-balance). Transfers support only `SPOT` to `PERPETUAL` or the reverse. Use a positive decimal string with at most eight decimal places after trimming trailing zeros. For example, `"1.123456780"` is valid. Values such as `".5"`, `"1e2"`, and `"0"` are invalid.
+
+## Idempotency and retries
+
+Assign a unique `client_transfer_id` to each new transfer. Retrying for the same user with the same ID and parameters returns the original `transfer_id` and current status. Amounts `"20"` and `"20.00"` are equivalent. Changing the direction, asset, or amount returns HTTP 409.
+
+Check `data.status` on HTTP 200. For `PROCESSING` or a timeout (including HTTP 504), use [Get transfer status](/en/api-reference/dexbuilder/transfer-status) with the original `client_transfer_id`. Avoid resubmitting with a new ID. The default limit is five submissions per user per second.
+
+## Request example
+
+```http
+POST /api/v4/dexbuilder/transfers HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET_ADDRESS>
+Content-Type: application/json
+
+{
+  "from_account": "PERPETUAL",
+  "to_account": "SPOT",
+  "asset": "USDT",
+  "amount": "20",
+  "client_transfer_id": "transfer-20261210-001"
+}
+```
+
+## Errors
+
+| HTTP | `code` | `label` | Meaning |
+| --- | --- | --- | --- |
+| 400 | 40000300 | `INVALID_ARGUMENT` | Missing or invalid parameters |
+| 400 | 40000301 | `MISSING_REQUIRED_HEADER` | Missing or invalid required header |
+| 400 | 407009 | `INVALID_USER` | Unknown user or user outside this Broker |
+| 400 | 410001 | `TRANSFER_DIRECTION_UNSUPPORTED` | Identical accounts or unsupported direction |
+| 400 | 410002 | `TRANSFER_ASSET_UNSUPPORTED` | Only USDT is supported |
+| 400 | 410003 | `TRANSFER_AMOUNT_INVALID` | Invalid amount or precision |
+| 400 | 410005 | `TRANSFER_INSUFFICIENT_BALANCE` | Insufficient transferable balance |
+| 400 | 410006 | `TRANSFER_PERP_RISK_REJECTED` | Perpetual account margin or risk check failed |
+| 401 | — | `INVALID_CREDENTIALS` | Check the API key, timestamp, and signature |
+| 403 | 40300700 | `PERMISSION_DENIED` | Insufficient API key permissions |
+| 403 | 40300801 | `PROJECT_ACCESS_DENIED` | No active project for this Broker |
+| 409 | 410007 | `TRANSFER_IDEMPOTENCY_CONFLICT` | ID reused with a different direction, asset, or amount |
+| 429 | 42900900 | `TOO_MANY_REQUESTS` | Rate limit exceeded or concurrent transfers for this user |
+| 503 | 410009 | `TRANSFER_DISABLED` | Transfers temporarily unavailable |

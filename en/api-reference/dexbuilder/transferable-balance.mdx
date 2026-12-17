@@ -1,0 +1,36 @@
+---
+title: "Get transferable balance"
+description: "Check how much USDT a user can move between spot and perpetual accounts."
+openapi: "/openapi/dexbuilder-en.yaml GET /api/v4/dexbuilder/transfers/transferable-balance"
+---
+
+Sign with a [Broker API key](/en/api-reference/common/broker-authentication) that has `dex_builder` read or read/write access. Set `X-User-Wallet-Address` to the user’s bound wallet address.
+
+Use `SPOT` as the source and `PERPETUAL` as the destination, or reverse them. Event contract accounts are unsupported.
+
+The returned `transferable_amount` excludes trial funds and committed margin. The balance may change before submission. After calling [Submit a transfer](/en/api-reference/dexbuilder/transfer-submit), check the final status.
+
+## Request example
+
+```http
+GET /api/v4/dexbuilder/transfers/transferable-balance?from_account=PERPETUAL&to_account=SPOT&asset=USDT HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+X-User-Wallet-Address: <USER_WALLET_ADDRESS>
+```
+
+## Errors
+
+| HTTP | `code` | `label` | Meaning |
+| --- | --- | --- | --- |
+| 400 | 40000300 | `INVALID_ARGUMENT` | Missing or invalid parameters |
+| 400 | 40000301 | `MISSING_REQUIRED_HEADER` | Missing or invalid required header |
+| 400 | 407009 | `INVALID_USER` | Unknown user or user outside this Broker |
+| 400 | 410001 | `TRANSFER_DIRECTION_UNSUPPORTED` | Identical accounts or unsupported direction |
+| 400 | 410002 | `TRANSFER_ASSET_UNSUPPORTED` | Only USDT is supported |
+| 401 | — | `INVALID_CREDENTIALS` | Check the API key, timestamp, and signature |
+| 403 | 40300700 | `PERMISSION_DENIED` | Insufficient API key permissions |
+| 403 | 40300801 | `PROJECT_ACCESS_DENIED` | No active project for this Broker |
+| 503 | 410009 | `TRANSFER_DISABLED` | Transfers temporarily unavailable |

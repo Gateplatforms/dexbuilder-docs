@@ -556,6 +556,14 @@
                           "api-reference/dexbuilder/withdraw-history",
                           "api-reference/dexbuilder/withdraw-ata-check-and-build"
                         ]
+                      },
+                      {
+                        "group": "资金划转",
+                        "pages": [
+                          "api-reference/dexbuilder/transferable-balance",
+                          "api-reference/dexbuilder/transfer-submit",
+                          "api-reference/dexbuilder/transfer-status"
+                        ]
                       }
                     ]
                   }
@@ -1064,6 +1072,14 @@
                           "en/api-reference/dexbuilder/withdraw-history",
                           "en/api-reference/dexbuilder/withdraw-ata-check-and-build"
                         ]
+                      },
+                      {
+                        "group": "Transfers",
+                        "pages": [
+                          "en/api-reference/dexbuilder/transferable-balance",
+                          "en/api-reference/dexbuilder/transfer-submit",
+                          "en/api-reference/dexbuilder/transfer-status"
+                        ]
                       }
                     ]
                   }
@@ -1569,6 +1585,14 @@
                           "zh-TW/api-reference/dexbuilder/withdraw-status",
                           "zh-TW/api-reference/dexbuilder/withdraw-history",
                           "zh-TW/api-reference/dexbuilder/withdraw-ata-check-and-build"
+                        ]
+                      },
+                      {
+                        "group": "資金劃轉",
+                        "pages": [
+                          "zh-TW/api-reference/dexbuilder/transferable-balance",
+                          "zh-TW/api-reference/dexbuilder/transfer-submit",
+                          "zh-TW/api-reference/dexbuilder/transfer-status"
                         ]
                       }
                     ]

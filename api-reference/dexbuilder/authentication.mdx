@@ -20,7 +20,7 @@ DexBuilder 平台 API 使用 Broker API Key 访问，生产环境 Base URL 为 `
 
 ## 钱包地址
 
-查询 Broker 资产配置和 `/users` 用户管理接口使用项目方 Broker API Key。用户管理接口通过 Query 或 Body 中的 `chain`、`address` 指定钱包。现有用户查询、充值和提现接口需要在请求头传递目标终端用户的钱包地址 `X-User-Wallet-Address`。完整清单见[代表用户访问](/api-reference/common/sub-user-wallet)。平台会校验该钱包与当前 Broker 的归属关系。
+查询 Broker 资产配置和 `/users` 用户管理接口使用项目方 Broker API Key。用户管理接口通过 Query 或 Body 中的 `chain`、`address` 指定钱包。现有用户查询、充值、提现和划转接口需要在请求头传递目标终端用户的钱包地址 `X-User-Wallet-Address`。完整清单见[代表用户访问](/api-reference/common/sub-user-wallet)。平台会校验该钱包与当前 Broker 的归属关系。
 
 ## 设备类型
 

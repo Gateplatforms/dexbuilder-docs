@@ -11,7 +11,7 @@ When your Broker calls a private endpoint on behalf of a user, authenticate with
 | --- | --- |
 | DexBuilder asset-configuration queries | Not required |
 | DexBuilder /users management endpoints | Wallet specified in query parameters or the body |
-| Existing DexBuilder user queries, deposits, and withdrawals | Required |
+| Existing DexBuilder user queries, deposits, withdrawals, and transfers | Required |
 | Prediction Markets and Event Contracts private REST endpoints | Required |
 | Prediction Markets and Event Contracts public market data | Not required |
 
@@ -28,6 +28,7 @@ All paths below begin with /api/v4/dexbuilder. All require a Broker API Key and 
 | User | Required | GET /user/info, /wallet/list, /user/balance, /fund_stats |
 | Deposit | Required | POST /deposit/fee, /deposit/sign_data; GET /deposit/status, /deposit/history |
 | Withdrawal | Required | POST /withdraw/sign_data, /withdraw/submit, /withdraw/ata/check-and-build; GET /withdraw/status, /withdraw/history |
+| Transfers | Required | `GET /transfers/transferable-balance`, `POST /transfers`, `GET /transfers` |
 
 The /users management endpoints use the project Broker API Key. Registration and wallet resolution identify a wallet with chain and address. The user list is scoped to the current Broker. Some endpoints require additional headers or Idempotency-Key. Follow each endpoint page.
 
