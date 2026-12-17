@@ -3,7 +3,7 @@
   "info": {
     "title": "DexBuilder 平台 Broker API",
     "version": "1.0.0",
-    "description": "DexBuilder 平台 Broker API，涵蓋資產配置、使用者、充值與提現能力。認證和使用者錢包校驗見本站統一網關說明。"
+    "description": "DexBuilder 平台 Broker API，涵蓋資產配置、使用者、充值、提現與劃轉能力。認證和使用者錢包校驗見本站統一網關說明。"
   },
   "servers": [
     {
@@ -1397,6 +1397,702 @@
             "Signature": []
           }
         ]
+      }
+    },
+    "/api/v4/dexbuilder/transfers/transferable-balance": {
+      "get": {
+        "tags": [
+          "資金劃轉"
+        ],
+        "summary": "查詢可劃轉餘額",
+        "description": "查詢同一使用者在現貨和永續帳戶之間可劃轉的 USDT 金額。",
+        "operationId": "getDexBuilderTransferableBalance",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SubUserWalletAddr"
+          },
+          {
+            "in": "query",
+            "name": "from_account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "轉出帳戶。",
+              "example": "PERPETUAL",
+              "enum": [
+                "SPOT",
+                "PERPETUAL"
+              ]
+            },
+            "example": "PERPETUAL",
+            "description": "轉出帳戶。"
+          },
+          {
+            "in": "query",
+            "name": "to_account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "轉入帳戶，須與轉出帳戶不同。",
+              "example": "SPOT",
+              "enum": [
+                "SPOT",
+                "PERPETUAL"
+              ]
+            },
+            "example": "SPOT",
+            "description": "轉入帳戶，須與轉出帳戶不同。"
+          },
+          {
+            "in": "query",
+            "name": "asset",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "劃轉幣種。",
+              "example": "USDT",
+              "enum": [
+                "USDT"
+              ]
+            },
+            "example": "USDT",
+            "description": "劃轉幣種。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查詢成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeTransferableBalance"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "data": {
+                    "from_account": "PERPETUAL",
+                    "to_account": "SPOT",
+                    "asset": "USDT",
+                    "transferable_amount": "1250.50",
+                    "updated_at": 1765272000123
+                  },
+                  "trace_id": "a1b2c3d4e5f6"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT · MISSING_REQUIRED_HEADER · INVALID_USER · TRANSFER_DIRECTION_UNSUPPORTED · TRANSFER_ASSET_UNSUPPORTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "INVALID_ARGUMENT": {
+                    "summary": "參數缺失或格式錯誤",
+                    "value": {
+                      "label": "INVALID_ARGUMENT",
+                      "message": "Missing or invalid parameters",
+                      "code": 40000300,
+                      "data": null
+                    }
+                  },
+                  "MISSING_REQUIRED_HEADER": {
+                    "summary": "必填請求頭缺失或無效",
+                    "value": {
+                      "label": "MISSING_REQUIRED_HEADER",
+                      "message": "Missing or invalid required header",
+                      "code": 40000301,
+                      "data": null
+                    }
+                  },
+                  "INVALID_USER": {
+                    "summary": "使用者不存在或不屬於當前 Broker",
+                    "value": {
+                      "label": "INVALID_USER",
+                      "message": "Unknown user or user outside this Broker",
+                      "code": 407009,
+                      "data": null
+                    }
+                  },
+                  "TRANSFER_DIRECTION_UNSUPPORTED": {
+                    "summary": "帳戶相同或不支援該方向",
+                    "value": {
+                      "label": "TRANSFER_DIRECTION_UNSUPPORTED",
+                      "message": "Identical accounts or unsupported direction",
+                      "code": 410001,
+                      "data": null
+                    }
+                  },
+                  "TRANSFER_ASSET_UNSUPPORTED": {
+                    "summary": "僅支援 USDT",
+                    "value": {
+                      "label": "TRANSFER_ASSET_UNSUPPORTED",
+                      "message": "Only USDT is supported",
+                      "code": 410002,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "INVALID_CREDENTIALS": {
+                    "summary": "檢查 API Key、時間戳和簽名",
+                    "value": {
+                      "label": "INVALID_CREDENTIALS",
+                      "message": "Check the API key, timestamp, and signature"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED · PROJECT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "summary": "API Key 權限不足",
+                    "value": {
+                      "label": "PERMISSION_DENIED",
+                      "message": "Insufficient API key permissions",
+                      "code": 40300700,
+                      "data": null
+                    }
+                  },
+                  "PROJECT_ACCESS_DENIED": {
+                    "summary": "Broker 未綁定有效專案",
+                    "value": {
+                      "label": "PROJECT_ACCESS_DENIED",
+                      "message": "No active project for this Broker",
+                      "code": 40300801,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "TRANSFER_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "TRANSFER_DISABLED": {
+                    "summary": "劃轉服務暫不可用",
+                    "value": {
+                      "label": "TRANSFER_DISABLED",
+                      "message": "Transfers temporarily unavailable",
+                      "code": 410009,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/transfers": {
+      "post": {
+        "tags": [
+          "資金劃轉"
+        ],
+        "summary": "提交劃轉",
+        "description": "在同一使用者的現貨帳戶與永續帳戶之間雙向劃轉 USDT。",
+        "operationId": "submitDexBuilderTransfer",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SubUserWalletAddr"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "檢查 data.status 確認結果。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeTransferReceipt"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "data": {
+                    "transfer_id": "trf_019b08a1c2d37e4f8a9b0c1d2e3f4a5b",
+                    "client_transfer_id": "transfer-20261210-001",
+                    "from_account": "PERPETUAL",
+                    "to_account": "SPOT",
+                    "asset": "USDT",
+                    "amount": "20",
+                    "status": "SUCCESS",
+                    "fail_code": "",
+                    "fail_reason": "",
+                    "created_at": 1765272000123
+                  },
+                  "trace_id": "a1b2c3d4e5f6"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT · MISSING_REQUIRED_HEADER · INVALID_USER · TRANSFER_DIRECTION_UNSUPPORTED · TRANSFER_ASSET_UNSUPPORTED · TRANSFER_AMOUNT_INVALID · TRANSFER_INSUFFICIENT_BALANCE · TRANSFER_PERP_RISK_REJECTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "INVALID_ARGUMENT": {
+                    "summary": "參數缺失或格式錯誤",
+                    "value": {
+                      "label": "INVALID_ARGUMENT",
+                      "message": "Missing or invalid parameters",
+                      "code": 40000300,
+                      "data": null
+                    }
+                  },
+                  "MISSING_REQUIRED_HEADER": {
+                    "summary": "必填請求頭缺失或無效",
+                    "value": {
+                      "label": "MISSING_REQUIRED_HEADER",
+                      "message": "Missing or invalid required header",
+                      "code": 40000301,
+                      "data": null
+                    }
+                  },
+                  "INVALID_USER": {
+                    "summary": "使用者不存在或不屬於當前 Broker",
+                    "value": {
+                      "label": "INVALID_USER",
+                      "message": "Unknown user or user outside this Broker",
+                      "code": 407009,
+                      "data": null
+                    }
+                  },
+                  "TRANSFER_DIRECTION_UNSUPPORTED": {
+                    "summary": "帳戶相同或不支援該方向",
+                    "value": {
+                      "label": "TRANSFER_DIRECTION_UNSUPPORTED",
+                      "message": "Identical accounts or unsupported direction",
+                      "code": 410001,
+                      "data": null
+                    }
+                  },
+                  "TRANSFER_ASSET_UNSUPPORTED": {
+                    "summary": "僅支援 USDT",
+                    "value": {
+                      "label": "TRANSFER_ASSET_UNSUPPORTED",
+                      "message": "Only USDT is supported",
+                      "code": 410002,
+                      "data": null
+                    }
+                  },
+                  "TRANSFER_AMOUNT_INVALID": {
+                    "summary": "金額或精度無效",
+                    "value": {
+                      "label": "TRANSFER_AMOUNT_INVALID",
+                      "message": "Invalid amount or precision",
+                      "code": 410003,
+                      "data": null
+                    }
+                  },
+                  "TRANSFER_INSUFFICIENT_BALANCE": {
+                    "summary": "可劃轉餘額不足",
+                    "value": {
+                      "label": "TRANSFER_INSUFFICIENT_BALANCE",
+                      "message": "Insufficient transferable balance",
+                      "code": 410005,
+                      "data": null
+                    }
+                  },
+                  "TRANSFER_PERP_RISK_REJECTED": {
+                    "summary": "永續帳戶保證金或風控校驗失敗",
+                    "value": {
+                      "label": "TRANSFER_PERP_RISK_REJECTED",
+                      "message": "Perpetual account margin or risk check failed",
+                      "code": 410006,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "INVALID_CREDENTIALS": {
+                    "summary": "檢查 API Key、時間戳和簽名",
+                    "value": {
+                      "label": "INVALID_CREDENTIALS",
+                      "message": "Check the API key, timestamp, and signature"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED · PROJECT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "summary": "API Key 權限不足",
+                    "value": {
+                      "label": "PERMISSION_DENIED",
+                      "message": "Insufficient API key permissions",
+                      "code": 40300700,
+                      "data": null
+                    }
+                  },
+                  "PROJECT_ACCESS_DENIED": {
+                    "summary": "Broker 未綁定有效專案",
+                    "value": {
+                      "label": "PROJECT_ACCESS_DENIED",
+                      "message": "No active project for this Broker",
+                      "code": 40300801,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TRANSFER_IDEMPOTENCY_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "TRANSFER_IDEMPOTENCY_CONFLICT": {
+                    "summary": "同一單號的方向、幣種或金額不同",
+                    "value": {
+                      "label": "TRANSFER_IDEMPOTENCY_CONFLICT",
+                      "message": "ID reused with a different direction, asset, or amount",
+                      "code": 410007,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "TOO_MANY_REQUESTS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "TOO_MANY_REQUESTS": {
+                    "summary": "請求過於頻繁或同一使用者有併發劃轉",
+                    "value": {
+                      "label": "TOO_MANY_REQUESTS",
+                      "message": "Rate limit exceeded or concurrent transfers for this user",
+                      "code": 42900900,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "TRANSFER_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "TRANSFER_DISABLED": {
+                    "summary": "劃轉服務暫不可用",
+                    "value": {
+                      "label": "TRANSFER_DISABLED",
+                      "message": "Transfers temporarily unavailable",
+                      "code": 410009,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              },
+              "example": {
+                "from_account": "PERPETUAL",
+                "to_account": "SPOT",
+                "asset": "USDT",
+                "amount": "20",
+                "client_transfer_id": "transfer-20261210-001"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "資金劃轉"
+        ],
+        "summary": "查詢劃轉結果",
+        "description": "按平台單號或呼叫方單號查詢當前使用者的一筆劃轉。",
+        "operationId": "getDexBuilderTransfer",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SubUserWalletAddr"
+          },
+          {
+            "in": "query",
+            "name": "transfer_id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "平台劃轉單號。",
+              "example": "trf_019b08a1c2d37e4f8a9b0c1d2e3f4a5b",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "example": "trf_019b08a1c2d37e4f8a9b0c1d2e3f4a5b",
+            "description": "平台劃轉單號。 `transfer_id` 和 `client_transfer_id` 至少提供一個"
+          },
+          {
+            "in": "query",
+            "name": "client_transfer_id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "呼叫方提供的冪等單號，在同一使用者下唯一。",
+              "example": "transfer-20261210-001",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "example": "transfer-20261210-001",
+            "description": "呼叫方提供的冪等單號，在同一使用者下唯一。 `transfer_id` 和 `client_transfer_id` 至少提供一個"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查詢成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeTransferResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "data": {
+                    "transfer_id": "trf_019b08a1c2d37e4f8a9b0c1d2e3f4a5b",
+                    "client_transfer_id": "transfer-20261210-001",
+                    "from_account": "PERPETUAL",
+                    "to_account": "SPOT",
+                    "asset": "USDT",
+                    "amount": "20",
+                    "status": "SUCCESS",
+                    "fail_code": "",
+                    "fail_reason": "",
+                    "created_at": 1765272000123,
+                    "updated_at": 1765272001456
+                  },
+                  "trace_id": "a1b2c3d4e5f6"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT · MISSING_REQUIRED_HEADER · INVALID_USER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "INVALID_ARGUMENT": {
+                    "summary": "參數缺失或格式錯誤",
+                    "value": {
+                      "label": "INVALID_ARGUMENT",
+                      "message": "Missing or invalid parameters",
+                      "code": 40000300,
+                      "data": null
+                    }
+                  },
+                  "MISSING_REQUIRED_HEADER": {
+                    "summary": "必填請求頭缺失或無效",
+                    "value": {
+                      "label": "MISSING_REQUIRED_HEADER",
+                      "message": "Missing or invalid required header",
+                      "code": 40000301,
+                      "data": null
+                    }
+                  },
+                  "INVALID_USER": {
+                    "summary": "使用者不存在或不屬於當前 Broker",
+                    "value": {
+                      "label": "INVALID_USER",
+                      "message": "Unknown user or user outside this Broker",
+                      "code": 407009,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "INVALID_CREDENTIALS": {
+                    "summary": "檢查 API Key、時間戳和簽名",
+                    "value": {
+                      "label": "INVALID_CREDENTIALS",
+                      "message": "Check the API key, timestamp, and signature"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED · PROJECT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "summary": "API Key 權限不足",
+                    "value": {
+                      "label": "PERMISSION_DENIED",
+                      "message": "Insufficient API key permissions",
+                      "code": 40300700,
+                      "data": null
+                    }
+                  },
+                  "PROJECT_ACCESS_DENIED": {
+                    "summary": "Broker 未綁定有效專案",
+                    "value": {
+                      "label": "PROJECT_ACCESS_DENIED",
+                      "message": "No active project for this Broker",
+                      "code": 40300801,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TRANSFER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "TRANSFER_NOT_FOUND": {
+                    "summary": "當前使用者下查無此單",
+                    "value": {
+                      "label": "TRANSFER_NOT_FOUND",
+                      "message": "No matching transfer for this user",
+                      "code": 410008,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "TRANSFER_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "TRANSFER_DISABLED": {
+                    "summary": "劃轉服務暫不可用",
+                    "value": {
+                      "label": "TRANSFER_DISABLED",
+                      "message": "Transfers temporarily unavailable",
+                      "code": 410009,
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -2845,6 +3541,345 @@
         ],
         "description": "網路標識：base、bsc、ethereum、solana 或 arbitrum。",
         "example": "ethereum"
+      },
+      "TransferRequest": {
+        "type": "object",
+        "properties": {
+          "from_account": {
+            "type": "string",
+            "description": "轉出帳戶。",
+            "example": "PERPETUAL",
+            "enum": [
+              "SPOT",
+              "PERPETUAL"
+            ]
+          },
+          "to_account": {
+            "type": "string",
+            "description": "轉入帳戶，須與轉出帳戶不同。",
+            "example": "SPOT",
+            "enum": [
+              "SPOT",
+              "PERPETUAL"
+            ]
+          },
+          "asset": {
+            "type": "string",
+            "description": "劃轉幣種。",
+            "example": "USDT",
+            "enum": [
+              "USDT"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "description": "正十進位字串，去掉末尾零後最多 8 位小數。",
+            "example": "20"
+          },
+          "client_transfer_id": {
+            "type": "string",
+            "description": "呼叫方提供的冪等單號，在同一使用者下唯一。",
+            "example": "transfer-20261210-001",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "from_account",
+          "to_account",
+          "asset",
+          "amount",
+          "client_transfer_id"
+        ]
+      },
+      "TransferableBalance": {
+        "type": "object",
+        "properties": {
+          "from_account": {
+            "type": "string",
+            "description": "轉出帳戶。",
+            "example": "PERPETUAL",
+            "enum": [
+              "SPOT",
+              "PERPETUAL"
+            ]
+          },
+          "to_account": {
+            "type": "string",
+            "description": "轉入帳戶，須與轉出帳戶不同。",
+            "example": "SPOT",
+            "enum": [
+              "SPOT",
+              "PERPETUAL"
+            ]
+          },
+          "asset": {
+            "type": "string",
+            "description": "劃轉幣種。",
+            "example": "USDT",
+            "enum": [
+              "USDT"
+            ]
+          },
+          "transferable_amount": {
+            "type": "string",
+            "description": "可劃轉餘額，單位為 USDT。",
+            "example": "1250.50"
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "查詢時間，Unix 毫秒。",
+            "example": 1765272000123
+          }
+        },
+        "required": [
+          "from_account",
+          "to_account",
+          "asset",
+          "transferable_amount",
+          "updated_at"
+        ]
+      },
+      "EnvelopeTransferableBalance": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/TransferableBalance"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "TransferReceipt": {
+        "type": "object",
+        "properties": {
+          "transfer_id": {
+            "type": "string",
+            "description": "平台劃轉單號。",
+            "example": "trf_019b08a1c2d37e4f8a9b0c1d2e3f4a5b",
+            "minLength": 36,
+            "maxLength": 36
+          },
+          "client_transfer_id": {
+            "type": "string",
+            "description": "呼叫方提供的冪等單號，在同一使用者下唯一。",
+            "example": "transfer-20261210-001",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "from_account": {
+            "type": "string",
+            "description": "轉出帳戶。",
+            "example": "PERPETUAL",
+            "enum": [
+              "SPOT",
+              "PERPETUAL"
+            ]
+          },
+          "to_account": {
+            "type": "string",
+            "description": "轉入帳戶，須與轉出帳戶不同。",
+            "example": "SPOT",
+            "enum": [
+              "SPOT",
+              "PERPETUAL"
+            ]
+          },
+          "asset": {
+            "type": "string",
+            "description": "劃轉幣種。",
+            "example": "USDT",
+            "enum": [
+              "USDT"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "description": "正十進位字串，去掉末尾零後最多 8 位小數。",
+            "example": "20"
+          },
+          "status": {
+            "type": "string",
+            "description": "劃轉狀態。",
+            "example": "SUCCESS",
+            "enum": [
+              "PROCESSING",
+              "SUCCESS",
+              "FAILED"
+            ]
+          },
+          "fail_code": {
+            "type": "string",
+            "description": "失敗時回傳錯誤標籤，其他狀態為空字串。",
+            "example": ""
+          },
+          "fail_reason": {
+            "type": "string",
+            "description": "失敗時回傳原因，其他狀態為空字串。",
+            "example": ""
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "建立時間，Unix 毫秒。",
+            "example": 1765272000123
+          }
+        },
+        "required": [
+          "transfer_id",
+          "client_transfer_id",
+          "from_account",
+          "to_account",
+          "asset",
+          "amount",
+          "status",
+          "fail_code",
+          "fail_reason",
+          "created_at"
+        ]
+      },
+      "EnvelopeTransferReceipt": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/TransferReceipt"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          }
+        ]
+      },
+      "TransferResult": {
+        "type": "object",
+        "properties": {
+          "transfer_id": {
+            "type": "string",
+            "description": "平台劃轉單號。",
+            "example": "trf_019b08a1c2d37e4f8a9b0c1d2e3f4a5b",
+            "minLength": 36,
+            "maxLength": 36
+          },
+          "client_transfer_id": {
+            "type": "string",
+            "description": "呼叫方提供的冪等單號，在同一使用者下唯一。",
+            "example": "transfer-20261210-001",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "from_account": {
+            "type": "string",
+            "description": "轉出帳戶。",
+            "example": "PERPETUAL",
+            "enum": [
+              "SPOT",
+              "PERPETUAL"
+            ]
+          },
+          "to_account": {
+            "type": "string",
+            "description": "轉入帳戶，須與轉出帳戶不同。",
+            "example": "SPOT",
+            "enum": [
+              "SPOT",
+              "PERPETUAL"
+            ]
+          },
+          "asset": {
+            "type": "string",
+            "description": "劃轉幣種。",
+            "example": "USDT",
+            "enum": [
+              "USDT"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "description": "正十進位字串，去掉末尾零後最多 8 位小數。",
+            "example": "20"
+          },
+          "status": {
+            "type": "string",
+            "description": "劃轉狀態。",
+            "example": "SUCCESS",
+            "enum": [
+              "PROCESSING",
+              "SUCCESS",
+              "FAILED"
+            ]
+          },
+          "fail_code": {
+            "type": "string",
+            "description": "失敗時回傳錯誤標籤，其他狀態為空字串。",
+            "example": ""
+          },
+          "fail_reason": {
+            "type": "string",
+            "description": "失敗時回傳原因，其他狀態為空字串。",
+            "example": ""
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "建立時間，Unix 毫秒。",
+            "example": 1765272000123
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "最後更新時間，Unix 毫秒。",
+            "example": 1765272001456
+          }
+        },
+        "required": [
+          "transfer_id",
+          "client_transfer_id",
+          "from_account",
+          "to_account",
+          "asset",
+          "amount",
+          "status",
+          "fail_code",
+          "fail_reason",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "EnvelopeTransferResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/TransferResult"
+              }
+            },
+            "required": [
+              "data"
+            ]
+          }
+        ]
       }
     }
   }
