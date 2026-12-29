@@ -18,6 +18,12 @@ DexBuilder 平台 API 使用 Broker API Key 访问，生产环境 Base URL 为 `
 
 以上路径均以 `/api/v4/dexbuilder` 为前缀。权限值 `1` 表示只读，`2` 表示读写。注册还需要非空的 `Idempotency-Key`，详见[注册用户并绑定 Perp](/api-reference/dexbuilder/users-register)。
 
+## Broker 经营与分润查询
+
+`GET /api/v4/dexbuilder/v1/broker/*` 下的六个查询接口需要 `dex_builder` 只读或读写权限。网关根据签名识别当前 Broker，无需传入 Broker UID 或 `X-User-Wallet-Address`。即使查询的是用户交易历史，也请使用 Broker API Key。
+
+接口列表见 [DexBuilder 平台 API 概览](/api-reference/dexbuilder/overview)。
+
 ## 钱包地址
 
 查询 Broker 资产配置和 `/users` 用户管理接口使用项目方 Broker API Key。用户管理接口通过 Query 或 Body 中的 `chain`、`address` 指定钱包。现有用户查询、充值、提现和划转接口需要在请求头传递目标终端用户的钱包地址 `X-User-Wallet-Address`。完整清单见[代表用户访问](/api-reference/common/sub-user-wallet)。平台会校验该钱包与当前 Broker 的归属关系。

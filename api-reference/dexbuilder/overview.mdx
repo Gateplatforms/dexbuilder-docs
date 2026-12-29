@@ -1,9 +1,9 @@
 ---
 title: "DexBuilder 平台 API 概览"
-description: "面向 Broker 的 DexBuilder 平台 REST API，涵盖资产配置、用户、充值、提现与划转能力。"
+description: "面向 Broker 的 DexBuilder 平台 REST API，涵盖资产配置、用户、充值、提现、划转及 Broker 经营与分润查询。"
 ---
 
-DexBuilder 平台 API 提供资产配置、终端用户开户与查询、Perp 绑定、Vault 余额，以及链上充提和现货与永续账户间的划转能力。入驻申请接口不在本节范围内。
+DexBuilder 平台 API 提供资产配置、终端用户开户与查询、Perp 绑定、Vault 余额，以及链上充提和现货与永续账户间的划转能力。Broker 还可以查询市场表现、用户成交、交易费率和分润结算情况。入驻申请接口不在本节范围内。
 
 ## 接入地址
 
@@ -27,6 +27,9 @@ https://api.dexbuilder.com
 | 充值 | 估算手续费、获取签名数据、查询状态与历史 |
 | 提现 | 获取签名数据、提交提现、查询状态与历史、处理 Solana ATA |
 | 资金划转 | [查询可划转余额](/api-reference/dexbuilder/transferable-balance) → [提交划转](/api-reference/dexbuilder/transfer-submit) → [查询划转结果](/api-reference/dexbuilder/transfer-status) |
+| Broker 经营与分润 | [查询市场表现](/api-reference/dexbuilder/broker-markets-performance)、[查询手续费与分润汇总](/api-reference/dexbuilder/broker-revenue-share)、[查询当前交易费率](/api-reference/dexbuilder/broker-fee-rates)、[查询用户交易历史](/api-reference/dexbuilder/broker-trades)、[查询分润资金统计](/api-reference/dexbuilder/broker-balances)、[查询分润到账历史](/api-reference/dexbuilder/broker-withdrawals) |
+
+Broker 经营与分润查询使用当前项目的 API Key，无需提供 `X-User-Wallet-Address`。
 
 资产配置和 `/users` 用户管理接口使用项目方 Broker API Key。用户管理接口通过 Query 或 Body 中的 `chain`、`address` 指定钱包。现有用户查询、充值、提现和划转接口需要 `X-User-Wallet-Address`。部分接口还需要 `x-perp-device-type` 或 `Idempotency-Key`，以对应接口的参数表为准。
 
