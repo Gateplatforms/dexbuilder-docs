@@ -567,7 +567,12 @@
                       },
                       {
                         "group": "Broker 经营与分润",
-                        "pages": []
+                        "pages": [
+                          "api-reference/dexbuilder/broker-markets-performance",
+                          "api-reference/dexbuilder/broker-revenue-share",
+                          "api-reference/dexbuilder/broker-fee-rates",
+                          "api-reference/dexbuilder/broker-trades"
+                        ]
                       }
                     ]
                   }

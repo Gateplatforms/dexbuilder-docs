@@ -1,0 +1,84 @@
+---
+title: "查询手续费与分润汇总"
+description: "查看累计手续费、分润基数和已分润、待分润金额。"
+api: "GET https://api.dexbuilder.com/api/v4/dexbuilder/v1/broker/revenue-share"
+playground: "none"
+---
+
+`pending_fee` 是未分润的手续费基数，`pending_share` 才是待分润金额。例如累计应付 250 USDT，已打款 150 USDT，则待分润 100 USDT。
+
+## 认证
+
+使用具有 `dex_builder` 只读或读写权限的 [Broker API Key 签名](/api-reference/common/broker-authentication)。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。
+
+<ParamField header="KEY" type="string" required>
+  Broker API Key。
+</ParamField>
+
+<ParamField header="Timestamp" type="string" required>
+  Unix 秒级时间戳。
+</ParamField>
+
+<ParamField header="SIGN" type="string" required>
+  使用 Broker Secret Key 生成的请求签名。
+</ParamField>
+
+## 查询参数
+
+<ParamField query="business" type="string" required>
+  `prediction` 表示事件市场，`event_contracts` 表示事件合约。
+</ParamField>
+
+## 响应字段
+
+成功时 `code` 为 `0`。下表列出 `data` 中的字段。排查异常时请保留 `trace_id`。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `business` | string | 业务线。 |
+| `asset` | string | 计价币种，示例为 USDT。 |
+| `data_as_of` | string | 数据统计截止时间（UTC）。 |
+| `share_rate` | string | 当前分润比例，例如 `0.25` 表示 25%。 |
+| `total_fee` | string | 累计交易手续费。 |
+| `allocated_fee` | string | 已分润的手续费基数。 |
+| `pending_fee` | string | 待分润的手续费基数。 |
+| `total_share` | string | 累计应付分润。 |
+| `allocated_share` | string | 已核销的累计打款金额。 |
+| `pending_share` | string | 待分润金额。 |
+
+<RequestExample>
+
+```http 请求示例
+GET /api/v4/dexbuilder/v1/broker/revenue-share?business=prediction HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 成功响应
+{
+  "code": 0,
+  "reason": "",
+  "message": "success",
+  "trace_id": "example-trace-id",
+  "data": {
+    "business": "prediction",
+    "asset": "USDT",
+    "data_as_of": "2026-12-08T03:00:00Z",
+    "share_rate": "0.25",
+    "total_fee": "1000.00",
+    "allocated_fee": "600.00",
+    "pending_fee": "400.00",
+    "total_share": "250.00",
+    "allocated_share": "150.00",
+    "pending_share": "100.00"
+  }
+}
+```
+
+</ResponseExample>

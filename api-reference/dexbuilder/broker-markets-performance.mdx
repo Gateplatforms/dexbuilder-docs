@@ -1,0 +1,103 @@
+---
+title: "查询市场表现"
+description: "按成交额从高到低查看各市场的成交额、手续费和去重交易人数。"
+api: "GET https://api.dexbuilder.com/api/v4/dexbuilder/v1/broker/markets/performance"
+playground: "none"
+---
+
+按业务线分别查询。比较不同市场时，请使用相同的统计窗口。
+
+## 认证
+
+使用具有 `dex_builder` 只读或读写权限的 [Broker API Key 签名](/api-reference/common/broker-authentication)。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。
+
+<ParamField header="KEY" type="string" required>
+  Broker API Key。
+</ParamField>
+
+<ParamField header="Timestamp" type="string" required>
+  Unix 秒级时间戳。
+</ParamField>
+
+<ParamField header="SIGN" type="string" required>
+  使用 Broker Secret Key 生成的请求签名。
+</ParamField>
+
+## 查询参数
+
+<ParamField query="business" type="string" required>
+  `prediction` 表示事件市场，`event_contracts` 表示事件合约。
+</ParamField>
+
+<ParamField query="window" type="string">
+  统计窗口，可选 `1d`、`7d`、`14d` 或 `30d`，默认 `7d`。
+</ParamField>
+
+<ParamField query="limit" type="integer">
+  每页记录数，默认 50，最大 200。
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  首次请求省略。后续请求保持筛选条件不变，传入上次返回的 `data.next_cursor`，直到游标为空。
+</ParamField>
+
+## 响应字段
+
+成功时 `code` 为 `0`。下表列出 `data` 中的字段。排查异常时请保留 `trace_id`。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `business` | string | 业务线。 |
+| `window` | string | 统计窗口。 |
+| `asset` | string | 计价币种，示例为 USDT。 |
+| `data_as_of` | string | 数据统计截止时间（UTC）。 |
+| `next_cursor` | string | 下一页游标。空字符串表示没有下一页。 |
+| `items` | object[] | 本页记录。 |
+| `items[].market_id` | string | 市场或场次 ID。 |
+| `items[].market_name` | string | 英文市场或场次名称。 |
+| `items[].event_name` | string | 所属事件名称。 |
+| `items[].trade_amt` | string | 成交额。 |
+| `items[].fee_amt` | string | 实收交易手续费。 |
+| `items[].trade_user_cnt` | integer | 去重交易人数。 |
+
+<RequestExample>
+
+```http 请求示例
+GET /api/v4/dexbuilder/v1/broker/markets/performance?business=prediction&window=7d&limit=50 HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 成功响应
+{
+  "code": 0,
+  "reason": "",
+  "message": "success",
+  "trace_id": "example-trace-id",
+  "data": {
+    "business": "prediction",
+    "window": "7d",
+    "asset": "USDT",
+    "data_as_of": "2026-12-08T03:00:00Z",
+    "next_cursor": "",
+    "items": [
+      {
+        "market_id": "PM-9001",
+        "market_name": "Fed Dec Rate Decision",
+        "event_name": "US FOMC Dec 2026",
+        "trade_amt": "680000.00",
+        "fee_amt": "2040.00",
+        "trade_user_cnt": 128
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>
