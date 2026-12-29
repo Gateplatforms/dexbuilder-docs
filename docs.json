@@ -571,7 +571,9 @@
                           "api-reference/dexbuilder/broker-markets-performance",
                           "api-reference/dexbuilder/broker-revenue-share",
                           "api-reference/dexbuilder/broker-fee-rates",
-                          "api-reference/dexbuilder/broker-trades"
+                          "api-reference/dexbuilder/broker-trades",
+                          "api-reference/dexbuilder/broker-balances",
+                          "api-reference/dexbuilder/broker-withdrawals"
                         ]
                       }
                     ]
