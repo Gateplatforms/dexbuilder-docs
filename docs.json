@@ -564,6 +564,17 @@
                           "api-reference/dexbuilder/transfer-submit",
                           "api-reference/dexbuilder/transfer-status"
                         ]
+                      },
+                      {
+                        "group": "Broker 经营与分润",
+                        "pages": [
+                          "api-reference/dexbuilder/broker-markets-performance",
+                          "api-reference/dexbuilder/broker-revenue-share",
+                          "api-reference/dexbuilder/broker-fee-rates",
+                          "api-reference/dexbuilder/broker-trades",
+                          "api-reference/dexbuilder/broker-balances",
+                          "api-reference/dexbuilder/broker-withdrawals"
+                        ]
                       }
                     ]
                   }

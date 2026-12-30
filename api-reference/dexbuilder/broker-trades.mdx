@@ -1,0 +1,119 @@
+---
+title: "查询用户交易历史"
+description: "按成交时间查询当前 Broker 下用户的成交明细及每笔实收手续费。"
+api: "GET https://api.dexbuilder.com/api/v4/dexbuilder/v1/broker/trades"
+playground: "none"
+---
+
+一行代表一笔成交。按照 `trade_id` 区分成交，同一订单可能有多笔成交。统计历史手续费时使用 `fee`，不要用当前费率重算。
+
+## 认证
+
+使用具有 `dex_builder` 只读或读写权限的 [Broker API Key 签名](/api-reference/common/broker-authentication)。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。
+
+<ParamField header="KEY" type="string" required>
+  Broker API Key。
+</ParamField>
+
+<ParamField header="Timestamp" type="string" required>
+  Unix 秒级时间戳。
+</ParamField>
+
+<ParamField header="SIGN" type="string" required>
+  使用 Broker Secret Key 生成的请求签名。
+</ParamField>
+
+## 查询参数
+
+<ParamField query="business" type="string" required>
+  `prediction` 表示事件市场，`event_contracts` 表示事件合约。
+</ParamField>
+
+<ParamField query="start_time" type="string">
+  成交时间范围的开始时间（UTC），例如 `2026-12-01T00:00:00Z`。包含起点。
+</ParamField>
+
+<ParamField query="end_time" type="string">
+  成交时间范围的结束时间（UTC），例如 `2026-12-01T00:00:00Z`。不包含终点。
+</ParamField>
+
+<ParamField query="limit" type="integer">
+  每页记录数，默认 50，最大 200。
+</ParamField>
+
+<ParamField query="cursor" type="string">
+  首次请求省略。后续请求保持筛选条件不变，传入上次返回的 `data.next_cursor`，直到游标为空。
+</ParamField>
+
+## 响应字段
+
+成功时 `code` 为 `0`。下表列出 `data` 中的字段。排查异常时请保留 `trace_id`。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `data_as_of` | string | 数据统计截止时间（UTC）。 |
+| `next_cursor` | string | 下一页游标。空字符串表示没有下一页。 |
+| `items` | object[] | 本页记录。 |
+| `items[].trade_id` | string | 成交 ID。 |
+| `items[].order_id` | string | 订单 ID。 |
+| `items[].user_id` | string | Broker 下的用户 UID。 |
+| `items[].wallet_address` | string | 钱包地址。 |
+| `items[].market_id` | string | 市场或场次 ID。 |
+| `items[].market_name` | string | 英文市场或场次名称。 |
+| `items[].event_name` | string | 所属事件名称。 |
+| `items[].business` | string | 业务线。 |
+| `items[].traded_at` | string | 成交时间（UTC）。 |
+| `items[].side` | string | 交易方向，`buy` 或 `sell`。 |
+| `items[].role` | string | 成交角色，`maker` 或 `taker`。 |
+| `items[].notional` | string | 本笔成交额。 |
+| `items[].fee_rate` | string | 本笔实际成交手续费率，十进制表示。 |
+| `items[].fee` | string | 本笔实收交易手续费。 |
+| `items[].asset` | string | 计价币种，示例为 USDT。 |
+
+<RequestExample>
+
+```http 请求示例
+GET /api/v4/dexbuilder/v1/broker/trades?business=event_contracts&start_time=2026-12-01T00:00:00Z&end_time=2026-12-08T00:00:00Z&limit=50 HTTP/1.1
+Host: api.dexbuilder.com
+KEY: <BROKER_API_KEY>
+Timestamp: <UNIX_SECONDS>
+SIGN: <SIGN>
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 成功响应
+{
+  "code": 0,
+  "reason": "",
+  "message": "success",
+  "trace_id": "example-trace-id",
+  "data": {
+    "data_as_of": "2026-12-08T03:00:00Z",
+    "next_cursor": "",
+    "items": [
+      {
+        "trade_id": "T-201",
+        "order_id": "ORD-950",
+        "user_id": "100001",
+        "wallet_address": "0x1111111111111111111111111111111111111111",
+        "market_id": "EC-207",
+        "market_name": "BTC 5m",
+        "event_name": "BTC 5m Up/Down",
+        "business": "event_contracts",
+        "traded_at": "2026-12-07T09:17:00Z",
+        "side": "buy",
+        "role": "taker",
+        "notional": "1000.00",
+        "fee_rate": "0.002",
+        "fee": "2.00",
+        "asset": "USDT"
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>
