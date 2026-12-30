@@ -5,6 +5,14 @@ description: "Announcements about the DexBuilder Platform API for Brokers."
 
 This page records Broker-facing releases. Refer to the linked API documentation for integration details.
 
+<Update label="2026-12-30" description="v1.1.0">
+  ## Broker analytics and revenue sharing
+
+  Six new endpoints are available. [Get market performance](/en/api-reference/dexbuilder/broker-markets-performance), [Get fees and revenue share](/en/api-reference/dexbuilder/broker-revenue-share), [Get current trading fee rates](/en/api-reference/dexbuilder/broker-fee-rates), [Get user trade history](/en/api-reference/dexbuilder/broker-trades), [Get revenue share balances](/en/api-reference/dexbuilder/broker-balances), [Get revenue share payout history](/en/api-reference/dexbuilder/broker-withdrawals).
+
+  All six endpoints return data for the authenticated Broker. Sign requests with a Broker API Key with read-only or read/write access to `dex_builder`. Omit `X-User-Wallet-Address`.
+</Update>
+
 <Update label="2026-11-10" description="Platform API launch">
   ## DexBuilder Platform API changelog
 

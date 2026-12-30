@@ -1,6 +1,6 @@
 ---
 title: "DexBuilder Platform API overview"
-description: "Use the DexBuilder Platform REST API for Broker asset configuration, user queries, deposits, withdrawals, and transfers."
+description: "Use the DexBuilder Platform REST API for Broker asset configuration, user queries, deposits, withdrawals, transfers, Broker analytics and revenue sharing."
 ---
 
 The DexBuilder Platform API lets Brokers register users, bind Perp accounts, query asset settings and user balances, and support onchain deposits and withdrawals. Brokers can also transfer USDT between spot and perpetual accounts.
@@ -27,6 +27,9 @@ Every endpoint requires a Broker API Key. See [Broker API Key and signing](/en/a
 | Deposit | Fee estimate, signing data, status, and history |
 | Withdrawal | Signing data, submission, status, history, and Solana ATA creation |
 | Transfers | [Get transferable balance](/en/api-reference/dexbuilder/transferable-balance) → [Submit a transfer](/en/api-reference/dexbuilder/transfer-submit) → [Get transfer status](/en/api-reference/dexbuilder/transfer-status) |
+| Broker analytics and revenue sharing | [Get market performance](/en/api-reference/dexbuilder/broker-markets-performance), [Get fees and revenue share](/en/api-reference/dexbuilder/broker-revenue-share), [Get current trading fee rates](/en/api-reference/dexbuilder/broker-fee-rates), [Get user trade history](/en/api-reference/dexbuilder/broker-trades), [Get revenue share balances](/en/api-reference/dexbuilder/broker-balances), [Get revenue share payout history](/en/api-reference/dexbuilder/broker-withdrawals) |
+
+All six endpoints return data for the authenticated Broker. Sign requests with a Broker API Key with read-only or read/write access to `dex_builder`. Omit `X-User-Wallet-Address`.
 
 Asset-configuration and /users management endpoints use the project Broker API Key. User management identifies a wallet through chain and address in query parameters or the body. Existing user queries, deposits, withdrawals, and transfers require X-User-Wallet-Address. Some endpoints also require x-perp-device-type or Idempotency-Key; see each endpoint's request parameters.
 

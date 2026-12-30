@@ -18,6 +18,12 @@ Broker API Key 須具備 `dex_builder` 產品權限。查詢介面需要唯讀�
 
 以上路徑均以 /api/v4/dexbuilder 為前綴。權限值 1 表示唯讀，2 表示讀寫。註冊還需要非空的 Idempotency-Key，詳見[註冊使用者並綁定 Perp](/zh-TW/api-reference/dexbuilder/users-register)。
 
+## Broker 經營與分潤
+
+這 6 個介面僅查詢目前 Broker 的資料。請使用具有 `dex_builder` 唯讀或讀寫權限的 Broker API Key 簽名，無需提供 `X-User-Wallet-Address`。
+
+`GET /api/v4/dexbuilder/v1/broker/*` 依據簽名識別 Broker。即使查詢使用者交易歷史也無需傳入 Broker UID 或錢包地址。詳見[平台 API 概覽](/zh-TW/api-reference/dexbuilder/overview)。
+
 ## 使用者錢包地址
 
 資產配置和 /users 使用者管理介面使用專案方 Broker API Key。使用者管理透過 Query 或 Body 中的 chain、address 指定錢包。現有使用者查詢、充值、提現和劃轉介面須在 X-User-Wallet-Address 請求頭提供目標使用者的錢包地址。網關會驗證該錢包所屬使用者是否屬於目前的 Broker。完整清單見[代表使用者存取](/zh-TW/api-reference/common/sub-user-wallet)。

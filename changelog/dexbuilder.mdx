@@ -5,6 +5,14 @@ description: "记录 DexBuilder 平台 API 的能力上线公告，并提供 Bro
 
 这里记录 DexBuilder 平台 API 的能力上线信息。具体接入方式和接口参数以链接的 API 文档为准。
 
+<Update label="2026-12-30" description="v1.1.0">
+  ## Broker 经营与分润
+
+  新增 6 个查询接口，分别为 [查询市场表现](/api-reference/dexbuilder/broker-markets-performance)、[查询手续费与分润汇总](/api-reference/dexbuilder/broker-revenue-share)、[查询当前交易费率](/api-reference/dexbuilder/broker-fee-rates)、[查询用户交易历史](/api-reference/dexbuilder/broker-trades)、[查询分润资金统计](/api-reference/dexbuilder/broker-balances)、[查询分润到账历史](/api-reference/dexbuilder/broker-withdrawals)。
+
+  这 6 个接口仅查询当前 Broker 的数据。请使用具有 `dex_builder` 只读或读写权限的 Broker API Key 签名，无需提供 `X-User-Wallet-Address`。
+</Update>
+
 <Update label="2026-11-10" description="平台 API 上线">
   ## DexBuilder 平台 API 面向 Broker 开放
 

@@ -5,6 +5,14 @@ description: "記錄 DexBuilder 平台 API 面向 Broker 的能力上線公告�
 
 此頁記錄面向 Broker 的能力上線資訊。具體接入方式及參數以連結的 API 文件為準。
 
+<Update label="2026-12-30" description="v1.1.0">
+  ## Broker 經營與分潤
+
+  新增 6 個查詢介面，分別為 [查詢市場表現](/zh-TW/api-reference/dexbuilder/broker-markets-performance)、[查詢手續費與分潤匯總](/zh-TW/api-reference/dexbuilder/broker-revenue-share)、[查詢目前交易費率](/zh-TW/api-reference/dexbuilder/broker-fee-rates)、[查詢使用者交易歷史](/zh-TW/api-reference/dexbuilder/broker-trades)、[查詢分潤資金統計](/zh-TW/api-reference/dexbuilder/broker-balances)、[查詢分潤入帳歷史](/zh-TW/api-reference/dexbuilder/broker-withdrawals)。
+
+  這 6 個介面僅查詢目前 Broker 的資料。請使用具有 `dex_builder` 唯讀或讀寫權限的 Broker API Key 簽名，無需提供 `X-User-Wallet-Address`。
+</Update>
+
 <Update label="2026-11-10" description="平台 API 上線">
   ## DexBuilder 平台 API 更新日誌
 

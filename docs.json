@@ -1091,6 +1091,17 @@
                           "en/api-reference/dexbuilder/transfer-submit",
                           "en/api-reference/dexbuilder/transfer-status"
                         ]
+                      },
+                      {
+                        "group": "Broker analytics and revenue sharing",
+                        "pages": [
+                          "en/api-reference/dexbuilder/broker-markets-performance",
+                          "en/api-reference/dexbuilder/broker-revenue-share",
+                          "en/api-reference/dexbuilder/broker-fee-rates",
+                          "en/api-reference/dexbuilder/broker-trades",
+                          "en/api-reference/dexbuilder/broker-balances",
+                          "en/api-reference/dexbuilder/broker-withdrawals"
+                        ]
                       }
                     ]
                   }
@@ -1604,6 +1615,17 @@
                           "zh-TW/api-reference/dexbuilder/transferable-balance",
                           "zh-TW/api-reference/dexbuilder/transfer-submit",
                           "zh-TW/api-reference/dexbuilder/transfer-status"
+                        ]
+                      },
+                      {
+                        "group": "Broker 經營與分潤",
+                        "pages": [
+                          "zh-TW/api-reference/dexbuilder/broker-markets-performance",
+                          "zh-TW/api-reference/dexbuilder/broker-revenue-share",
+                          "zh-TW/api-reference/dexbuilder/broker-fee-rates",
+                          "zh-TW/api-reference/dexbuilder/broker-trades",
+                          "zh-TW/api-reference/dexbuilder/broker-balances",
+                          "zh-TW/api-reference/dexbuilder/broker-withdrawals"
                         ]
                       }
                     ]
