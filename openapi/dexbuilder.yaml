@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "DexBuilder 平台 Broker API",
-    "version": "1.0.0",
-    "description": "DexBuilder 平台 Broker API，涵盖资产配置、用户、充值、提现与划转能力。认证和用户钱包校验见本站统一网关说明。"
+    "version": "1.1.0",
+    "description": "DexBuilder 平台 Broker API，涵盖资产配置、用户、充值、提现、划转及 Broker 经营与分润查询。认证和用户钱包校验见本站统一网关说明。"
   },
   "servers": [
     {
@@ -2094,6 +2094,643 @@
           }
         }
       }
+    },
+    "/api/v4/dexbuilder/v1/broker/markets/performance": {
+      "get": {
+        "tags": [
+          "Broker 经营与分润"
+        ],
+        "summary": "查询市场表现",
+        "description": "按成交额从高到低查看各市场的成交额、手续费和去重交易人数。\n\n按业务线分别查询。比较不同市场时，请使用相同的统计窗口。\n\n使用具有 `dex_builder` 只读或读写权限的 Broker API Key 签名。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。",
+        "operationId": "listBrokerMarketPerformance",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` 表示事件市场，`event_contracts` 表示事件合约。",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "prediction"
+          },
+          {
+            "name": "window",
+            "in": "query",
+            "description": "统计窗口，可选 `1d`、`7d`、`14d` 或 `30d`，默认 `7d`。",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "14d",
+                "30d"
+              ],
+              "default": "7d"
+            },
+            "example": "7d"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页记录数，默认 50，最大 200。",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "首次请求省略。后续请求保持筛选条件不变，传入上次返回的 `data.next_cursor`，直到游标为空。",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功，业务码为 0。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerMarketPerformanceResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "business": "prediction",
+                    "window": "7d",
+                    "asset": "USDT",
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "next_cursor": "",
+                    "items": [
+                      {
+                        "market_id": "PM-9001",
+                        "market_name": "Fed Dec Rate Decision",
+                        "event_name": "US FOMC Dec 2026",
+                        "trade_amt": "680000.00",
+                        "fee_amt": "2040.00",
+                        "trade_user_cnt": 128
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查询参数或请求头无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/revenue-share": {
+      "get": {
+        "tags": [
+          "Broker 经营与分润"
+        ],
+        "summary": "查询手续费与分润汇总",
+        "description": "查看累计手续费、分润基数和已分润、待分润金额。\n\n`pending_fee` 是未分润的手续费基数，`pending_share` 才是待分润金额。例如累计应付 250 USDT，已打款 150 USDT，则待分润 100 USDT。\n\n使用具有 `dex_builder` 只读或读写权限的 Broker API Key 签名。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。",
+        "operationId": "getBrokerRevenueShare",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` 表示事件市场，`event_contracts` 表示事件合约。",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "prediction"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功，业务码为 0。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerRevenueShareResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "business": "prediction",
+                    "asset": "USDT",
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "share_rate": "0.25",
+                    "total_fee": "1000.00",
+                    "allocated_fee": "600.00",
+                    "pending_fee": "400.00",
+                    "total_share": "250.00",
+                    "allocated_share": "150.00",
+                    "pending_share": "100.00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查询参数或请求头无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/fee-rates": {
+      "get": {
+        "tags": [
+          "Broker 经营与分润"
+        ],
+        "summary": "查询当前交易费率",
+        "description": "查询当前 Maker 和 Taker 费率模式、分润比例及各自的更新时间或生效时间。\n\n当 `fee_mode` 为 `dynamic` 时，请展示动态费率文案。两个费率字段的 `null` 不代表零费率。历史成交的实收费率请参阅用户交易历史。\n\n使用具有 `dex_builder` 只读或读写权限的 Broker API Key 签名。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。",
+        "operationId": "getBrokerFeeRates",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` 表示事件市场，`event_contracts` 表示事件合约。",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "prediction"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功，业务码为 0。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerFeeRatesResult"
+                },
+                "examples": {
+                  "fixed": {
+                    "summary": "固定费率",
+                    "value": {
+                      "code": 0,
+                      "reason": "",
+                      "message": "success",
+                      "trace_id": "example-trace-id",
+                      "data": {
+                        "business": "prediction",
+                        "fee_mode": "fixed",
+                        "display_text": null,
+                        "maker_fee_rate": "0.0002",
+                        "taker_fee_rate": "0.0005",
+                        "updated_at": "2026-12-01T00:00:00Z",
+                        "share_rate": "0.25",
+                        "share_rate_effective_at": "2026-12-01T00:00:00Z"
+                      }
+                    }
+                  },
+                  "dynamic": {
+                    "summary": "动态费率",
+                    "value": {
+                      "code": 0,
+                      "reason": "",
+                      "message": "success",
+                      "trace_id": "example-trace-id",
+                      "data": {
+                        "business": "prediction",
+                        "fee_mode": "dynamic",
+                        "display_text": "动态费率",
+                        "maker_fee_rate": null,
+                        "taker_fee_rate": null,
+                        "updated_at": "2026-12-01T00:00:00Z",
+                        "share_rate": "0.25",
+                        "share_rate_effective_at": "2026-12-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查询参数或请求头无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/trades": {
+      "get": {
+        "tags": [
+          "Broker 经营与分润"
+        ],
+        "summary": "查询用户交易历史",
+        "description": "按成交时间查询当前 Broker 下用户的成交明细及每笔实收手续费。\n\n一行代表一笔成交。按照 `trade_id` 区分成交，同一订单可能有多笔成交。统计历史手续费时使用 `fee`，不要用当前费率重算。\n\n使用具有 `dex_builder` 只读或读写权限的 Broker API Key 签名。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。",
+        "operationId": "listBrokerTrades",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` 表示事件市场，`event_contracts` 表示事件合约。",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "event_contracts"
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "description": "成交时间范围的开始时间（UTC），例如 `2026-12-01T00:00:00Z`。包含起点。",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-01T00:00:00Z"
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "description": "成交时间范围的结束时间（UTC），例如 `2026-12-01T00:00:00Z`。不包含终点。",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-08T00:00:00Z"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页记录数，默认 50，最大 200。",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "首次请求省略。后续请求保持筛选条件不变，传入上次返回的 `data.next_cursor`，直到游标为空。",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功，业务码为 0。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerTradeResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "next_cursor": "",
+                    "items": [
+                      {
+                        "trade_id": "T-201",
+                        "order_id": "ORD-950",
+                        "user_id": "100001",
+                        "wallet_address": "0x1111111111111111111111111111111111111111",
+                        "market_id": "EC-207",
+                        "market_name": "BTC 5m",
+                        "event_name": "BTC 5m Up/Down",
+                        "business": "event_contracts",
+                        "traded_at": "2026-12-07T09:17:00Z",
+                        "side": "buy",
+                        "role": "taker",
+                        "notional": "1000.00",
+                        "fee_rate": "0.002",
+                        "fee": "2.00",
+                        "asset": "USDT"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查询参数或请求头无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/balances": {
+      "get": {
+        "tags": [
+          "Broker 经营与分润"
+        ],
+        "summary": "查询分润资金统计",
+        "description": "查看当前 Broker 的累计应付分润、待结算金额和累计打款金额。此接口不返回终端用户的账户余额。\n\n例如累计应付 350 USDT，累计已打款 200 USDT，则待结算 150 USDT。逐笔打款请参阅分润到账历史。\n\n使用具有 `dex_builder` 只读或读写权限的 Broker API Key 签名。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。",
+        "operationId": "getBrokerBalances",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` 表示事件市场，`event_contracts` 表示事件合约。",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "prediction"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功，业务码为 0。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerBalancesResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "business": "prediction",
+                    "asset": "USDT",
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "total_payable_share": "350.00",
+                    "pending_settlement_amount": "150.00",
+                    "total_paid_amount": "200.00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查询参数或请求头无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/withdrawals": {
+      "get": {
+        "tags": [
+          "Broker 经营与分润"
+        ],
+        "summary": "查询分润到账历史",
+        "description": "按到账时间查询分润打款记录，包括结算月份、到账网络、收款钱包及交易哈希。\n\n按到账时间筛选，结算归属月份可能早于到账月份。例如 12 月收到的打款可以属于 11 月的结算单。\n\n使用具有 `dex_builder` 只读或读写权限的 Broker API Key 签名。仅查询当前 Broker 的数据，无需提供 `X-User-Wallet-Address`。",
+        "operationId": "listBrokerWithdrawals",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` 表示事件市场，`event_contracts` 表示事件合约。",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            }
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "description": "到账时间范围的开始时间（UTC），例如 `2026-12-01T00:00:00Z`。",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-11-01T00:00:00Z"
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "description": "到账时间范围的结束时间（UTC），例如 `2026-12-01T00:00:00Z`。",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-08T00:00:00Z"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页记录数，默认 50，最大 200。",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "首次请求省略。后续请求保持筛选条件不变，传入上次返回的 `data.next_cursor`，直到游标为空。",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功，业务码为 0。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerWithdrawalResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "next_cursor": "",
+                    "items": [
+                      {
+                        "payout_id": "PAY-202611-100001-1",
+                        "settlement_month": "2026-11",
+                        "business": "prediction",
+                        "network": "arbitrum",
+                        "wallet_address": "0x2222222222222222222222222222222222222222",
+                        "tx_hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "paid_amount": "200.00",
+                        "network_fee": "0.80",
+                        "paid_at": "2026-12-02T07:30:00Z",
+                        "asset": "USDT"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查询参数或请求头无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3878,6 +4515,536 @@
             "required": [
               "data"
             ]
+          }
+        ]
+      },
+      "BrokerMarketPerformanceItem": {
+        "type": "object",
+        "properties": {
+          "market_id": {
+            "type": "string",
+            "description": "市场或场次 ID。",
+            "example": "PM-9001"
+          },
+          "market_name": {
+            "type": "string",
+            "description": "英文市场或场次名称。",
+            "example": "Fed Dec Rate Decision"
+          },
+          "event_name": {
+            "type": "string",
+            "description": "所属事件名称。",
+            "example": "US FOMC Dec 2026"
+          },
+          "trade_amt": {
+            "type": "string",
+            "description": "成交额。",
+            "example": "680000.00"
+          },
+          "fee_amt": {
+            "type": "string",
+            "description": "实收交易手续费。",
+            "example": "2040.00"
+          },
+          "trade_user_cnt": {
+            "type": "integer",
+            "description": "去重交易人数。",
+            "example": 128
+          }
+        }
+      },
+      "BrokerMarketPerformanceResult": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "description": "业务线。",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "window": {
+            "type": "string",
+            "description": "统计窗口。",
+            "enum": [
+              "1d",
+              "7d",
+              "14d",
+              "30d"
+            ],
+            "example": "7d"
+          },
+          "asset": {
+            "type": "string",
+            "description": "计价币种，示例为 USDT。",
+            "example": "USDT"
+          },
+          "data_as_of": {
+            "type": "string",
+            "description": "数据统计截止时间（UTC）。",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "下一页游标。空字符串表示没有下一页。",
+            "example": ""
+          },
+          "items": {
+            "type": "array",
+            "description": "本页记录。",
+            "items": {
+              "$ref": "#/components/schemas/BrokerMarketPerformanceItem"
+            }
+          }
+        }
+      },
+      "EnvelopeBrokerMarketPerformanceResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerMarketPerformanceResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerRevenueShareResult": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "description": "业务线。",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "asset": {
+            "type": "string",
+            "description": "计价币种，示例为 USDT。",
+            "example": "USDT"
+          },
+          "data_as_of": {
+            "type": "string",
+            "description": "数据统计截止时间（UTC）。",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "share_rate": {
+            "type": "string",
+            "description": "当前分润比例，例如 `0.25` 表示 25%。",
+            "example": "0.25"
+          },
+          "total_fee": {
+            "type": "string",
+            "description": "累计交易手续费。",
+            "example": "1000.00"
+          },
+          "allocated_fee": {
+            "type": "string",
+            "description": "已分润的手续费基数。",
+            "example": "600.00"
+          },
+          "pending_fee": {
+            "type": "string",
+            "description": "待分润的手续费基数。",
+            "example": "400.00"
+          },
+          "total_share": {
+            "type": "string",
+            "description": "累计应付分润。",
+            "example": "250.00"
+          },
+          "allocated_share": {
+            "type": "string",
+            "description": "已核销的累计打款金额。",
+            "example": "150.00"
+          },
+          "pending_share": {
+            "type": "string",
+            "description": "待分润金额。",
+            "example": "100.00"
+          }
+        }
+      },
+      "EnvelopeBrokerRevenueShareResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerRevenueShareResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerFeeRatesResult": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "description": "业务线。",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "fee_mode": {
+            "type": "string",
+            "description": "费率模式，`fixed` 表示固定费率，`dynamic` 表示动态费率。",
+            "enum": [
+              "fixed",
+              "dynamic"
+            ],
+            "example": "fixed"
+          },
+          "display_text": {
+            "type": "string",
+            "description": "动态费率的展示文案。固定费率时为 `null`。",
+            "nullable": true
+          },
+          "maker_fee_rate": {
+            "type": "string",
+            "description": "Maker 费率。`0.0002` 表示 0.02%。动态费率时为 `null`。",
+            "nullable": true,
+            "example": "0.0002"
+          },
+          "taker_fee_rate": {
+            "type": "string",
+            "description": "Taker 费率。`0.0005` 表示 0.05%。动态费率时为 `null`。",
+            "nullable": true,
+            "example": "0.0005"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "费率更新时间（UTC）。没有费率配置时可为 `null`。",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-01T00:00:00Z"
+          },
+          "share_rate": {
+            "type": "string",
+            "description": "当前分润比例，例如 `0.25` 表示 25%。",
+            "example": "0.25"
+          },
+          "share_rate_effective_at": {
+            "type": "string",
+            "description": "当前分润比例的生效时间（UTC）。",
+            "format": "date-time",
+            "example": "2026-12-01T00:00:00Z"
+          }
+        }
+      },
+      "EnvelopeBrokerFeeRatesResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerFeeRatesResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerTradeItem": {
+        "type": "object",
+        "properties": {
+          "trade_id": {
+            "type": "string",
+            "description": "成交 ID。",
+            "example": "T-201"
+          },
+          "order_id": {
+            "type": "string",
+            "description": "订单 ID。",
+            "example": "ORD-950"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Broker 下的用户 UID。",
+            "example": "100001"
+          },
+          "wallet_address": {
+            "type": "string",
+            "description": "钱包地址。",
+            "example": "0x1111111111111111111111111111111111111111"
+          },
+          "market_id": {
+            "type": "string",
+            "description": "市场或场次 ID。",
+            "example": "EC-207"
+          },
+          "market_name": {
+            "type": "string",
+            "description": "英文市场或场次名称。",
+            "example": "BTC 5m"
+          },
+          "event_name": {
+            "type": "string",
+            "description": "所属事件名称。",
+            "example": "BTC 5m Up/Down"
+          },
+          "business": {
+            "type": "string",
+            "description": "业务线。",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "event_contracts"
+          },
+          "traded_at": {
+            "type": "string",
+            "description": "成交时间（UTC）。",
+            "format": "date-time",
+            "example": "2026-12-07T09:17:00Z"
+          },
+          "side": {
+            "type": "string",
+            "description": "交易方向，`buy` 或 `sell`。",
+            "enum": [
+              "buy",
+              "sell"
+            ],
+            "example": "buy"
+          },
+          "role": {
+            "type": "string",
+            "description": "成交角色，`maker` 或 `taker`。",
+            "enum": [
+              "maker",
+              "taker"
+            ],
+            "example": "taker"
+          },
+          "notional": {
+            "type": "string",
+            "description": "本笔成交额。",
+            "example": "1000.00"
+          },
+          "fee_rate": {
+            "type": "string",
+            "description": "本笔实际成交手续费率，十进制表示。",
+            "example": "0.002"
+          },
+          "fee": {
+            "type": "string",
+            "description": "本笔实收交易手续费。",
+            "example": "2.00"
+          },
+          "asset": {
+            "type": "string",
+            "description": "计价币种，示例为 USDT。",
+            "example": "USDT"
+          }
+        }
+      },
+      "BrokerTradeResult": {
+        "type": "object",
+        "properties": {
+          "data_as_of": {
+            "type": "string",
+            "description": "数据统计截止时间（UTC）。",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "下一页游标。空字符串表示没有下一页。",
+            "example": ""
+          },
+          "items": {
+            "type": "array",
+            "description": "本页记录。",
+            "items": {
+              "$ref": "#/components/schemas/BrokerTradeItem"
+            }
+          }
+        }
+      },
+      "EnvelopeBrokerTradeResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerTradeResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerBalancesResult": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "description": "业务线。",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "asset": {
+            "type": "string",
+            "description": "计价币种，示例为 USDT。",
+            "example": "USDT"
+          },
+          "data_as_of": {
+            "type": "string",
+            "description": "数据统计截止时间（UTC）。",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "total_payable_share": {
+            "type": "string",
+            "description": "累计应付分润。",
+            "example": "350.00"
+          },
+          "pending_settlement_amount": {
+            "type": "string",
+            "description": "待结算金额。",
+            "example": "150.00"
+          },
+          "total_paid_amount": {
+            "type": "string",
+            "description": "已核销的累计打款金额。",
+            "example": "200.00"
+          }
+        }
+      },
+      "EnvelopeBrokerBalancesResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerBalancesResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerWithdrawalItem": {
+        "type": "object",
+        "properties": {
+          "payout_id": {
+            "type": "string",
+            "description": "分润打款单号。",
+            "example": "PAY-202611-100001-1"
+          },
+          "settlement_month": {
+            "type": "string",
+            "description": "结算归属月份，按 UTC 记为 `YYYY-MM`。",
+            "example": "2026-11"
+          },
+          "business": {
+            "type": "string",
+            "description": "业务线。",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "network": {
+            "type": "string",
+            "description": "到账网络，如 `arbitrum`、`bsc`、`ethereum` 或 `solana`。",
+            "example": "arbitrum"
+          },
+          "wallet_address": {
+            "type": "string",
+            "description": "钱包地址。",
+            "example": "0x2222222222222222222222222222222222222222"
+          },
+          "tx_hash": {
+            "type": "string",
+            "description": "链上交易哈希。",
+            "example": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "paid_amount": {
+            "type": "string",
+            "description": "已核销的打款金额。",
+            "example": "200.00"
+          },
+          "network_fee": {
+            "type": "string",
+            "description": "链上提现网络费。",
+            "example": "0.80"
+          },
+          "paid_at": {
+            "type": "string",
+            "description": "到账时间（UTC）。",
+            "format": "date-time",
+            "example": "2026-12-02T07:30:00Z"
+          },
+          "asset": {
+            "type": "string",
+            "description": "计价币种，示例为 USDT。",
+            "example": "USDT"
+          }
+        }
+      },
+      "BrokerWithdrawalResult": {
+        "type": "object",
+        "properties": {
+          "data_as_of": {
+            "type": "string",
+            "description": "数据统计截止时间（UTC）。",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "下一页游标。空字符串表示没有下一页。",
+            "example": ""
+          },
+          "items": {
+            "type": "array",
+            "description": "本页记录。",
+            "items": {
+              "$ref": "#/components/schemas/BrokerWithdrawalItem"
+            }
+          }
+        }
+      },
+      "EnvelopeBrokerWithdrawalResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerWithdrawalResult"
+              }
+            }
           }
         ]
       }
