@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "DexBuilder Platform Broker API",
-    "version": "1.0.0",
-    "description": "DexBuilder Platform Broker API for asset configuration, user queries, deposits, withdrawals, and transfers. See the shared gateway documentation for authentication and wallet verification."
+    "version": "1.1.0",
+    "description": "DexBuilder Platform Broker API for asset configuration, user queries, deposits, withdrawals, transfers, Broker analytics and revenue sharing. See the shared gateway documentation for authentication and wallet verification."
   },
   "servers": [
     {
@@ -2094,6 +2094,643 @@
           }
         }
       }
+    },
+    "/api/v4/dexbuilder/v1/broker/markets/performance": {
+      "get": {
+        "tags": [
+          "Broker analytics and revenue sharing"
+        ],
+        "summary": "Get market performance",
+        "description": "View volume, fees and unique traders for each market, ranked by descending trading volume. Compare markets within the same business line and time window.\n\nSign with a Broker API Key with read-only or read/write access to `dex_builder`. Results are scoped to your Broker account. Omit `X-User-Wallet-Address`.",
+        "operationId": "listBrokerMarketPerformance",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` for event markets or `event_contracts` for event contracts.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "prediction"
+          },
+          {
+            "name": "window",
+            "in": "query",
+            "description": "Reporting window. Choose `1d`, `7d`, `14d` or `30d`. Defaults to `7d`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d",
+                "7d",
+                "14d",
+                "30d"
+              ],
+              "default": "7d"
+            },
+            "example": "7d"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Records per page. Defaults to 50, maximum 200.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Omit on the first request. Keep the filters unchanged and pass the previous response’s `data.next_cursor` until it is empty.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful query. The response code is 0.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerMarketPerformanceResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "business": "prediction",
+                    "window": "7d",
+                    "asset": "USDT",
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "next_cursor": "",
+                    "items": [
+                      {
+                        "market_id": "PM-9001",
+                        "market_name": "Fed Dec Rate Decision",
+                        "event_name": "US FOMC Dec 2026",
+                        "trade_amt": "680000.00",
+                        "fee_amt": "2040.00",
+                        "trade_user_cnt": 128
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or request headers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/revenue-share": {
+      "get": {
+        "tags": [
+          "Broker analytics and revenue sharing"
+        ],
+        "summary": "Get fees and revenue share",
+        "description": "View cumulative fees, fee bases, payouts and outstanding revenue share. `pending_fee` is the fee base awaiting distribution. `pending_share` is the amount still payable. For example, if 250 USDT is owed in total and 150 USDT has been paid, 100 USDT remains payable.\n\nSign with a Broker API Key with read-only or read/write access to `dex_builder`. Results are scoped to your Broker account. Omit `X-User-Wallet-Address`.",
+        "operationId": "getBrokerRevenueShare",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` for event markets or `event_contracts` for event contracts.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "prediction"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful query. The response code is 0.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerRevenueShareResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "business": "prediction",
+                    "asset": "USDT",
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "share_rate": "0.25",
+                    "total_fee": "1000.00",
+                    "allocated_fee": "600.00",
+                    "pending_fee": "400.00",
+                    "total_share": "250.00",
+                    "allocated_share": "150.00",
+                    "pending_share": "100.00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or request headers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/fee-rates": {
+      "get": {
+        "tags": [
+          "Broker analytics and revenue sharing"
+        ],
+        "summary": "Get current trading fee rates",
+        "description": "View the fee mode, maker and taker rates, revenue share and relevant update or effective times. When `fee_mode` is `dynamic`, display “Dynamic rates”. A `null` rate does not mean zero. Refer to trade history for the rates charged on past trades.\n\nSign with a Broker API Key with read-only or read/write access to `dex_builder`. Results are scoped to your Broker account. Omit `X-User-Wallet-Address`.",
+        "operationId": "getBrokerFeeRates",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` for event markets or `event_contracts` for event contracts.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "prediction"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful query. The response code is 0.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerFeeRatesResult"
+                },
+                "examples": {
+                  "fixed": {
+                    "summary": "Fixed rates",
+                    "value": {
+                      "code": 0,
+                      "reason": "",
+                      "message": "success",
+                      "trace_id": "example-trace-id",
+                      "data": {
+                        "business": "prediction",
+                        "fee_mode": "fixed",
+                        "display_text": null,
+                        "maker_fee_rate": "0.0002",
+                        "taker_fee_rate": "0.0005",
+                        "updated_at": "2026-12-01T00:00:00Z",
+                        "share_rate": "0.25",
+                        "share_rate_effective_at": "2026-12-01T00:00:00Z"
+                      }
+                    }
+                  },
+                  "dynamic": {
+                    "summary": "Dynamic rates",
+                    "value": {
+                      "code": 0,
+                      "reason": "",
+                      "message": "success",
+                      "trace_id": "example-trace-id",
+                      "data": {
+                        "business": "prediction",
+                        "fee_mode": "dynamic",
+                        "display_text": "动态费率",
+                        "maker_fee_rate": null,
+                        "taker_fee_rate": null,
+                        "updated_at": "2026-12-01T00:00:00Z",
+                        "share_rate": "0.25",
+                        "share_rate_effective_at": "2026-12-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or request headers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/trades": {
+      "get": {
+        "tags": [
+          "Broker analytics and revenue sharing"
+        ],
+        "summary": "Get user trade history",
+        "description": "List trades by execution time and the fee charged on each fill. Use `trade_id` to distinguish fills for the same order. Sum `fee` for historical totals instead of recalculating fees at current rates.\n\nSign with a Broker API Key with read-only or read/write access to `dex_builder`. Results are scoped to your Broker account. Omit `X-User-Wallet-Address`.",
+        "operationId": "listBrokerTrades",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` for event markets or `event_contracts` for event contracts.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "event_contracts"
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "description": "Inclusive start of the trade interval in UTC, e.g. `2026-12-01T00:00:00Z`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-01T00:00:00Z"
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "description": "Exclusive end of the trade interval in UTC, e.g. `2026-12-01T00:00:00Z`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-08T00:00:00Z"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Records per page. Defaults to 50, maximum 200.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Omit on the first request. Keep the filters unchanged and pass the previous response’s `data.next_cursor` until it is empty.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful query. The response code is 0.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerTradeResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "next_cursor": "",
+                    "items": [
+                      {
+                        "trade_id": "T-201",
+                        "order_id": "ORD-950",
+                        "user_id": "100001",
+                        "wallet_address": "0x1111111111111111111111111111111111111111",
+                        "market_id": "EC-207",
+                        "market_name": "BTC 5m",
+                        "event_name": "BTC 5m Up/Down",
+                        "business": "event_contracts",
+                        "traded_at": "2026-12-07T09:17:00Z",
+                        "side": "buy",
+                        "role": "taker",
+                        "notional": "1000.00",
+                        "fee_rate": "0.002",
+                        "fee": "2.00",
+                        "asset": "USDT"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or request headers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/balances": {
+      "get": {
+        "tags": [
+          "Broker analytics and revenue sharing"
+        ],
+        "summary": "Get revenue share balances",
+        "description": "View total revenue share owed, outstanding settlement amounts and cumulative payouts for your Broker account. For example, if 350 USDT is owed in total and 200 USDT has been paid, 150 USDT remains unsettled. See payout history for individual payments. This endpoint excludes end-user balances.\n\nSign with a Broker API Key with read-only or read/write access to `dex_builder`. Results are scoped to your Broker account. Omit `X-User-Wallet-Address`.",
+        "operationId": "getBrokerBalances",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` for event markets or `event_contracts` for event contracts.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            },
+            "example": "prediction"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful query. The response code is 0.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerBalancesResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "business": "prediction",
+                    "asset": "USDT",
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "total_payable_share": "350.00",
+                    "pending_settlement_amount": "150.00",
+                    "total_paid_amount": "200.00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or request headers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
+    },
+    "/api/v4/dexbuilder/v1/broker/withdrawals": {
+      "get": {
+        "tags": [
+          "Broker analytics and revenue sharing"
+        ],
+        "summary": "Get revenue share payout history",
+        "description": "List payouts by receipt time, including settlement month, network, recipient wallet and transaction hash. A payment received in December may cover November’s settlement.\n\nSign with a Broker API Key with read-only or read/write access to `dex_builder`. Results are scoped to your Broker account. Omit `X-User-Wallet-Address`.",
+        "operationId": "listBrokerWithdrawals",
+        "security": [
+          {
+            "BrokerAPIKey": [],
+            "Timestamp": [],
+            "Signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business",
+            "in": "query",
+            "description": "`prediction` for event markets or `event_contracts` for event contracts.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "prediction",
+                "event_contracts"
+              ]
+            }
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "description": "Start of the receipt interval in UTC, e.g. `2026-12-01T00:00:00Z`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-11-01T00:00:00Z"
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "description": "End of the receipt interval in UTC, e.g. `2026-12-01T00:00:00Z`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-08T00:00:00Z"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Records per page. Defaults to 50, maximum 200.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 200
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Omit on the first request. Keep the filters unchanged and pass the previous response’s `data.next_cursor` until it is empty.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful query. The response code is 0.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeBrokerWithdrawalResult"
+                },
+                "example": {
+                  "code": 0,
+                  "reason": "",
+                  "message": "success",
+                  "trace_id": "example-trace-id",
+                  "data": {
+                    "data_as_of": "2026-12-08T03:00:00Z",
+                    "next_cursor": "",
+                    "items": [
+                      {
+                        "payout_id": "PAY-202611-100001-1",
+                        "settlement_month": "2026-11",
+                        "business": "prediction",
+                        "network": "arbitrum",
+                        "wallet_address": "0x2222222222222222222222222222222222222222",
+                        "tx_hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "paid_amount": "200.00",
+                        "network_fee": "0.80",
+                        "paid_at": "2026-12-02T07:30:00Z",
+                        "asset": "USDT"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or request headers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/GatewayUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProjectAccessDenied"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3878,6 +4515,536 @@
             "required": [
               "data"
             ]
+          }
+        ]
+      },
+      "BrokerMarketPerformanceItem": {
+        "type": "object",
+        "properties": {
+          "market_id": {
+            "type": "string",
+            "description": "Market or session ID.",
+            "example": "PM-9001"
+          },
+          "market_name": {
+            "type": "string",
+            "description": "Market or session name in English.",
+            "example": "Fed Dec Rate Decision"
+          },
+          "event_name": {
+            "type": "string",
+            "description": "Name of the associated event.",
+            "example": "US FOMC Dec 2026"
+          },
+          "trade_amt": {
+            "type": "string",
+            "description": "Trading volume.",
+            "example": "680000.00"
+          },
+          "fee_amt": {
+            "type": "string",
+            "description": "Trading fees collected.",
+            "example": "2040.00"
+          },
+          "trade_user_cnt": {
+            "type": "integer",
+            "description": "Number of unique traders.",
+            "example": 128
+          }
+        }
+      },
+      "BrokerMarketPerformanceResult": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "description": "Business line.",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "window": {
+            "type": "string",
+            "description": "Reporting window.",
+            "enum": [
+              "1d",
+              "7d",
+              "14d",
+              "30d"
+            ],
+            "example": "7d"
+          },
+          "asset": {
+            "type": "string",
+            "description": "Quote currency, e.g. USDT.",
+            "example": "USDT"
+          },
+          "data_as_of": {
+            "type": "string",
+            "description": "Data cutoff time (UTC).",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Cursor for the next page. An empty string indicates the last page.",
+            "example": ""
+          },
+          "items": {
+            "type": "array",
+            "description": "Records on this page.",
+            "items": {
+              "$ref": "#/components/schemas/BrokerMarketPerformanceItem"
+            }
+          }
+        }
+      },
+      "EnvelopeBrokerMarketPerformanceResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerMarketPerformanceResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerRevenueShareResult": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "description": "Business line.",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "asset": {
+            "type": "string",
+            "description": "Quote currency, e.g. USDT.",
+            "example": "USDT"
+          },
+          "data_as_of": {
+            "type": "string",
+            "description": "Data cutoff time (UTC).",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "share_rate": {
+            "type": "string",
+            "description": "Current revenue share as a decimal. For example, `0.25` means 25%.",
+            "example": "0.25"
+          },
+          "total_fee": {
+            "type": "string",
+            "description": "Cumulative trading fees.",
+            "example": "1000.00"
+          },
+          "allocated_fee": {
+            "type": "string",
+            "description": "Fee base already used for revenue sharing.",
+            "example": "600.00"
+          },
+          "pending_fee": {
+            "type": "string",
+            "description": "Fee base awaiting distribution.",
+            "example": "400.00"
+          },
+          "total_share": {
+            "type": "string",
+            "description": "Total revenue share owed to date.",
+            "example": "250.00"
+          },
+          "allocated_share": {
+            "type": "string",
+            "description": "Total confirmed payouts.",
+            "example": "150.00"
+          },
+          "pending_share": {
+            "type": "string",
+            "description": "Outstanding revenue share.",
+            "example": "100.00"
+          }
+        }
+      },
+      "EnvelopeBrokerRevenueShareResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerRevenueShareResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerFeeRatesResult": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "description": "Business line.",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "fee_mode": {
+            "type": "string",
+            "description": "Fee mode, either `fixed` or `dynamic`.",
+            "enum": [
+              "fixed",
+              "dynamic"
+            ],
+            "example": "fixed"
+          },
+          "display_text": {
+            "type": "string",
+            "description": "Display label for dynamic rates. Returns `null` for fixed rates.",
+            "nullable": true
+          },
+          "maker_fee_rate": {
+            "type": "string",
+            "description": "Maker fee rate. `0.0002` means 0.02%. Returns `null` for dynamic rates.",
+            "nullable": true,
+            "example": "0.0002"
+          },
+          "taker_fee_rate": {
+            "type": "string",
+            "description": "Taker fee rate. `0.0005` means 0.05%. Returns `null` for dynamic rates.",
+            "nullable": true,
+            "example": "0.0005"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Last fee rate update (UTC). May be `null` if no rates are configured.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-01T00:00:00Z"
+          },
+          "share_rate": {
+            "type": "string",
+            "description": "Current revenue share as a decimal. For example, `0.25` means 25%.",
+            "example": "0.25"
+          },
+          "share_rate_effective_at": {
+            "type": "string",
+            "description": "Time the current revenue share took effect (UTC).",
+            "format": "date-time",
+            "example": "2026-12-01T00:00:00Z"
+          }
+        }
+      },
+      "EnvelopeBrokerFeeRatesResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerFeeRatesResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerTradeItem": {
+        "type": "object",
+        "properties": {
+          "trade_id": {
+            "type": "string",
+            "description": "Trade ID.",
+            "example": "T-201"
+          },
+          "order_id": {
+            "type": "string",
+            "description": "Order ID.",
+            "example": "ORD-950"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "UID of the user associated with this Broker.",
+            "example": "100001"
+          },
+          "wallet_address": {
+            "type": "string",
+            "description": "Wallet address.",
+            "example": "0x1111111111111111111111111111111111111111"
+          },
+          "market_id": {
+            "type": "string",
+            "description": "Market or session ID.",
+            "example": "EC-207"
+          },
+          "market_name": {
+            "type": "string",
+            "description": "Market or session name in English.",
+            "example": "BTC 5m"
+          },
+          "event_name": {
+            "type": "string",
+            "description": "Name of the associated event.",
+            "example": "BTC 5m Up/Down"
+          },
+          "business": {
+            "type": "string",
+            "description": "Business line.",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "event_contracts"
+          },
+          "traded_at": {
+            "type": "string",
+            "description": "Execution time (UTC).",
+            "format": "date-time",
+            "example": "2026-12-07T09:17:00Z"
+          },
+          "side": {
+            "type": "string",
+            "description": "Trade side, either `buy` or `sell`.",
+            "enum": [
+              "buy",
+              "sell"
+            ],
+            "example": "buy"
+          },
+          "role": {
+            "type": "string",
+            "description": "Liquidity role, either `maker` or `taker`.",
+            "enum": [
+              "maker",
+              "taker"
+            ],
+            "example": "taker"
+          },
+          "notional": {
+            "type": "string",
+            "description": "Trade value.",
+            "example": "1000.00"
+          },
+          "fee_rate": {
+            "type": "string",
+            "description": "Actual fee rate for this trade, expressed as a decimal.",
+            "example": "0.002"
+          },
+          "fee": {
+            "type": "string",
+            "description": "Fee charged for this trade.",
+            "example": "2.00"
+          },
+          "asset": {
+            "type": "string",
+            "description": "Quote currency, e.g. USDT.",
+            "example": "USDT"
+          }
+        }
+      },
+      "BrokerTradeResult": {
+        "type": "object",
+        "properties": {
+          "data_as_of": {
+            "type": "string",
+            "description": "Data cutoff time (UTC).",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Cursor for the next page. An empty string indicates the last page.",
+            "example": ""
+          },
+          "items": {
+            "type": "array",
+            "description": "Records on this page.",
+            "items": {
+              "$ref": "#/components/schemas/BrokerTradeItem"
+            }
+          }
+        }
+      },
+      "EnvelopeBrokerTradeResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerTradeResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerBalancesResult": {
+        "type": "object",
+        "properties": {
+          "business": {
+            "type": "string",
+            "description": "Business line.",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "asset": {
+            "type": "string",
+            "description": "Quote currency, e.g. USDT.",
+            "example": "USDT"
+          },
+          "data_as_of": {
+            "type": "string",
+            "description": "Data cutoff time (UTC).",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "total_payable_share": {
+            "type": "string",
+            "description": "Total revenue share owed to date.",
+            "example": "350.00"
+          },
+          "pending_settlement_amount": {
+            "type": "string",
+            "description": "Amount pending settlement.",
+            "example": "150.00"
+          },
+          "total_paid_amount": {
+            "type": "string",
+            "description": "Total confirmed payouts.",
+            "example": "200.00"
+          }
+        }
+      },
+      "EnvelopeBrokerBalancesResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerBalancesResult"
+              }
+            }
+          }
+        ]
+      },
+      "BrokerWithdrawalItem": {
+        "type": "object",
+        "properties": {
+          "payout_id": {
+            "type": "string",
+            "description": "Revenue share payout ID.",
+            "example": "PAY-202611-100001-1"
+          },
+          "settlement_month": {
+            "type": "string",
+            "description": "Settlement month in UTC, formatted as `YYYY-MM`.",
+            "example": "2026-11"
+          },
+          "business": {
+            "type": "string",
+            "description": "Business line.",
+            "enum": [
+              "prediction",
+              "event_contracts"
+            ],
+            "example": "prediction"
+          },
+          "network": {
+            "type": "string",
+            "description": "Receiving network, e.g. `arbitrum`, `bsc`, `ethereum` or `solana`.",
+            "example": "arbitrum"
+          },
+          "wallet_address": {
+            "type": "string",
+            "description": "Wallet address.",
+            "example": "0x2222222222222222222222222222222222222222"
+          },
+          "tx_hash": {
+            "type": "string",
+            "description": "On-chain transaction hash.",
+            "example": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "paid_amount": {
+            "type": "string",
+            "description": "Confirmed payout amount.",
+            "example": "200.00"
+          },
+          "network_fee": {
+            "type": "string",
+            "description": "Network fee for the on-chain withdrawal.",
+            "example": "0.80"
+          },
+          "paid_at": {
+            "type": "string",
+            "description": "Time the payout was received (UTC).",
+            "format": "date-time",
+            "example": "2026-12-02T07:30:00Z"
+          },
+          "asset": {
+            "type": "string",
+            "description": "Quote currency, e.g. USDT.",
+            "example": "USDT"
+          }
+        }
+      },
+      "BrokerWithdrawalResult": {
+        "type": "object",
+        "properties": {
+          "data_as_of": {
+            "type": "string",
+            "description": "Data cutoff time (UTC).",
+            "format": "date-time",
+            "example": "2026-12-08T03:00:00Z"
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Cursor for the next page. An empty string indicates the last page.",
+            "example": ""
+          },
+          "items": {
+            "type": "array",
+            "description": "Records on this page.",
+            "items": {
+              "$ref": "#/components/schemas/BrokerWithdrawalItem"
+            }
+          }
+        }
+      },
+      "EnvelopeBrokerWithdrawalResult": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EnvelopeBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BrokerWithdrawalResult"
+              }
+            }
           }
         ]
       }
